@@ -1,0 +1,11 @@
+# Secret keys (never upload)
+*serviceAccount*.json
+*service-account*.json
+*firebase-adminsdk*.json
+.env
+.env.*
+
+# Installed packages and temporary files
+node_modules/
+.firebase/
+*.log
