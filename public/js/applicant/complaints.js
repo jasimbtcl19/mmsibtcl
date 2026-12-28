@@ -3,6 +3,8 @@ import { $, requireUser } from "./common.js";
 import { collection, addDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const user = await requireUser();
+// A service page can pre-fill the subject of a request
+$("subject").value = (new URLSearchParams(location.search).get("subject") || "").slice(0, 150);
 
 async function load() {
   const snap = await getDocs(query(collection(db, "complaints"), where("ownerUid", "==", user.uid)));

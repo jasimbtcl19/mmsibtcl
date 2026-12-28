@@ -1,8 +1,9 @@
 // Draws the same header and footer on every page.
 const links = [
   ["index.html", "Home"],
-  ["dashboard.html", "Dashboard"],
-  ["services.html", "Services"],
+  ["services.html", "Services & Fees"],
+  ["other-services.html", "Other Services (VAS)"],
+  ["deactivation.html", "Terminal & MMSI Deactivation"],
   ["login.html", "Log in/Register"]
 ];
 
@@ -19,9 +20,10 @@ document.getElementById("site-header").innerHTML =
   '<nav aria-label="Main">' + menu + "</nav></header>";
 
 document.getElementById("site-footer").innerHTML =
-  '<footer><div class="wrap split"><p><a href="about.html">About</a> | <a href="faq.html">FAQ</a> | <a href="contact.html">Contact Us</a></p>' +
-  '<address>MMSI Service<br>Bangladesh Telecommunications Company Limited<br>37/E, Telejogajog Bhaban, Eskaton Garden, Dhaka-1000<br>' +
-  'Contact number: 02226669998<br><a href="https://btcl.gov.bd">btcl.gov.bd</a></address></div></footer>';
+  '<footer><div class="wrap cols"><div><h3>MMSI Service</h3><p>Bangladesh Telecommunications Company Limited</p></div>' +
+  '<div><h3>Services</h3><a href="services.html">Services &amp; Fees</a><a href="other-services.html">Other Services (VAS)</a><a href="deactivation.html">Deactivation</a></div>' +
+  '<div><h3>Help</h3><a href="about.html">About</a><a href="faq.html">FAQ</a><a href="contact.html">Contact Us</a></div>' +
+  '<div><h3>Get in touch</h3><p>37/E, Telejogajog Bhaban, Eskaton Garden, Dhaka-1000</p><a href="tel:02226669998">02226669998</a><a href="https://btcl.gov.bd">btcl.gov.bd</a></div></div></footer>';
 
 // Search box on the FAQ page
 const search = document.getElementById("faq-search");
