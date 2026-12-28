@@ -20,6 +20,8 @@ if (!user) {
   box.textContent = "";
   add("h2", "Welcome, " + (user.displayName || user.email));
   add("p", "Email: " + user.email);
+    const token = await user.getIdTokenResult(true);
+  add("p", "Role: " + (token.claims.role || "applicant"));
   add("p", user.emailVerified ? "Email verified" : "Email not verified. Open the link we sent, then log in again.");
   if (!user.emailVerified) {
     const resend = add("button", "Send verification email again");
