@@ -61,9 +61,9 @@ th { text-align: left; padding: 8px; }
 #docs { list-style: none; margin-top: 12px; }
 #docs li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 6px 0; }
 @media (max-width: 700px) { .side-layout { grid-template-columns: 1fr; } }
+
 /* Phone screens */
 .side-layout > * { min-width: 0; }
-
 @media screen and (max-width: 700px) {
   .side-layout { grid-template-columns: minmax(0, 1fr); }
   .side { flex-direction: row; flex-wrap: wrap; }
@@ -74,3 +74,13 @@ th { text-align: left; padding: 8px; }
   .side-layout td { border: 0; padding: 3px 0; }
   input, select { max-width: 100%; min-width: 0; }
 }
+
+/* Account menu */
+.account { position: relative; }
+.avatar { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; overflow: hidden; background: var(--teal); color: var(--white); font-weight: 600; list-style: none; }
+.avatar::-webkit-details-marker { display: none; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+img.avatar { object-fit: cover; margin-bottom: 12px; }
+.avatar.big { width: 96px; height: 96px; }
+.account-box { position: absolute; right: 0; top: 50px; z-index: 20; display: flex; flex-direction: column; gap: 6px; width: min(290px, 85vw); padding: 14px; background: var(--white); border: 1px solid var(--teal); border-radius: 12px; box-shadow: 0 8px 24px #0002; overflow-wrap: anywhere; }
+.top .account-box a { padding: 6px 0; }

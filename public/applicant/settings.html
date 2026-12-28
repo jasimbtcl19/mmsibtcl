@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Account Settings | MMSI Service</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <div class="wrap side-layout">
+      <nav id="side" class="side" aria-label="My account"></nav>
+      <section>
+        <h1>Account Settings</h1>
+        <p class="msg" id="msg" role="status">Loading…</p>
+        <div id="panel" hidden>
+<form id="basic" class="box"><h2>Name and profile picture</h2><img id="preview" class="avatar big" alt="Profile picture" hidden><label>Name<input id="name" required maxlength="200"></label><label>New picture (JPG or PNG)<input type="file" id="photo" accept=".jpg,.jpeg,.png"></label><button class="primary">Save</button></form>
+<div class="box"><h2>Mobile number and address</h2><p><a href="applicant/profile.html">Edit organisation, mobile number and address</a></p></div>
+<form id="email-form" class="box"><h2>Change email</h2><p id="email-now"></p><label>New email<input type="email" id="new-email" required></label><label>Current password<input type="password" id="email-pass" required autocomplete="current-password"></label><button class="primary">Send confirmation link</button></form>
+<form id="pass-form" class="box"><h2>Change password</h2><label>Current password<input type="password" id="old-pass" required autocomplete="current-password"></label><label>New password (8 characters or more)<input type="password" id="new-pass" minlength="8" required autocomplete="new-password"></label><button class="primary">Change password</button></form>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="js/shared/layout.js"></script>
+  <script type="module" src="js/applicant/settings.js"></script>
+</body>
+</html>

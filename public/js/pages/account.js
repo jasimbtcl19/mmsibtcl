@@ -48,12 +48,6 @@ if (!user) {
       }
     };
   }
-  add("button", "Logout").onclick = async function () {
-    await signOut(auth);
-    // Remove preview data so the next person on this computer cannot see it
-    try { localStorage.removeItem("draft"); localStorage.removeItem("application"); } catch (e) {}
-    location.href = "login.html";
-  };
 }
 
 // Recent updates, built from the person's own records

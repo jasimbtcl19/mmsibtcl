@@ -26,8 +26,15 @@ service cloud.firestore {
         && normalRole(request.resource.data.role)
         && request.resource.data.status == 'active';
 
+      // A person may change their own name, picture and confirmed email, never role or status
       allow update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt', 'name', 'photoURL', 'email'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['name'])
+          || (request.resource.data.name is string && request.resource.data.name.size() <= 200))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['photoURL'])
+          || (request.resource.data.photoURL.size() <= 100000 && request.resource.data.photoURL.split(';')[0] == 'data:image/jpeg'))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['email'])
+          || request.resource.data.email == request.auth.token.email);
 
       allow update: if isSuper() && resource.data.role != 'superadmin'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'status'])

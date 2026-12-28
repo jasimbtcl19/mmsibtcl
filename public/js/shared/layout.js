@@ -37,24 +37,45 @@ if (search) {
     document.getElementById("no-result").hidden = found > 0;
   });
 }
-// Show a profile icon and Logout when someone is signed in
+
+// When someone is signed in, "Log in/Register" becomes a profile menu
 (async function () {
   try {
-    const { auth } = await import("../firebase/app.js");
+    const { auth, getProfile } = await import("../firebase/app.js");
     const { onAuthStateChanged, signOut } = await import("https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js");
 
-    onAuthStateChanged(auth, function (user) {
+    onAuthStateChanged(auth, async function (user) {
       const loginLink = document.querySelector('.top nav a[href="login.html"]');
       if (!user || !loginLink) return;
+      const profile = await getProfile(user.uid).catch(function () { return null; });
+      const name = (profile && profile.name) || user.displayName || user.email;
+      const picture = (profile && profile.photoURL) || user.photoURL;
 
-      const profile = document.createElement("a");
-      profile.href = "applicant/profile.html";
-      profile.className = "profile";
-      profile.title = user.displayName || user.email;
-      profile.setAttribute("aria-label", "My Profile");
-      profile.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>';
+      const menu = document.createElement("details");
+      menu.className = "account";
+      const summary = menu.appendChild(document.createElement("summary"));
+      summary.className = "avatar";
+      summary.setAttribute("aria-label", "My account, signed in as " + name);
+      if (picture) {
+        const img = summary.appendChild(document.createElement("img"));
+        img.referrerPolicy = "no-referrer";
+        img.alt = "";
+        img.src = picture;
+      } else {
+        summary.textContent = name.charAt(0).toUpperCase();
+      }
 
-      const logout = document.createElement("button");
+      const box = menu.appendChild(document.createElement("div"));
+      box.className = "account-box";
+      [["strong", name], ["small", user.email], ["small", "Signed in"]].forEach(function (item) {
+        box.appendChild(document.createElement(item[0])).textContent = item[1];
+      });
+      [["dashboard.html", "Dashboard"], ["applicant/settings.html", "Edit name, picture, email, password"], ["applicant/profile.html", "Edit mobile and address"]].forEach(function (item) {
+        const a = box.appendChild(document.createElement("a"));
+        a.href = item[0];
+        a.textContent = item[1];
+      });
+      const logout = box.appendChild(document.createElement("button"));
       logout.type = "button";
       logout.textContent = "Logout";
       logout.onclick = async function () {
@@ -63,7 +84,10 @@ if (search) {
         location.href = "/login.html";
       };
 
-      loginLink.replaceWith(profile, logout);
+      loginLink.replaceWith(menu);
+      document.addEventListener("click", function (event) {
+        if (!menu.contains(event.target)) menu.open = false;
+      });
     });
   } catch (error) {
     console.error(error);
