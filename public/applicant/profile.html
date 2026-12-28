@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>My Profile | MMSI Service</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <div class="wrap side-layout">
+      <nav id="side" class="side" aria-label="My account"></nav>
+      <section>
+        <h1>My Profile</h1>
+        <p class="msg" id="msg" role="status">Loading…</p>
+        <div id="panel" hidden>
+<form id="form" class="box"><label>Applicant type<select id="applicantType"><option>Company</option><option>Individual</option><option>Authorised representative</option></select></label>
+<label>Organisation or applicant name<input id="organisationName" required maxlength="200"></label>
+<label>Contact person<input id="contactName" required maxlength="100"></label>
+<label>Mobile number<input id="phone" required pattern="[0-9+ -]{7,20}" maxlength="20"></label>
+<label>Address<input id="address" required maxlength="300"></label>
+<label>Trade Licence number (if applicable)<input id="tradeLicenceNo" maxlength="60"></label>
+<button class="primary">Save Profile</button></form><div class="box"><h2>Trade Licence and other documents</h2><p>PDF, JPG or PNG, up to 500 KB each. Use test files only.</p><label>Choose a file<input type="file" id="file" accept=".pdf,.jpg,.jpeg,.png"></label><button type="button" id="upload">Upload</button><ul id="docs"></ul></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="js/shared/layout.js"></script>
+  <script type="module" src="js/applicant/profile.js"></script>
+</body>
+</html>

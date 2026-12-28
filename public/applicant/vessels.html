@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>My Vessels | MMSI Service</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <div class="wrap side-layout">
+      <nav id="side" class="side" aria-label="My account"></nav>
+      <section>
+        <h1>My Vessels</h1>
+        <p class="msg" id="msg" role="status">Loading…</p>
+        <div id="panel" hidden>
+<p><button type="button" id="new" class="primary">Add New Vessel</button></p><table><thead><tr><th>Vessel</th><th>Call sign</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table><form id="form" class="box" hidden><h2 id="form-title"></h2><p id="info"></p><label>Vessel name<input id="vesselName" required maxlength="100"></label>
+<label>Vessel type<select id="vesselType"><option>Government</option><option>Private</option><option>Others</option></select></label><label>Flag<input id="flag" value="Bangladesh" readonly></label>
+<label>Call sign (if assigned)<input id="callSign" maxlength="20"></label>
+<label>Registration number<input id="registrationNo" required maxlength="60"></label>
+<label>Length in metres (optional)<input id="lengthM" type="number" min="0" step="0.01"></label>
+<label>Width in metres (optional)<input id="widthM" type="number" min="0" step="0.01"></label>
+<div class="actions"><button class="primary">Save Vessel</button><button type="button" id="close">Close</button></div></form><div id="vessel-docs" hidden><div class="box"><h2>Vessel documents</h2><p>PDF, JPG or PNG, up to 500 KB each. Use test files only.</p><label>Choose a file<input type="file" id="file" accept=".pdf,.jpg,.jpeg,.png"></label><button type="button" id="upload">Upload</button><ul id="docs"></ul></div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="js/shared/layout.js"></script>
+  <script type="module" src="js/applicant/vessels.js"></script>
+</body>
+</html>

@@ -43,6 +43,52 @@ service cloud.firestore {
         && request.resource.data.at == request.time;
     }
 
+    function isActive() {
+      return signedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active';
+    }
+    function isStaff() {
+      return isSuper() || (isActive()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'officer']);
+    }
+    function isOwner(owner) { return isActive() && request.auth.uid == owner; }
+
+    match /applicants/{uid} {
+      allow read: if isOwner(uid) || isStaff();
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['applicantType', 'organisationName', 'contactName', 'phone', 'address', 'tradeLicenceNo', 'updatedAt'])
+        && request.resource.data.organisationName.size() <= 200
+        && request.resource.data.address.size() <= 300
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // Vessels can be added and corrected, not deleted or transferred
+    match /vessels/{vesselId} {
+      allow read: if isStaff() || (signedIn() && isOwner(resource.data.ownerUid));
+      allow create: if isOwner(request.resource.data.ownerUid)
+        && request.resource.data.keys().hasOnly(['ownerUid', 'vesselName', 'vesselType', 'flag', 'callSign', 'registrationNo', 'lengthM', 'widthM', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.flag == 'Bangladesh'
+        && request.resource.data.status == 'Pending Verification'
+        && request.resource.data.vesselName.size() <= 100
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner(resource.data.ownerUid)
+        && resource.data.status == 'Pending Verification'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vesselName', 'vesselType', 'callSign', 'registrationNo', 'lengthM', 'widthM', 'updatedAt'])
+        && request.resource.data.vesselName.size() <= 100
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    match /documents/{docId} {
+      allow read: if isStaff() || (signedIn() && isOwner(resource.data.ownerUid));
+      allow create: if isOwner(request.resource.data.ownerUid)
+        && request.resource.data.keys().hasOnly(['ownerUid', 'refId', 'name', 'contentType', 'size', 'data', 'createdAt'])
+        && (request.resource.data.refId == 'profile'
+          || get(/databases/$(database)/documents/vessels/$(request.resource.data.refId)).data.ownerUid == request.auth.uid)
+        && request.resource.data.data.split(';')[0] in ['data:application/pdf', 'data:image/jpeg', 'data:image/png']
+        && request.resource.data.data.size() <= 700000
+        && request.resource.data.name.size() <= 150;
+      allow delete: if isOwner(resource.data.ownerUid);
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

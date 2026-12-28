@@ -51,3 +51,12 @@ summary { cursor: pointer; font-weight: 600; }
 footer { background: var(--mint); color: var(--teal); }
 address { font-style: normal; text-align: right; }
 @media print { .top, footer, .actions, .crumb { display: none; } }
+.side-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; }
+.side { display: flex; flex-direction: column; align-self: start; background: var(--mint); border-radius: 12px; padding: 12px; }
+.side a { padding: 8px; text-decoration: none; }
+.side a[aria-current] { background: var(--teal); color: var(--white); border-radius: 6px; }
+th { text-align: left; padding: 8px; }
+#panel .box { margin-top: 16px; }
+#docs { list-style: none; margin-top: 12px; }
+#docs li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 6px 0; }
+@media (max-width: 700px) { .side-layout { grid-template-columns: 1fr; } }

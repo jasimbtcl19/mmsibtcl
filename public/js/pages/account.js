@@ -29,6 +29,9 @@ if (!user) {
   add("p", "Email: " + user.email);
   add("p", "Role: " + role);
   if (role === "superadmin") add("p", "").appendChild(Object.assign(document.createElement("a"), { href: "superadmin/users.html", textContent: "Open User Management" }));
+  [["applicant/profile.html", "My Profile"], ["applicant/vessels.html", "My Vessels"]].forEach(function (item) {
+    add("p", "").appendChild(Object.assign(document.createElement("a"), { href: item[0], textContent: item[1] }));
+  });
   add("p", user.emailVerified ? "Email verified" : "Email not verified. Open the link we sent, then log in again.");
   if (!user.emailVerified) {
     const resend = add("button", "Send verification email again");
