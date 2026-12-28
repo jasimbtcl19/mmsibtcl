@@ -149,6 +149,49 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/applications/$(id)).data.ownerUid == request.auth.uid;
     }
 
+    function isAdmin() {
+      return isSuper() || (isActive() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+    }
+    // Sample fees from the design. Change them here and in the website together.
+    function fee(serviceKey) {
+      return {'intl': 135000, 'local1': 24000, 'local2': 7000, 'inmarsat': 100000}[serviceKey];
+    }
+
+    match /demandNotes/{appId} {
+      allow read: if isStaff() || (signedIn() && isOwner(resource.data.ownerUid));
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['ownerUid', 'applicationId', 'dnNo', 'serviceType', 'orgName', 'vesselName', 'amount', 'status', 'issuedAt', 'dueAt'])
+        && request.resource.data.applicationId == appId
+        && get(/databases/$(database)/documents/applications/$(appId)).data.status == 'Approved'
+        && request.resource.data.ownerUid == get(/databases/$(database)/documents/applications/$(appId)).data.ownerUid
+        && request.resource.data.serviceType == get(/databases/$(database)/documents/applications/$(appId)).data.serviceType
+        && request.resource.data.amount == fee(request.resource.data.serviceType)
+        && request.resource.data.status == 'Awaiting Payment'
+        && request.resource.data.issuedAt == request.time
+        && request.resource.data.dueAt > request.time;
+      allow update: if isOwner(resource.data.ownerUid) && resource.data.status == 'Awaiting Payment'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidAt'])
+        && request.resource.data.status == 'Paid'
+        && request.resource.data.paidAt == request.time
+        && getAfter(/databases/$(database)/documents/payments/$(appId)).data.result == 'Success';
+    }
+
+    // Simulated payments. A successful one uses the Demand Note ID, so it can happen only once.
+    match /payments/{paymentId} {
+      allow read: if isStaff() || (signedIn() && isOwner(resource.data.ownerUid));
+      allow create: if isOwner(request.resource.data.ownerUid)
+        && request.resource.data.keys().hasOnly(['ownerUid', 'demandNoteId', 'method', 'transactionRef', 'amount', 'result', 'simulated', 'createdAt'])
+        && request.resource.data.simulated == true
+        && request.resource.data.method in ['bKash', 'Card', 'SSLCommerz', 'ekpay']
+        && request.resource.data.createdAt == request.time
+        && get(/databases/$(database)/documents/demandNotes/$(request.resource.data.demandNoteId)).data.ownerUid == request.auth.uid
+        && get(/databases/$(database)/documents/demandNotes/$(request.resource.data.demandNoteId)).data.status == 'Awaiting Payment'
+        && request.resource.data.amount == get(/databases/$(database)/documents/demandNotes/$(request.resource.data.demandNoteId)).data.amount
+        && ((request.resource.data.result == 'Success' && paymentId == request.resource.data.demandNoteId
+              && getAfter(/databases/$(database)/documents/demandNotes/$(paymentId)).data.status == 'Paid')
+          || (request.resource.data.result == 'Failed' && paymentId != request.resource.data.demandNoteId));
+    }
+
     match /documents/{docId} {
       allow read: if isStaff() || (signedIn() && isOwner(resource.data.ownerUid));
       allow create: if isOwner(request.resource.data.ownerUid)

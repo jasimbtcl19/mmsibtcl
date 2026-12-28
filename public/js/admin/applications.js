@@ -1,11 +1,36 @@
 // Staff review. Firestore rules enforce who may do each step.
 import { auth, db, getProfile } from "../firebase/app.js";
 import { $, button, showDocuments, SERVICES } from "../applicant/common.js";
-import { collection, doc, addDoc, getDocs, query, where, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { collection, doc, getDoc, addDoc, getDocs, query, where, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const STATUSES = ["Submitted", "Under Review", "Information Required", "Resubmitted", "Approved", "Rejected"];
 let items = [];
 let user = null;
+let isAdmin = false;
+const FEES = { intl: 135000, local1: 24000, local2: 7000, inmarsat: 100000 };
+
+async function demandNoteAction(a) {
+  const ref = doc(db, "demandNotes", a.id);
+  const snap = await getDoc(ref);
+  if (snap.exists()) { line($("actions"), "p", "Demand Note " + snap.data().dnNo + ": " + snap.data().status); return; }
+  if (!isAdmin) { line($("actions"), "p", "An Admin can now issue the Demand Note."); return; }
+  button($("actions"), "Issue Demand Note (" + FEES[a.serviceType] + " Taka)", async function () {
+    if (!confirm("Issue the Demand Note? Payment is due in 30 days (sample rule).")) return;
+    try {
+      const batch = writeBatch(db);
+      batch.set(ref, {
+        ownerUid: a.ownerUid, applicationId: a.id, dnNo: "DN-" + a.referenceNo.slice(4), serviceType: a.serviceType,
+        orgName: a.orgName, vesselName: a.vesselName, amount: FEES[a.serviceType], status: "Awaiting Payment",
+        issuedAt: serverTimestamp(), dueAt: new Date(Date.now() + 30 * 86400000)
+      });
+      batch.set(doc(collection(db, "auditLogs")), { actorUid: user.uid, action: "APPLICATION_DN_ISSUED", targetId: a.id, at: serverTimestamp() });
+      await batch.commit();
+      await open(a);
+    } catch (error) {
+      $("msg").textContent = "Could not issue (" + error.code + ").";
+    }
+  });
+}
 
 function line(parent, tag, text) {
   const el = document.createElement(tag);
@@ -50,6 +75,7 @@ async function open(a) {
     : a.status === "Under Review" ? ["Information Required", "Approved", "Rejected"] : [];
   if (a.ownerUid === user.uid) line($("actions"), "p", "You cannot review your own application.");
   else next.forEach(function (s) { button($("actions"), s === "Under Review" ? "Start review" : s, function () { move(a, s); }); });
+  if (a.status === "Approved") await demandNoteAction(a);
   $("add-remark").onclick = async function () {
     const text = $("remark").value.trim();
     if (!text) return;
@@ -88,6 +114,7 @@ const staff = token && (token.claims.role === "superadmin" || (profile && profil
 if (!staff) {
   location.replace("/dashboard.html");
 } else {
+  isAdmin = token.claims.role === "superadmin" || profile.role === "admin";
   $("filter").onchange = $("search").oninput = draw;
   try {
     await load();

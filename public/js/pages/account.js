@@ -29,7 +29,7 @@ if (!user) {
   add("p", "Email: " + user.email);
   add("p", "Role: " + role);
   if (role === "superadmin") add("p", "").appendChild(Object.assign(document.createElement("a"), { href: "superadmin/users.html", textContent: "Open User Management" }));
-  [["applicant/profile.html", "My Profile"], ["applicant/vessels.html", "My Vessels"], ["applicant/applications.html", "My Applications"]].forEach(function (item) {
+  [["applicant/profile.html", "My Profile"], ["applicant/vessels.html", "My Vessels"], ["applicant/applications.html", "My Applications"], ["applicant/demand-notes.html", "Demand Notes"]].forEach(function (item) {
     add("p", "").appendChild(Object.assign(document.createElement("a"), { href: item[0], textContent: item[1] }));
   });
   if (role !== "applicant") add("p", "").appendChild(Object.assign(document.createElement("a"), { href: "admin/applications.html", textContent: "Review Applications" }));

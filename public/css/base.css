@@ -51,6 +51,7 @@ summary { cursor: pointer; font-weight: 600; }
 footer { background: var(--mint); color: var(--teal); }
 address { font-style: normal; text-align: right; }
 @media print { .top, footer, .actions, .crumb { display: none; } }
+@media print { .noprint, .side, .demo, .msg, button, select { display: none !important; } .side-layout { display: block; } }
 .side-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; }
 .side { display: flex; flex-direction: column; align-self: start; background: var(--mint); border-radius: 12px; padding: 12px; }
 .side a { padding: 8px; text-decoration: none; }
