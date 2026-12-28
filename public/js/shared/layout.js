@@ -37,3 +37,35 @@ if (search) {
     document.getElementById("no-result").hidden = found > 0;
   });
 }
+// Show a profile icon and Logout when someone is signed in
+(async function () {
+  try {
+    const { auth } = await import("../firebase/app.js");
+    const { onAuthStateChanged, signOut } = await import("https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js");
+
+    onAuthStateChanged(auth, function (user) {
+      const loginLink = document.querySelector('.top nav a[href="login.html"]');
+      if (!user || !loginLink) return;
+
+      const profile = document.createElement("a");
+      profile.href = "applicant/profile.html";
+      profile.className = "profile";
+      profile.title = user.displayName || user.email;
+      profile.setAttribute("aria-label", "My Profile");
+      profile.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>';
+
+      const logout = document.createElement("button");
+      logout.type = "button";
+      logout.textContent = "Logout";
+      logout.onclick = async function () {
+        await signOut(auth);
+        try { localStorage.removeItem("draft"); localStorage.removeItem("application"); } catch (e) {}
+        location.href = "/login.html";
+      };
+
+      loginLink.replaceWith(profile, logout);
+    });
+  } catch (error) {
+    console.error(error);
+  }
+})();
