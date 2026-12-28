@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Audit Logs | MMSI Service</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <div class="wrap side-layout">
+      <nav id="side" class="side" aria-label="My account"></nav>
+      <section>
+        <h1>Audit Logs</h1>
+        <p class="msg" id="msg" role="status">Loading…</p>
+        <div id="panel" hidden>
+<label>Search action or user<input type="search" id="search"></label><div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Record ID</th></tr></thead><tbody id="rows"></tbody></table></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="js/shared/layout.js"></script>
+  <script type="module" src="js/superadmin/audit-logs.js"></script>
+</body>
+</html>

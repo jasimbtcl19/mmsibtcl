@@ -4,8 +4,8 @@ import { collection, addDoc, getDocs, deleteDoc, doc, query, where, serverTimest
 
 export const $ = function (id) { return document.getElementById(id); };
 
-(location.pathname.startsWith("/admin/")
-  ? [["dashboard.html", "Dashboard"], ["admin/applications.html", "Review Applications"], ["admin/billing.html", "Billing"], ["admin/complaints.html", "Complaints"]]
+(/^\/(super)?admin\//.test(location.pathname)
+  ? [["dashboard.html", "Dashboard"], ["admin/applications.html", "Review Applications"], ["admin/billing.html", "Billing"], ["admin/complaints.html", "Complaints"], ["admin/reports.html", "Reports"]]
   : [["dashboard.html", "Dashboard"], ["applicant/profile.html", "My Profile"], ["applicant/vessels.html", "My Vessels"],
  ["applicant/applications.html", "My Applications"], ["applicant/demand-notes.html", "Demand Notes"], ["applicant/complaints.html", "Complaints"], ["services.html", "New Application"]]).forEach(function (item) {
   const a = document.createElement("a");
