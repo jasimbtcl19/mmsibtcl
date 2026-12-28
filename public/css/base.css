@@ -124,3 +124,45 @@ footer a { display: block; color: var(--white); text-decoration: none; padding: 
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 24px; }
 @media (max-width: 700px) { .top { position: static; } .top nav { gap: 14px; } }
 @media print { .top, footer { display: none; } }
+/* Professional type and colour scale */
+:root { --deep: #063f3d; --text: #2f3b3a; --muted: #5b6b69; }
+
+/* General text */
+body { font-size: 1.0625rem; line-height: 1.65; color: var(--text); }
+h1, h2, h3 { color: var(--deep); letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.9rem, 3.5vw, 2.6rem); font-weight: 800; }
+h2 { font-size: clamp(1.4rem, 2.5vw, 1.8rem); font-weight: 600; }
+h3 { font-size: 1.25rem; font-weight: 600; }
+
+/* Header menu */
+.brand { font-size: 1.4rem; font-weight: 800; color: var(--deep); }
+.top nav a { font-size: 1rem; color: var(--deep); }
+.top nav a:hover, .top nav a[aria-current] { color: var(--teal); }
+.top nav a[href="login.html"], .top nav a[href="login.html"]:hover { color: var(--white); }
+
+/* Banner */
+.band h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); color: var(--white); }
+.band .lead { font-size: clamp(1.05rem, 2vw, 1.3rem); color: #d4f1ea; }
+.band .tag { color: #ffd2a8; font-weight: 600; }
+
+/* Section headings */
+.head h2 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 800; }
+.head p { font-size: 1.125rem; color: var(--muted); }
+
+/* Service cards */
+.svc h3 { font-size: 1.35rem; }
+.svc > p { color: var(--muted); }
+.svc li span { color: var(--muted); }
+.svc li b { color: var(--deep); }
+.svc li.total span, .svc li.total b { color: var(--teal); font-size: 1.2rem; font-weight: 800; }
+.apply, button { font-size: 1rem; font-weight: 600; }
+
+/* Steps and customers */
+.flow li { color: var(--muted); }
+.flow b { color: var(--deep); }
+.logos figcaption { color: var(--deep); font-size: 1rem; }
+
+/* Footer */
+footer, footer p, footer a { color: #cfe8e4; font-size: .95rem; }
+footer h3 { color: var(--white); font-size: 1.1rem; margin-bottom: 8px; }
+footer a:hover { color: var(--orange); }
