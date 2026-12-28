@@ -38,7 +38,7 @@ service cloud.firestore {
     // Audit logs can be added and read, never changed or deleted
     match /auditLogs/{logId} {
       allow read: if isSuper();
-      allow create: if isSuper()
+      allow create: if (isSuper() || (isStaff() && request.resource.data.action.matches('APPLICATION_.*')))
         && request.resource.data.actorUid == request.auth.uid
         && request.resource.data.at == request.time;
     }
@@ -81,34 +81,66 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/vessels/$(id)).data.ownerUid == request.auth.uid;
     }
     function canSubmit() {
-      return request.resource.data.status != 'Submitted'
+      return !(request.resource.data.status in ['Submitted', 'Resubmitted'])
+        || (request.resource.data.status == 'Resubmitted' && request.auth.token.email_verified == true)
         || (request.auth.token.email_verified == true && request.resource.data.submittedAt == request.time
           && request.resource.data.orgName.size() > 0);
     }
 
-    // Applicants may change only their own drafts
+    function visibleToStaff() {
+      return resource.data.status in ['Submitted', 'Under Review', 'Information Required', 'Resubmitted', 'Approved', 'Rejected'];
+    }
+    function reviewStep(from, to) {
+      return (from in ['Submitted', 'Resubmitted'] && to == 'Under Review')
+        || (from == 'Under Review' && to in ['Information Required', 'Approved', 'Rejected']);
+    }
+
+    // Applicants may change drafts and applications returned to them
     match /applications/{appId} {
-      allow read: if isStaff() || (signedIn() && isOwner(resource.data.ownerUid));
+      allow read: if (signedIn() && isOwner(resource.data.ownerUid)) || (visibleToStaff() && isStaff());
+      // Staff review. Nobody can review their own application.
+      allow update: if isStaff() && resource.data.ownerUid != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewNote', 'updatedAt'])
+        && reviewStep(resource.data.status, request.resource.data.status)
+        && (!(request.resource.data.status in ['Information Required', 'Rejected']) || request.resource.data.reviewNote.size() > 0);
       allow create: if isOwner(request.resource.data.ownerUid)
         && request.resource.data.keys().hasOnly(['ownerUid', 'referenceNo', 'serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'status', 'createdAt', 'updatedAt', 'submittedAt'])
         && request.resource.data.serviceType in ['intl', 'local1', 'local2', 'inmarsat']
         && request.resource.data.status in ['Draft', 'Submitted']
         && request.resource.data.createdAt == request.time
         && ownsVessel(request.resource.data.vesselId) && canSubmit();
-      allow update: if isOwner(resource.data.ownerUid) && resource.data.status == 'Draft'
+      allow update: if isOwner(resource.data.ownerUid) && resource.data.status in ['Draft', 'Information Required']
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'status', 'updatedAt', 'submittedAt'])
         && request.resource.data.serviceType in ['intl', 'local1', 'local2', 'inmarsat']
-        && request.resource.data.status in ['Draft', 'Submitted', 'Cancelled']
+        && (resource.data.status == 'Draft' ? request.resource.data.status in ['Draft', 'Submitted', 'Cancelled']
+          : request.resource.data.status in ['Information Required', 'Resubmitted'])
         && ownsVessel(request.resource.data.vesselId) && canSubmit();
 
       match /history/{entryId} {
         allow read: if isStaff() || (signedIn() && isOwner(get(/databases/$(database)/documents/applications/$(appId)).data.ownerUid));
+        allow create: if isStaff() && request.resource.data.actorUid == request.auth.uid
+          && request.resource.data.at == request.time
+          && request.resource.data.status == getAfter(/databases/$(database)/documents/applications/$(appId)).data.status;
         allow create: if isOwner(request.auth.uid)
           && request.resource.data.actorUid == request.auth.uid
           && request.resource.data.at == request.time
           && getAfter(/databases/$(database)/documents/applications/$(appId)).data.ownerUid == request.auth.uid
           && request.resource.data.status == getAfter(/databases/$(database)/documents/applications/$(appId)).data.status;
       }
+    }
+
+    // Staff only: applicants can never read these
+    match /internalRemarks/{remarkId} {
+      allow read: if isStaff();
+      allow create: if isStaff() && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.text.size() <= 1000;
+    }
+
+    function isEditable(id) {
+      return exists(/databases/$(database)/documents/applications/$(id))
+        && get(/databases/$(database)/documents/applications/$(id)).data.status in ['Draft', 'Information Required']
+        && get(/databases/$(database)/documents/applications/$(id)).data.ownerUid == request.auth.uid;
     }
 
     function isDraft(id) {
@@ -122,7 +154,7 @@ service cloud.firestore {
       allow create: if isOwner(request.resource.data.ownerUid)
         && request.resource.data.keys().hasOnly(['ownerUid', 'refId', 'name', 'contentType', 'size', 'data', 'createdAt'])
         && (request.resource.data.refId == 'profile'
-          || isDraft(request.resource.data.refId)
+          || isEditable(request.resource.data.refId)
           || (exists(/databases/$(database)/documents/vessels/$(request.resource.data.refId)) && ownsVessel(request.resource.data.refId)))
         && request.resource.data.data.split(';')[0] in ['data:application/pdf', 'data:image/jpeg', 'data:image/png']
         && request.resource.data.data.size() <= 700000

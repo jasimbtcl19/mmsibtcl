@@ -26,10 +26,11 @@ async function refresh() {
   const snap = await getDoc(ref);
   current = snap.data();
   id = ref.id;
-  const locked = current.status !== "Draft";
+  const returned = current.status === "Information Required";
+  const locked = current.status !== "Draft" && !returned;
   FIELDS.forEach(function (f) { $(f).value = current[f]; $(f).disabled = locked; });
   $("save").hidden = $("submit").hidden = $("doc-tools").hidden = locked;
-  $("state").textContent = "Reference: " + current.referenceNo + " | Status: " + current.status;
+  $("state").textContent = "Reference: " + current.referenceNo + " | Status: " + current.status + (current.reviewNote ? " | BTCL message: " + current.reviewNote : "");
   await showDocuments(user.uid, id, locked);
   $("upload").disabled = false;
   await showHistory();
@@ -38,7 +39,7 @@ async function refresh() {
 async function write(status) {
   const vessel = $("vesselId");
   if (!vessel.value) { $("msg").textContent = "Choose a vessel first."; return; }
-  if (status === "Submitted") {
+  if (status === "Submitted" || status === "Resubmitted") {
     if (!$("form").reportValidity()) return;
     await user.reload();
     if (!user.emailVerified) { $("msg").textContent = "Verify your email before submitting (see Dashboard)."; return; }
@@ -58,7 +59,7 @@ async function write(status) {
     changed = false;
     history.replaceState(null, "", "/application.html?id=" + ref.id);
     await refresh();
-    $("msg").textContent = status === "Submitted" ? "Application submitted." : "Draft saved.";
+    $("msg").textContent = status.endsWith("ubmitted") ? "Application submitted." : "Saved.";
     scrollTo(0, 0);
   } catch (error) {
     $("msg").textContent = "Could not save (" + error.code + ").";
@@ -68,8 +69,9 @@ async function write(status) {
 
 $("form").onsubmit = function (event) { event.preventDefault(); };
 $("form").oninput = function () { changed = true; };
-$("save").onclick = function () { write("Draft"); };
-$("submit").onclick = function () { write("Submitted"); };
+function returned() { return current && current.status === "Information Required"; }
+$("save").onclick = function () { write(returned() ? "Information Required" : "Draft"); };
+$("submit").onclick = function () { write(returned() ? "Resubmitted" : "Submitted"); };
 $("cancel").onclick = function () {
   if (!changed || confirm("Leave without saving your changes?")) location.href = "/applicant/applications.html";
 };

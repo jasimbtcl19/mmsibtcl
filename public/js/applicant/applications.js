@@ -12,7 +12,7 @@ function draw() {
     [a.referenceNo, SERVICES[a.serviceType], a.vesselName, a.status, a.updatedAt.toDate().toLocaleDateString("en-GB")]
       .forEach(function (t) { row.insertCell().textContent = t; });
     const actions = row.insertCell();
-    button(actions, a.status === "Draft" ? "Edit" : "View", function () { location.href = "/application.html?id=" + a.id; });
+    button(actions, a.status === "Draft" || a.status === "Information Required" ? "Edit" : "View", function () { location.href = "/application.html?id=" + a.id; });
     if (a.status === "Draft") button(actions, "Cancel draft", async function () {
       if (!confirm("Cancel " + a.referenceNo + "? This cannot be undone.")) return;
       try {

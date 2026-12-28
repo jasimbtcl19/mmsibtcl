@@ -32,6 +32,7 @@ if (!user) {
   [["applicant/profile.html", "My Profile"], ["applicant/vessels.html", "My Vessels"], ["applicant/applications.html", "My Applications"]].forEach(function (item) {
     add("p", "").appendChild(Object.assign(document.createElement("a"), { href: item[0], textContent: item[1] }));
   });
+  if (role !== "applicant") add("p", "").appendChild(Object.assign(document.createElement("a"), { href: "admin/applications.html", textContent: "Review Applications" }));
   add("p", user.emailVerified ? "Email verified" : "Email not verified. Open the link we sent, then log in again.");
   if (!user.emailVerified) {
     const resend = add("button", "Send verification email again");
