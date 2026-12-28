@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'name', 'photoURL', 'organisationName', 'role', 'status', 'createdAt', 'lastLoginAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'applicant'
+        && request.resource.data.status == 'active'
+        && request.resource.data.organisationName is string
+        && request.resource.data.organisationName.size() <= 200
+        && request.resource.data.createdAt == request.time;
+
+      // Role, status and email can never be changed from the website
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt']);
+    }
+
+    // Everything else stays closed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

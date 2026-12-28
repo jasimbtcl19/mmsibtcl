@@ -12,12 +12,18 @@
   <main>
 <section class="wrap narrow"><p class="crumb"><a href="index.html">Home</a> &gt; Login/Register</p>
 <div class="tabs"><button type="button" id="tab-login" aria-pressed="true">Login</button><button type="button" id="tab-register" aria-pressed="false">Register</button></div>
-<form id="login-form" class="box"><label>Email (User ID)<input type="email" required autocomplete="username"></label><label>Password<input type="password" required autocomplete="current-password"></label><button class="primary">Login</button></form>
-<form id="register-form" class="box" hidden><label>Organization Name<input required></label><label>Organization Email<input type="email" required></label><label>Password (8 characters or more)<input type="password" id="pw" minlength="8" required autocomplete="new-password"></label><label>Confirm Password<input type="password" id="pw2" required autocomplete="new-password"></label><button class="primary">Register</button></form>
+<form id="login-form" class="box"><label>Email (User ID)<input type="email" id="email" required autocomplete="username"></label>
+<label>Password<input type="password" id="password" required autocomplete="current-password"></label>
+<label class="inline"><input type="checkbox" class="show-pw"> Show password</label><label class="inline"><input type="checkbox" id="remember"> Remember me</label>
+<div class="actions"><button class="primary">Login</button><button type="button" id="forgot">Forgot Password</button></div></form>
+<form id="register-form" class="box" hidden><label>Organization Name<input id="org" required maxlength="200"></label><label>Organization Email<input type="email" id="reg-email" required autocomplete="email"></label>
+<label>Password (8 characters or more)<input type="password" id="pw" minlength="8" required autocomplete="new-password"></label><label>Confirm Password<input type="password" id="pw2" required autocomplete="new-password"></label>
+<label class="inline"><input type="checkbox" class="show-pw"> Show password</label><div class="actions"><button class="primary">Register</button></div></form>
+<div class="actions"><button type="button" id="google">Sign in with Google</button></div>
 <p class="msg" id="msg" role="status"></p></section>
   </main>
   <div id="site-footer"></div>
   <script src="js/shared/layout.js"></script>
-  <script src="js/pages/login.js"></script>
+  <script type="module" src="js/pages/login.js"></script>
 </body>
 </html>

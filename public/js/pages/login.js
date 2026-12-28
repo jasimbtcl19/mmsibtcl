@@ -1,23 +1,104 @@
+import { auth, ensureProfile } from "../firebase/app.js";
+import { GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  updateProfile, sendEmailVerification, sendPasswordResetEmail, setPersistence,
+  browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+
+const $ = function (id) { return document.getElementById(id); };
+const msg = $("msg");
+
+const errors = {
+  "auth/invalid-credential": "Wrong email or password.",
+  "auth/email-already-in-use": "This email already has an account. Log in instead.",
+  "auth/weak-password": "Choose a stronger password.",
+  "auth/too-many-requests": "Too many attempts. Wait a while and try again.",
+  "auth/popup-closed-by-user": "Google sign-in was closed.",
+  "auth/popup-blocked": "Allow pop-ups for this site, then try again.",
+  "auth/unauthorized-domain": "This website address is not authorised in Firebase.",
+  "auth/user-disabled": "This account is disabled. Contact BTCL.",
+  "auth/network-request-failed": "No connection. Check your internet.",
+  "permission-denied": "Profile was not saved. Check the Firestore rules."
+};
+
+// Runs one action with loading and error messages
+async function run(action) {
+  const buttons = document.querySelectorAll("main button");
+  buttons.forEach(function (b) { b.disabled = true; });
+  msg.textContent = "Please wait…";
+  try {
+    await action();
+  } catch (error) {
+    console.error(error);
+    msg.textContent = errors[error.code] || "Something went wrong (" + error.code + ").";
+  }
+  buttons.forEach(function (b) { b.disabled = false; });
+}
+
 function show(name) {
   ["login", "register"].forEach(function (n) {
-    document.getElementById(n + "-form").hidden = n !== name;
-    document.getElementById("tab-" + n).setAttribute("aria-pressed", n === name);
+    $(n + "-form").hidden = n !== name;
+    $("tab-" + n).setAttribute("aria-pressed", n === name);
   });
-  document.getElementById("msg").textContent = "";
+  msg.textContent = "";
 }
-document.getElementById("tab-login").onclick = function () { show("login"); };
-document.getElementById("tab-register").onclick = function () { show("register"); };
+$("tab-login").onclick = function () { show("login"); };
+$("tab-register").onclick = function () { show("register"); };
 
-function notReady(event) {
-  event.preventDefault();
-  const pw = document.getElementById("pw");
-  const msg = document.getElementById("msg");
-  if (event.target.id === "register-form" && pw.value !== document.getElementById("pw2").value) {
-    msg.textContent = "The two passwords do not match.";
-    return;
-  }
-  event.target.reset();
-  msg.textContent = "Accounts are not active yet. Login will work after Firebase is connected.";
+document.querySelectorAll(".show-pw").forEach(function (box) {
+  box.onchange = function () {
+    box.closest("form").querySelectorAll('input[autocomplete$="password"]').forEach(function (input) {
+      input.type = box.checked ? "text" : "password";
+    });
+  };
+});
+
+function applyRemember() {
+  return setPersistence(auth, $("remember").checked ? browserLocalPersistence : browserSessionPersistence);
 }
-document.getElementById("login-form").onsubmit = notReady;
-document.getElementById("register-form").onsubmit = notReady;
+
+async function finish(user, organisationName) {
+  await ensureProfile(user, organisationName);
+  location.href = "dashboard.html";
+}
+
+$("login-form").onsubmit = function (event) {
+  event.preventDefault();
+  run(async function () {
+    await applyRemember();
+    const result = await signInWithEmailAndPassword(auth, $("email").value, $("password").value);
+    await finish(result.user);
+  });
+};
+
+$("register-form").onsubmit = function (event) {
+  event.preventDefault();
+  if ($("pw").value !== $("pw2").value) { msg.textContent = "The two passwords do not match."; return; }
+  run(async function () {
+    await applyRemember();
+    const org = $("org").value.trim();
+    const result = await createUserWithEmailAndPassword(auth, $("reg-email").value, $("pw").value);
+    await updateProfile(result.user, { displayName: org });
+    await sendEmailVerification(result.user);
+    await finish(result.user, org);
+  });
+};
+
+$("google").onclick = function () {
+  run(async function () {
+    const result = await signInWithPopup(auth, new GoogleAuthProvider());
+    await finish(result.user);
+  });
+};
+
+$("forgot").onclick = function () {
+  if (!$("email").value) { msg.textContent = "Type your email first."; return; }
+  run(async function () {
+    await sendPasswordResetEmail(auth, $("email").value);
+    msg.textContent = "If an account exists, a reset email has been sent. Check spam too.";
+  });
+};
+
+$("remember").onchange = applyRemember;
+applyRemember();
+auth.authStateReady().then(function () {
+  if (auth.currentUser) location.href = "dashboard.html";
+});
