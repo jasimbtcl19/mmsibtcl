@@ -61,3 +61,16 @@ th { text-align: left; padding: 8px; }
 #docs { list-style: none; margin-top: 12px; }
 #docs li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 6px 0; }
 @media (max-width: 700px) { .side-layout { grid-template-columns: 1fr; } }
+/* Phone screens */
+.side-layout > * { min-width: 0; }
+
+@media screen and (max-width: 700px) {
+  .side-layout { grid-template-columns: minmax(0, 1fr); }
+  .side { flex-direction: row; flex-wrap: wrap; }
+  .side-layout section { overflow-wrap: anywhere; }
+  .side-layout thead { display: none; }
+  .side-layout table, .side-layout tbody, .side-layout tr, .side-layout td { display: block; width: 100%; }
+  .side-layout tr { border-bottom: 2px solid var(--teal); padding: 10px 0; }
+  .side-layout td { border: 0; padding: 3px 0; }
+  input, select { max-width: 100%; min-width: 0; }
+}
