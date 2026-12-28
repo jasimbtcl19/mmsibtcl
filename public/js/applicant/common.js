@@ -5,9 +5,9 @@ import { collection, addDoc, getDocs, deleteDoc, doc, query, where, serverTimest
 export const $ = function (id) { return document.getElementById(id); };
 
 (location.pathname.startsWith("/admin/")
-  ? [["dashboard.html", "Dashboard"], ["admin/applications.html", "Review Applications"], ["admin/billing.html", "Billing"]]
+  ? [["dashboard.html", "Dashboard"], ["admin/applications.html", "Review Applications"], ["admin/billing.html", "Billing"], ["admin/complaints.html", "Complaints"]]
   : [["dashboard.html", "Dashboard"], ["applicant/profile.html", "My Profile"], ["applicant/vessels.html", "My Vessels"],
- ["applicant/applications.html", "My Applications"], ["applicant/demand-notes.html", "Demand Notes"], ["services.html", "New Application"]]).forEach(function (item) {
+ ["applicant/applications.html", "My Applications"], ["applicant/demand-notes.html", "Demand Notes"], ["applicant/complaints.html", "Complaints"], ["services.html", "New Application"]]).forEach(function (item) {
   const a = document.createElement("a");
   a.href = item[0];
   a.textContent = item[1];

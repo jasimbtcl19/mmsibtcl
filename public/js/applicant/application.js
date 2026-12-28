@@ -30,7 +30,7 @@ async function refresh() {
   const locked = current.status !== "Draft" && !returned;
   FIELDS.forEach(function (f) { $(f).value = current[f]; $(f).disabled = locked; });
   $("save").hidden = $("submit").hidden = $("doc-tools").hidden = locked;
-  $("state").textContent = "Reference: " + current.referenceNo + " | Status: " + current.status + (current.reviewNote ? " | BTCL message: " + current.reviewNote : "");
+  $("state").textContent = "Reference: " + current.referenceNo + " | Status: " + current.status + (current.mmsiNumber ? " | MMSI: " + current.mmsiNumber : "") + (current.reviewNote ? " | BTCL message: " + current.reviewNote : "");
   await showDocuments(user.uid, id, locked);
   $("upload").disabled = false;
   await showHistory();

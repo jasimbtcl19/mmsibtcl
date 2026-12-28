@@ -3,16 +3,47 @@ import { auth, db, getProfile } from "../firebase/app.js";
 import { $, button, showDocuments, SERVICES } from "../applicant/common.js";
 import { collection, doc, getDoc, addDoc, getDocs, query, where, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
-const STATUSES = ["Submitted", "Under Review", "Information Required", "Resubmitted", "Approved", "Rejected"];
+const STATUSES = ["Submitted", "Under Review", "Information Required", "Resubmitted", "Approved", "Rejected", "Completed"];
 let items = [];
 let user = null;
 let isAdmin = false;
 const FEES = { intl: 135000, local1: 24000, local2: 7000, inmarsat: 100000 };
 
+function allocationForm(a) {
+  const input = document.createElement("input");
+  input.placeholder = "405XXXXXX";
+  input.maxLength = 9;
+  input.setAttribute("aria-label", "MMSI number");
+  $("actions").appendChild(input);
+  button($("actions"), "Allocate MMSI", async function () {
+    const number = input.value.trim();
+    if (!/^405[0-9]{6}$/.test(number)) { $("msg").textContent = "Enter 9 digits starting with 405."; return; }
+    if (!confirm("Allocate " + number + " to " + a.vesselName + "? This cannot be undone here.")) return;
+    try {
+      const ref = doc(db, "applications", a.id);
+      const batch = writeBatch(db);
+      batch.set(doc(db, "mmsiAllocations", number), { ownerUid: a.ownerUid, applicationId: a.id, vesselId: a.vesselId, vesselName: a.vesselName, allocatedBy: user.uid, allocatedAt: serverTimestamp() });
+      batch.update(ref, { status: "Completed", mmsiNumber: number, updatedAt: serverTimestamp() });
+      batch.set(doc(collection(ref, "history")), { status: "Completed", actorUid: user.uid, at: serverTimestamp() });
+      batch.set(doc(collection(db, "auditLogs")), { actorUid: user.uid, action: "APPLICATION_MMSI_ALLOCATED", targetId: a.id, at: serverTimestamp() });
+      await batch.commit();
+      $("msg").textContent = "MMSI " + number + " allocated.";
+      await load();
+      await open(items.find(function (x) { return x.id === a.id; }));
+    } catch (error) {
+      $("msg").textContent = "Not allocated. The number may already be used (" + error.code + ").";
+    }
+  });
+}
+
 async function demandNoteAction(a) {
   const ref = doc(db, "demandNotes", a.id);
   const snap = await getDoc(ref);
-  if (snap.exists()) { line($("actions"), "p", "Demand Note " + snap.data().dnNo + ": " + snap.data().status); return; }
+  if (snap.exists()) {
+    line($("actions"), "p", "Demand Note " + snap.data().dnNo + ": " + snap.data().status);
+    if (snap.data().status === "Paid" && isAdmin && a.serviceType !== "inmarsat") allocationForm(a);
+    return;
+  }
   if (!isAdmin) { line($("actions"), "p", "An Admin can now issue the Demand Note."); return; }
   button($("actions"), "Issue Demand Note (" + FEES[a.serviceType] + " Taka)", async function () {
     if (!confirm("Issue the Demand Note? Payment is due in 30 days (sample rule).")) return;
@@ -68,7 +99,7 @@ async function open(a) {
   $("title").textContent = a.referenceNo + " - " + a.status;
   $("note").value = "";
   $("info").textContent = "";
-  [["Service", SERVICES[a.serviceType]], ["Organisation", a.orgName + " (" + a.orgType + ")"], ["Vessel", a.vesselName], ["Remarks", a.notes || "-"], ["Last message", a.reviewNote || "-"]]
+  [["Service", SERVICES[a.serviceType]], ["Organisation", a.orgName + " (" + a.orgType + ")"], ["Vessel", a.vesselName], ["Remarks", a.notes || "-"], ["Last message", a.reviewNote || "-"], ["MMSI", a.mmsiNumber || "-"]]
     .forEach(function (f) { line($("info"), "p", f[0] + ": " + f[1]); });
   $("actions").textContent = "";
   const next = a.status === "Submitted" || a.status === "Resubmitted" ? ["Under Review"]
