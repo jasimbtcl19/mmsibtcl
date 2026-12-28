@@ -5,7 +5,7 @@ import { collection, addDoc, getDocs, deleteDoc, doc, query, where, serverTimest
 export const $ = function (id) { return document.getElementById(id); };
 
 [["dashboard.html", "Dashboard"], ["applicant/profile.html", "My Profile"], ["applicant/vessels.html", "My Vessels"],
- ["services.html", "New Application"], ["demand-note.html", "Demand Note (preview)"]].forEach(function (item) {
+ ["applicant/applications.html", "My Applications"], ["services.html", "New Application"]].forEach(function (item) {
   const a = document.createElement("a");
   a.href = item[0];
   a.textContent = item[1];
@@ -44,7 +44,7 @@ function readFile(file) {
 }
 
 // refId is "profile" or a vessel ID
-export async function showDocuments(uid, refId) {
+export async function showDocuments(uid, refId, readOnly) {
   const list = $("docs");
   list.textContent = "";
   const snap = await getDocs(query(collection(db, "documents"), where("ownerUid", "==", uid), where("refId", "==", refId)));
@@ -56,10 +56,10 @@ export async function showDocuments(uid, refId) {
     link.download = item.name;
     link.textContent = item.name;
     li.appendChild(link);
-    button(li, "Remove", async function () {
+    if (!readOnly) button(li, "Remove", async function () {
       if (!confirm("Remove " + item.name + "?")) return;
       await deleteDoc(doc(db, "documents", d.id));
-      await showDocuments(uid, refId);
+      await showDocuments(uid, refId, readOnly);
     });
     list.appendChild(li);
   });
@@ -83,3 +83,10 @@ export async function showDocuments(uid, refId) {
     $("upload").disabled = false;
   };
 }
+
+export const SERVICES = {
+  intl: "MMSI - International Communication",
+  local1: "MMSI - Local Communication-1",
+  local2: "MMSI - Local Communication-2",
+  inmarsat: "Inmarsat Number Allocation"
+};

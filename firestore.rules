@@ -77,16 +77,59 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
     }
 
+    function ownsVessel(id) {
+      return get(/databases/$(database)/documents/vessels/$(id)).data.ownerUid == request.auth.uid;
+    }
+    function canSubmit() {
+      return request.resource.data.status != 'Submitted'
+        || (request.auth.token.email_verified == true && request.resource.data.submittedAt == request.time
+          && request.resource.data.orgName.size() > 0);
+    }
+
+    // Applicants may change only their own drafts
+    match /applications/{appId} {
+      allow read: if isStaff() || (signedIn() && isOwner(resource.data.ownerUid));
+      allow create: if isOwner(request.resource.data.ownerUid)
+        && request.resource.data.keys().hasOnly(['ownerUid', 'referenceNo', 'serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'status', 'createdAt', 'updatedAt', 'submittedAt'])
+        && request.resource.data.serviceType in ['intl', 'local1', 'local2', 'inmarsat']
+        && request.resource.data.status in ['Draft', 'Submitted']
+        && request.resource.data.createdAt == request.time
+        && ownsVessel(request.resource.data.vesselId) && canSubmit();
+      allow update: if isOwner(resource.data.ownerUid) && resource.data.status == 'Draft'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'status', 'updatedAt', 'submittedAt'])
+        && request.resource.data.serviceType in ['intl', 'local1', 'local2', 'inmarsat']
+        && request.resource.data.status in ['Draft', 'Submitted', 'Cancelled']
+        && ownsVessel(request.resource.data.vesselId) && canSubmit();
+
+      match /history/{entryId} {
+        allow read: if isStaff() || (signedIn() && isOwner(get(/databases/$(database)/documents/applications/$(appId)).data.ownerUid));
+        allow create: if isOwner(request.auth.uid)
+          && request.resource.data.actorUid == request.auth.uid
+          && request.resource.data.at == request.time
+          && getAfter(/databases/$(database)/documents/applications/$(appId)).data.ownerUid == request.auth.uid
+          && request.resource.data.status == getAfter(/databases/$(database)/documents/applications/$(appId)).data.status;
+      }
+    }
+
+    function isDraft(id) {
+      return exists(/databases/$(database)/documents/applications/$(id))
+        && get(/databases/$(database)/documents/applications/$(id)).data.status == 'Draft'
+        && get(/databases/$(database)/documents/applications/$(id)).data.ownerUid == request.auth.uid;
+    }
+
     match /documents/{docId} {
       allow read: if isStaff() || (signedIn() && isOwner(resource.data.ownerUid));
       allow create: if isOwner(request.resource.data.ownerUid)
         && request.resource.data.keys().hasOnly(['ownerUid', 'refId', 'name', 'contentType', 'size', 'data', 'createdAt'])
         && (request.resource.data.refId == 'profile'
-          || get(/databases/$(database)/documents/vessels/$(request.resource.data.refId)).data.ownerUid == request.auth.uid)
+          || isDraft(request.resource.data.refId)
+          || (exists(/databases/$(database)/documents/vessels/$(request.resource.data.refId)) && ownsVessel(request.resource.data.refId)))
         && request.resource.data.data.split(';')[0] in ['data:application/pdf', 'data:image/jpeg', 'data:image/png']
         && request.resource.data.data.size() <= 700000
         && request.resource.data.name.size() <= 150;
-      allow delete: if isOwner(resource.data.ownerUid);
+      // Files of a submitted application are locked
+      allow delete: if isOwner(resource.data.ownerUid)
+        && (!exists(/databases/$(database)/documents/applications/$(resource.data.refId)) || isDraft(resource.data.refId));
     }
 
     match /{document=**} {

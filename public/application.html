@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
   <title>Application Form | MMSI Service</title>
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
@@ -10,15 +11,25 @@
 <body>
   <div id="site-header"></div>
   <main>
-<section class="wrap narrow"><p class="crumb"><a href="index.html">Home</a> &gt; Application Form</p><h1>Application Form</h1><p id="service-name"></p>
-<form id="app-form" class="box"><h2>Section A: Organizational Information</h2><label>Organization Name<input name="org" required></label><fieldset><legend>Organization Type</legend><label class="inline"><input type="radio" name="Organization Type" value="Government" required> Government</label><label class="inline"><input type="radio" name="Organization Type" value="Private" required> Private</label><label class="inline"><input type="radio" name="Organization Type" value="Others" required> Others</label></fieldset>
-<label>Trade Licence Number (if applicable)<input name="licence"></label>
-<h2>Section B: Ship/Station Information</h2><label>Ship/Station Name<input name="ship" required></label><fieldset><legend>Ship/Station Type</legend><label class="inline"><input type="radio" name="Ship/Station Type" value="Government" required> Government</label><label class="inline"><input type="radio" name="Ship/Station Type" value="Private" required> Private</label><label class="inline"><input type="radio" name="Ship/Station Type" value="Others" required> Others</label></fieldset>
-<div class="actions"><button type="button" id="save">Save</button><button type="button" id="cancel">Cancel</button><button class="primary">Submit</button></div></form><p class="msg" id="msg" role="status"></p></section>
+    <div class="wrap side-layout">
+      <nav id="side" class="side" aria-label="My account"></nav>
+      <section>
+        <h1>Application Form</h1>
+        <p class="msg" id="msg" role="status">Loading…</p>
+        <div id="panel" hidden>
+<p id="state"></p><form id="form" class="box">
+<label>Service<select id="serviceType"></select></label>
+<h2>Section A: Organizational Information</h2><label>Organization Name<input id="orgName" required maxlength="200"></label><label>Organization Type<select id="orgType" required><option value="">Select</option><option>Government</option><option>Private</option><option>Others</option></select></label>
+<h2>Section B: Ship/Station Information</h2><label>Ship/Station<select id="vesselId" required></select></label><p><a href="applicant/vessels.html">Add a new vessel</a></p><label>Remarks (optional)<input id="notes" maxlength="500"></label>
+<div class="actions"><button type="button" id="save">Save</button><button type="button" id="cancel">Cancel</button><button type="button" id="submit" class="primary">Submit</button></div></form>
+<div class="box" id="doc-box"><h2>Supporting documents</h2><p>Save the draft first. PDF, JPG or PNG up to 500 KB. Test files only.</p><div id="doc-tools"><input type="file" id="file" aria-label="Choose a file" accept=".pdf,.jpg,.jpeg,.png"><button type="button" id="upload" disabled>Upload</button></div><ul id="docs"></ul></div>
+<div class="box"><h2>Status history</h2><ul id="history"></ul></div>
+        </div>
+      </section>
+    </div>
   </main>
   <div id="site-footer"></div>
   <script src="js/shared/layout.js"></script>
-  <script src="js/pages/store.js"></script>
-  <script src="js/pages/application.js"></script>
+  <script type="module" src="js/applicant/application.js"></script>
 </body>
 </html>
