@@ -166,3 +166,17 @@ h3 { font-size: 1.25rem; font-weight: 600; }
 footer, footer p, footer a { color: #cfe8e4; font-size: .95rem; }
 footer h3 { color: var(--white); font-size: 1.1rem; margin-bottom: 8px; }
 footer a:hover { color: var(--orange); }
+/* Section 1: coloured service cards */
+.grid > .svc:nth-child(3n+1) { --card: #d9f3ec; --accent: #08665f; }
+.grid > .svc:nth-child(3n+2) { --card: #dfeefa; --accent: #0b5585; }
+.grid > .svc:nth-child(3n+3) { --card: #fdeadb; --accent: #93450f; }
+
+.grid > .svc { background: var(--card); border: 1px solid var(--accent); border-top: 6px solid var(--accent); }
+.grid > .svc h3 { color: var(--accent); font-size: 1.4rem; font-weight: 800; }
+.grid > .svc > p, .grid > .svc li span { color: #34444a; font-size: 1.05rem; }
+.grid > .svc li { border-bottom-color: #0000001f; }
+.grid > .svc li b { color: #16262b; font-size: 1.1rem; }
+.grid > .svc li.total span, .grid > .svc li.total b { color: var(--accent); font-size: 1.25rem; font-weight: 800; }
+.grid > .svc .icon { background: #fff; stroke: var(--accent); border: 0; }
+.grid > .svc .apply { background: var(--accent); border-color: var(--accent); color: #fff; }
+.grid > .svc .more { color: var(--accent); }
