@@ -6,13 +6,23 @@ import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-const db = getFirestore(app);
+export const db = getFirestore(app);
+export { firebaseConfig };
+
+export async function getProfile(uid) {
+  const snap = await getDoc(doc(db, "users", uid));
+  return snap.exists() ? snap.data() : null;
+}
 
 // Creates the profile on first login, otherwise records the login time
 export async function ensureProfile(user, organisationName) {
   const ref = doc(db, "users", user.uid);
   const snap = await getDoc(ref);
   if (snap.exists()) {
+    if (snap.data().status === "inactive") {
+      await auth.signOut();
+      throw Object.assign(new Error("Account inactive"), { code: "app/inactive" });
+    }
     await updateDoc(ref, { lastLoginAt: serverTimestamp() });
     return;
   }

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>User Management | MMSI Service</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <section class="wrap">
+      <p class="crumb"><a href="dashboard.html">Dashboard</a> &gt; User Management</p>
+      <h1>User Management</h1>
+      <p class="msg" id="msg" role="status">Checking your login…</p>
+      <div id="panel" hidden>
+        <form id="create" class="box">
+          <h2>Create New User</h2>
+          <label>Name<input id="name" required maxlength="200"></label>
+          <label>Email<input type="email" id="email" required autocomplete="off"></label>
+          <label>Initial password (8 characters or more)<input type="password" id="password" minlength="8" required autocomplete="new-password"></label>
+          <label>Role<select id="role"><option value="officer">BTCL Officer</option><option value="admin">Admin</option><option value="applicant">Applicant</option></select></label>
+          <button class="primary">Create User</button>
+        </form>
+        <h2>User List</h2>
+        <label>Search name or email<input type="search" id="search"></label>
+        <label>Filter by role<select id="filter"><option value="">All roles</option><option value="superadmin">Super Admin</option><option value="admin">Admin</option><option value="officer">BTCL Officer</option><option value="applicant">Applicant</option></select></label>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>User ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Registered</th><th>Last login</th><th>Actions</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="js/shared/layout.js"></script>
+  <script type="module" src="js/pages/users.js"></script>
+</body>
+</html>

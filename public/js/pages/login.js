@@ -7,6 +7,7 @@ const $ = function (id) { return document.getElementById(id); };
 const msg = $("msg");
 
 const errors = {
+  "app/inactive": "This account is inactive. Contact BTCL.",
   "auth/invalid-credential": "Wrong email or password.",
   "auth/email-already-in-use": "This email already has an account. Log in instead.",
   "auth/weak-password": "Choose a stronger password.",

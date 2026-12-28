@@ -1,5 +1,5 @@
 // Shows the logged-in user on the dashboard and handles logout
-import { auth } from "../firebase/app.js";
+import { auth, getProfile } from "../firebase/app.js";
 import { signOut, sendEmailVerification } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
 
 const box = document.getElementById("account");
@@ -17,11 +17,18 @@ const user = auth.currentUser;
 if (!user) {
   location.replace("login.html");
 } else {
+  const token = await user.getIdTokenResult(true);
+  const profile = await getProfile(user.uid);
+  if (profile && profile.status === "inactive") {
+    await signOut(auth);
+    location.replace("login.html");
+  }
+  const role = token.claims.role || (profile && profile.role) || "applicant";
   box.textContent = "";
   add("h2", "Welcome, " + (user.displayName || user.email));
   add("p", "Email: " + user.email);
-    const token = await user.getIdTokenResult(true);
-  add("p", "Role: " + (token.claims.role || "applicant"));
+  add("p", "Role: " + role);
+  if (role === "superadmin") add("p", "").appendChild(Object.assign(document.createElement("a"), { href: "superadmin/users.html", textContent: "Open User Management" }));
   add("p", user.emailVerified ? "Email verified" : "Email not verified. Open the link we sent, then log in again.");
   if (!user.emailVerified) {
     const resend = add("button", "Send verification email again");
