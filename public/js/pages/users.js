@@ -61,7 +61,7 @@ function draw() {
     const actions = cell(row, "");
     if (u.role !== "superadmin") {
       const select = document.createElement("select");
-      ["applicant", "officer", "admin"].forEach(function (r) { select.add(new Option(r, r, false, r === u.role)); });
+      ["applicant", "officer", "admin", "revenue"].forEach(function (r) { select.add(new Option(r, r, false, r === u.role)); });
       select.setAttribute("aria-label", "Role for " + u.email);
       select.onchange = async function () {
         if (!confirm("Change role of " + u.email + " to " + select.value + "?")) { select.value = u.role; return; }

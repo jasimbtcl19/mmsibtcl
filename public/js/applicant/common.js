@@ -5,9 +5,9 @@ import { collection, addDoc, getDocs, deleteDoc, doc, query, where, serverTimest
 export const $ = function (id) { return document.getElementById(id); };
 
 (/^\/(super)?admin\//.test(location.pathname)
-  ? [["dashboard.html", "Dashboard"], ["admin/applications.html", "Review Applications"], ["admin/billing.html", "Billing"], ["admin/complaints.html", "Complaints"], ["admin/reports.html", "Reports"]]
+  ? [["dashboard.html", "Dashboard"], ["admin/applications.html", "Review Applications"], ["admin/complaints.html", "Complaints"], ["admin/reports.html", "Reports"]]
   : [["dashboard.html", "Dashboard"], ["applicant/profile.html", "My Profile"], ["applicant/vessels.html", "My Vessels"],
- ["applicant/applications.html", "My Applications"], ["applicant/demand-notes.html", "Demand Notes"], ["applicant/complaints.html", "Complaints"], ["services.html", "New Application"]]).forEach(function (item) {
+ ["applicant/applications.html", "My Applications"], ["applicant/complaints.html", "Complaints"], ["services.html", "New Application"]]).forEach(function (item) {
   const a = document.createElement("a");
   a.href = item[0];
   a.textContent = item[1];
@@ -90,5 +90,11 @@ export const SERVICES = {
   intl: "MMSI - International Communication",
   local1: "MMSI - Local Communication-1",
   local2: "MMSI - Local Communication-2",
-  inmarsat: "Inmarsat Number Allocation"
+  inmarsat: "Inmarsat Number Allocation",
+  ownership: "Vessel Ownership Change",
+  namechange: "Vessel Name Change",
+  imn: "Additional IMN Allotment",
+  otherinfo: "Other Relevant Information Change",
+  mmsideact: "MMSI Deactivation",
+  termdeact: "Terminal/IMN Deactivation"
 };

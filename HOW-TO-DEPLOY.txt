@@ -1,0 +1,10 @@
+HOW TO DEPLOY (Windows)
+
+1. GitHub > mmsi-btcl > main > Code > Download ZIP. Extract it (this is your project folder).
+2. Extract this update ZIP, copy everything into the project folder, choose Replace.
+3. Check that public\js\firebase\firebase-config.js exists.
+4. VS Code > File > Open Folder > project folder > Terminal > New Terminal.
+5. firebase.cmd login
+6. firebase.cmd deploy --only "hosting,firestore:rules" --project mmsibtcl
+7. Open https://mmsibtcl.web.app and press Ctrl+Shift+R.
+8. GitHub > Add file > Upload files > drag the same files > Commit changes (backup).

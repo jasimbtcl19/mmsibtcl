@@ -21,12 +21,12 @@
           <label>Name<input id="name" required maxlength="200"></label>
           <label>Email<input type="email" id="email" required autocomplete="off"></label>
           <label>Initial password (8 characters or more)<input type="password" id="password" minlength="8" required autocomplete="new-password"></label>
-          <label>Role<select id="role"><option value="officer">BTCL Officer</option><option value="admin">Admin</option><option value="applicant">Applicant</option></select></label>
+          <label>Role<select id="role"><option value="officer">BTCL Officer</option><option value="admin">Admin</option><option value="revenue">Revenue Admin</option><option value="applicant">Applicant</option></select></label>
           <button class="primary">Create User</button>
         </form>
         <h2>User List</h2>
         <label>Search name or email<input type="search" id="search"></label>
-        <label>Filter by role<select id="filter"><option value="">All roles</option><option value="superadmin">Super Admin</option><option value="admin">Admin</option><option value="officer">BTCL Officer</option><option value="applicant">Applicant</option></select></label>
+        <label>Filter by role<select id="filter"><option value="">All roles</option><option value="superadmin">Super Admin</option><option value="admin">Admin</option><option value="officer">BTCL Officer</option><option value="revenue">Revenue Admin</option><option value="applicant">Applicant</option></select></label>
         <div style="overflow-x:auto">
           <table>
             <thead><tr><th>User ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Registered</th><th>Last login</th><th>Actions</th></tr></thead>

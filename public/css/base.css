@@ -124,3 +124,124 @@ footer a { display: block; color: var(--white); text-decoration: none; padding: 
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 24px; }
 @media (max-width: 700px) { .top { position: static; } .top nav { gap: 14px; } }
 @media print { .top, footer { display: none; } }
+
+/* Professional type and colour scale */
+:root { --deep: #063f3d; --text: #2f3b3a; --muted: #526360; --tint: #e8f6f3; }
+body { font-size: 1.0625rem; line-height: 1.65; color: var(--text); }
+h1, h2, h3 { color: var(--deep); }
+h1 { font-size: clamp(1.9rem, 3.5vw, 2.6rem); font-weight: 800; }
+h2 { font-size: clamp(1.4rem, 2.5vw, 1.8rem); font-weight: 600; }
+.band h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); color: var(--white); }
+.band .lead { font-size: clamp(1.05rem, 2vw, 1.3rem); color: #d4f1ea; }
+.band .tag { color: #ffd2a8; font-weight: 600; }
+.head h2 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 800; }
+.head p, .svc > p, .svc li span, .flow li { color: var(--muted); }
+.apply, button { font-size: 1rem; font-weight: 600; }
+
+/* Header: brand strip, then a coloured tab bar */
+.top { display: block; padding: 0; background: var(--mint); border: 0; }
+.brand { display: flex; width: max-content; max-width: 100%; margin: 0 auto 0 0; padding: 12px 24px; font-size: 1.4rem; font-weight: 800; color: var(--deep); }
+.top nav { gap: 6px; padding: 8px 20px; background: var(--deep); }
+.top nav a { color: var(--white); background: #0f5f5b; padding: 9px 18px; border-radius: 8px; font-size: 1rem; font-weight: 500; text-decoration: none; }
+.top nav a:hover, .top nav a[aria-current] { background: var(--orange); color: var(--ink); text-decoration: none; }
+.top nav a[href="login.html"], .top nav .account { margin-left: auto; }
+.top nav a[href="login.html"] { background: var(--orange); color: var(--ink); border-radius: 8px; font-weight: 600; }
+.top .account-box a { background: var(--tint); color: var(--deep); padding: 8px 10px; }
+.account-box { color: var(--text); }
+.account .avatar { border: 2px solid var(--white); }
+
+/* Cards and in-page tabs are tinted so they stand out from the page */
+.svc { background: linear-gradient(180deg, var(--tint), #f6fbfa); border: 1px solid #b9e2d9; border-top: 5px solid var(--teal); }
+.soft .svc { background: var(--white); }
+.svc h3 { font-size: 1.35rem; }
+.svc li { border-bottom-color: #cbe9e2; }
+.svc li b { color: var(--deep); }
+.svc li.total span, .svc li.total b { color: var(--teal); font-size: 1.2rem; font-weight: 800; }
+.icon { background: var(--white); border: 1px solid #b9e2d9; }
+nav.chips a { background: var(--teal); color: var(--white); font-weight: 600; }
+nav.chips a:hover { background: var(--deep); }
+.tabs button { background: var(--tint); }
+.tabs button[aria-pressed="true"] { background: var(--teal); color: var(--white); }
+
+footer, footer p, footer a { color: #cfe8e4; font-size: .95rem; }
+footer h3 { color: var(--white); font-size: 1.1rem; margin-bottom: 8px; }
+footer a:hover { color: var(--orange); }
+
+@media (max-width: 700px) {
+  .top nav { padding: 8px; }
+  .top nav a { padding: 7px 11px; font-size: .92rem; }
+}
+
+/* Coloured service cards */
+.grid > .svc:nth-child(3n+1) { --card: #d9f3ec; --accent: #08665f; }
+.grid > .svc:nth-child(3n+2) { --card: #dfeefa; --accent: #0b5585; }
+.grid > .svc:nth-child(3n+3) { --card: #fdeadb; --accent: #93450f; }
+.grid > .svc { background: var(--card); border: 1px solid var(--accent); border-top: 6px solid var(--accent); }
+.grid > .svc h3 { color: var(--accent); }
+.grid > .svc .apply { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Menu with dropdowns */
+.top nav { align-items: center; }
+.drop { position: relative; }
+.top .drop > button { color: #fff; background: #0f5f5b; border: 0; padding: 9px 18px; border-radius: 8px; font-weight: 500; }
+.top .drop:hover > button, .top .drop.open > button { background: var(--orange); color: var(--ink); }
+.sub { display: none; position: absolute; left: 0; top: 100%; z-index: 30; width: min(260px, 80vw); padding: 6px; background: #fff; border-radius: 10px; box-shadow: 0 10px 28px #0003; }
+.drop:hover .sub, .drop:focus-within .sub, .drop.open .sub { display: block; }
+.top nav .sub a { display: block; background: #fff; color: var(--deep); }
+.top nav .sub a:hover { background: var(--mint); color: var(--deep); }
+.top nav a[href="login.html"], .top nav .account { margin-left: auto; }
+
+/* Tariff and document tables */
+.scroll { overflow-x: auto; margin-bottom: 16px; }
+.tariff { min-width: 100%; background: #fff; }
+.tariff th, .tariff td { border: 1px solid #b9e2d9; padding: 12px; text-align: left; vertical-align: top; }
+.tariff thead th { background: var(--deep); color: #fff; }
+.tariff tbody th { background: var(--tint); font-weight: 600; }
+.tariff mark { background: #ffe2c4; padding: 2px 6px; font-weight: 600; }
+.prose { max-width: 860px; scroll-margin-top: 150px; }
+.prose p { margin-bottom: 12px; }
+@media (max-width: 700px) { .drop { position: static; } .sub { left: 8px; top: auto; } }
+
+/* Document upload table and preview */
+#doc-rows td { display: table-cell; width: auto; }
+#doc-rows input[type="file"] { max-width: 230px; margin: 8px 0; }
+#doc-rows button { margin: 4px 6px 4px 0; padding: 5px 12px; }
+dialog { margin: auto; width: min(800px, 94vw); padding: 16px; border: 1px solid var(--teal); border-radius: 12px; }
+dialog iframe { width: 100%; height: 65vh; border: 0; }
+@media screen and (max-width: 700px) { #doc-rows tr, #doc-rows td { display: block; width: 100%; } }
+
+/* Compact header so the whole banner shows on first load */
+.demo { font-size: .8rem; padding: 2px 10px; }
+.brand { padding: 8px 24px; }
+.top nav { padding: 6px 20px; }
+
+/* Home banner: text on the left, ship on the right */
+.hero2 { display: flex; align-items: center; min-height: calc(100vh - 150px); min-height: calc(100svh - 150px); }
+.band.hero2 .wrap.hero-grid { width: 100%; max-width: 1280px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 36px; align-items: center; padding-top: 28px; padding-bottom: 28px; }
+.band.hero2 h1 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
+.band.hero2 img { width: 100%; max-height: 62vh; object-fit: contain; background: #d4f1ea; border-radius: 24px; padding: 20px; }
+@media (max-width: 800px) { .hero2 { min-height: 0; } .band.hero2 .wrap.hero-grid { grid-template-columns: 1fr; } }
+
+/* Tabbed services, three columns */
+#our-services { scroll-margin-top: 110px; }
+.eyebrow { color: var(--teal); font-weight: 600; }
+.tabbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 28px; }
+.tabbar button { background: #fff; color: var(--deep); border: 2px solid var(--teal); border-radius: 30px; padding: 10px 24px; }
+.tabbar button[aria-selected="true"] { background: var(--teal); color: #fff; }
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; }
+.plan { display: flex; flex-direction: column; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px #063f3d1f; transition: transform .2s; }
+.plan:hover { transform: translateY(-6px); }
+.plan.c1 { --accent: #08665f; }
+.plan.c2 { --accent: #0b5585; }
+.plan.c3 { --accent: #93450f; }
+.plan header { background: var(--accent); padding: 22px 24px; }
+.plan header h3, .plan header p { color: #fff; }
+.plan ul { list-style: none; flex: 1; padding: 10px 24px; }
+.plan li { padding: 12px 0 12px 28px; border-bottom: 1px dashed #c5d9d5; position: relative; }
+.plan li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 800; }
+.plan li span { display: block; color: var(--muted); font-size: .95rem; }
+.plan li b { font-size: 1.25rem; color: var(--deep); }
+.plan .apply { margin: 8px 24px 24px; background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .plan { transition: none; } }
+
+@media print { #p-list .box.invoice, #p-new .box.invoice { display: block; } .invoice table { font-size: 10px; min-width: 0; } .tabbar, .scroll { overflow: visible; } .box.noprint, details { display: none !important; } }

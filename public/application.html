@@ -17,12 +17,16 @@
         <h1>Application Form</h1>
         <p class="msg" id="msg" role="status">Loading…</p>
         <div id="panel" hidden>
-<p id="state"></p><form id="form" class="box">
-<label>Service<select id="serviceType"></select></label>
-<h2>Section A: Organizational Information</h2><label>Organization Name<input id="orgName" required maxlength="200"></label><label>Organization Type<select id="orgType" required><option value="">Select</option><option>Government</option><option>Private</option><option>Others</option></select></label>
-<h2>Section B: Ship/Station Information</h2><label>Ship/Station<select id="vesselId" required></select></label><p><a href="applicant/vessels.html">Add a new vessel</a></p><label>Remarks (optional)<input id="notes" maxlength="500"></label>
-<div class="actions"><button type="button" id="save">Save</button><button type="button" id="cancel">Cancel</button><button type="button" id="submit" class="primary">Submit</button></div></form>
-<div class="box" id="doc-box"><h2>Supporting documents</h2><p>Save the draft first. PDF, JPG or PNG up to 500 KB. Test files only.</p><div id="doc-tools"><input type="file" id="file" aria-label="Choose a file" accept=".pdf,.jpg,.jpeg,.png"><button type="button" id="upload" disabled>Upload</button></div><ul id="docs"></ul></div>
+<p id="state"></p><div class="scroll" id="fees"></div>
+<form id="form" class="box"><label>Service<select id="serviceType"></select></label>
+<h2>Applicant information</h2><label>Organization Name<input id="orgName" required maxlength="200"></label><label>Organization Type<select id="orgType" required><option value="">Select</option><option>Government</option><option>Private</option><option>Others</option></select></label>
+<h2>Vessel / MS / MES information</h2><label>Vessel<select id="vesselId" required></select></label><p><a href="applicant/vessels.html">Add a new vessel</a></p>
+<label id="terminal-label">MMSI / IMN / terminal number<input id="terminalInfo" maxlength="100"></label><label><span id="notes-label">Remarks</span><input id="notes" maxlength="500"></label></form>
+<h2>Required Documents</h2><p>PDF, JPG or PNG, up to 500 KB each. All documents must be clear, up-to-date and duly attested wherever applicable. Use test files only.</p>
+<div class="scroll"><table class="tariff"><thead><tr><th>SL</th><th>Required Documents</th><th>Submitted Documents</th></tr></thead><tbody id="doc-rows"></tbody></table></div>
+<div class="actions"><button type="button" id="save">Save Draft</button><button type="button" id="cancel">Cancel</button><button type="button" id="review" class="primary">Review and Submit</button></div>
+<div class="box" id="review-box" hidden></div>
+<dialog id="preview"><button type="button" id="close-preview">Close</button><div id="preview-body"></div></dialog>
 <div class="box"><h2>Status history</h2><ul id="history"></ul></div>
         </div>
       </section>

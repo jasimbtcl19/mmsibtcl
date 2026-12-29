@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Invoicing | MMSI Service</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <div class="wrap side-layout">
+      <nav id="side" class="side" aria-label="My account"></nav>
+      <section>
+        <h1>Billing and Invoicing</h1>
+        <p class="msg" id="msg" role="status">Loading…</p>
+        <div id="panel" hidden>
+<div class="tabbar noprint"><button type="button" data-tab="p-new" aria-selected="true">New Invoice</button><button type="button" data-tab="p-list" aria-selected="false">Invoices and Reports</button><button type="button" data-tab="p-rates" aria-selected="false">Operator Rates</button><button type="button" data-tab="p-config" aria-selected="false">Exchange Rate and Charges</button></div>
+<div id="p-new"><div class="box noprint"><h2>1. Upload foreign operator invoice</h2><input type="file" id="file" accept=".pdf,.jpg,.jpeg,.png" aria-label="Invoice file"><p id="ocr-state"></p><details><summary>Text read from the file</summary><pre id="raw"></pre></details></div>
+<div class="box noprint"><h2>2. Review and correct</h2><label>Foreign operator<select id="op"></select></label><label>Foreign invoice number<input id="fno" type="text" ></label><label>Foreign invoice date<input id="fdate" type="date" ></label><label>Billing period<input id="period" type="month" ></label><label>Foreign invoice total (USD)<input id="ftotal" type="number" step="0.01" min="0"></label>
+<div class="scroll"><table class="tariff"><thead><tr><th>Ship</th><th>GRT / tons</th><th>Rate USD/ton</th><th>Foreign amount USD</th><th>Terminals</th><th></th></tr></thead><tbody id="ship-rows"></tbody></table></div>
+<label>Add ship<select id="ship-add"></select></label><label>Payment due date<input id="due" type="date" ></label><label>Payment instructions<input id="instructions" type="text" maxlength="300"></label>
+<label class="inline"><input type="checkbox" id="verified"> I have checked every figure against the foreign invoice</label><div class="actions"><button type="button" id="calc" class="primary">Calculate and preview</button></div></div>
+<div id="preview-list"></div></div>
+<div id="p-list" hidden><div id="stats" class="box noprint"></div><div class="noprint"><label>Search number, customer, ship, operator, period or date<input id="search" type="search" ></label><label>Status<select id="status-filter"><option>All</option><option>Draft</option><option>Pending Review</option><option>Approved</option><option>Issued</option><option>Partially Paid</option><option>Paid</option><option>Overdue</option><option>Cancelled</option></select></label><button type="button" id="csv">Download ship-wise report (CSV)</button></div>
+<div class="scroll noprint"><table class="tariff"><thead><tr><th>Number</th><th>Customer</th><th>Period</th><th>Total BDT</th><th>Status</th><th>Actions</th></tr></thead><tbody id="inv-rows"></tbody></table></div><div id="sheet"></div></div>
+<div id="p-rates" hidden><form id="rate-form" class="box"><h2>Add ship rate</h2><p>A new rate keeps the old one as history. Deactivate the old rate.</p><label>Foreign operator name<input id="r-op" type="text" required></label><label>Fill from MMSI database<select id="r-vessel"></select></label><label>Ship name<input id="r-ship" type="text" required></label><label>MMSI / vessel information<input id="r-info" type="text" ></label><label>Customer name<input id="r-cust" type="text" required></label><label>Customer address<input id="r-addr" type="text" required></label><label>Billable terminals<input id="r-term" type="number" min="1" step="1" required></label><label>Rate (USD per ton)<input id="r-rate" type="number" min="0" step="0.0001" required></label><label>Effective date<input id="r-from" type="date" required></label><label>Expiry date (optional)<input id="r-to" type="date" ></label><label>Remarks<input id="r-remarks" type="text" ></label><button class="primary">Save rate</button></form><div class="scroll"><table class="tariff"><thead><tr><th>Operator</th><th>Ship</th><th>USD/ton</th><th>Terminals</th><th>From</th><th>Status</th><th></th></tr></thead><tbody id="rate-rows"></tbody></table></div></div>
+<div id="p-config" hidden><form id="fx-form" class="box"><h2>USD to BDT exchange rate</h2><label>BDT for 1 USD<input id="x-rate" type="number" min="0.0001" step="0.0001" required></label><label>Effective date<input id="x-from" type="date" required></label><label>Remarks<input id="x-remarks" type="text" ></label><button class="primary">Save exchange rate</button><p id="fx-now"></p></form>
+<form id="charge-form" class="box"><h2>Add charge, VAT or tax</h2><label>Charge name<input id="c-name" type="text" required></label><label>Type<select id="c-type"><option>Percentage</option><option>Fixed</option></select></label><label>Value<input id="c-value" type="number" min="0" step="0.0001" required></label><label>Calculation basis<select id="c-basis"><option>Subtotal</option><option>Total Amount</option><option>Per Terminal</option><option>Per Ship</option></select></label><label>Currency (fixed amounts)<select id="c-cur"><option>BDT</option><option>USD</option></select></label><label>Applicable billing category<input id="c-cat" type="text" value="Satellite communication"></label><label>Effective date<input id="c-from" type="date" required></label><button class="primary">Save charge</button></form><div class="scroll"><table class="tariff"><thead><tr><th>Name</th><th>Value</th><th>Basis</th><th>From</th><th>Status</th><th></th></tr></thead><tbody id="charge-rows"></tbody></table></div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="js/shared/layout.js"></script>
+  <script type="module" src="js/admin/invoicing.js"></script>
+</body>
+</html>

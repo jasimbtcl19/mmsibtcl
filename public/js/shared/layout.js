@@ -1,29 +1,42 @@
-// Draws the same header and footer on every page.
-const links = [
-  ["index.html", "Home"],
-  ["services.html", "Services & Fees"],
-  ["other-services.html", "Other Services (VAS)"],
-  ["deactivation.html", "Terminal & MMSI Deactivation"],
-  ["login.html", "Log in/Register"]
+// Header, menu and footer for every page
+const menu = [
+  ["Home", "index.html"],
+  ["About", "about.html", [["MMSI Number", "about.html#mmsi"], ["Uses of MMSI", "about.html#uses"], ["MMSI Allocation", "about.html#allocation"], ["Accounting Authority", "about.html#aa"]]],
+  ["Services and Fees", "services.html", [["MMSI Service Tariff", "services.html"], ["Value Added Services (VAS)", "other-services.html"]]],
+  ["Dashboard", "dashboard.html"],
+  ["Billing & Payment", "applicant/demand-notes.html", [["My Bills and Payment", "applicant/demand-notes.html"], ["Billing and Invoicing", "admin/invoicing.html"], ["Payment Records", "admin/billing.html"]]],
+  ["Deactivation", "deactivation.html", [["MMSI Deactivation", "deactivation.html#mmsi"], ["Terminal/IMN Deactivation", "deactivation.html#terminal"]]],
+  ["Forms & Documents", "forms.html"],
+  ["Contact", "contact.html"]
 ];
 
 const current = location.pathname.split("/").pop().replace(".html", "") || "index";
-
-const menu = links.map(function (link) {
-  const active = link[0].replace(".html", "") === current ? ' aria-current="page"' : "";
-  return '<a href="' + link[0] + '"' + active + ">" + link[1] + "</a>";
+function link(item) {
+  const here = item[1].split("#")[0].replace(".html", "") === current ? ' aria-current="page"' : "";
+  return '<a href="' + item[1] + '"' + here + ">" + item[0] + "</a>";
+}
+const items = menu.map(function (m) {
+  if (!m[2]) return link(m);
+  return '<div class="drop"><button type="button" aria-expanded="false">' + m[0] + ' ▾</button><div class="sub">' + m[2].map(link).join("") + "</div></div>";
 }).join("");
 
 document.getElementById("site-header").innerHTML =
   '<p class="demo">Demonstration website. Not an official BTCL service yet.</p>' +
   '<header class="top"><a class="brand" href="index.html"><img src="assets/gov.png" alt=""><img src="assets/btcl.png" alt="BTCL"> MMSI Service</a>' +
-  '<nav aria-label="Main">' + menu + "</nav></header>";
+  '<nav aria-label="Main">' + items + '<a href="login.html">Log in/Register</a></nav></header>';
+
+document.querySelectorAll(".drop > button").forEach(function (button) {
+  button.onclick = function () {
+    const open = button.parentElement.classList.toggle("open");
+    button.setAttribute("aria-expanded", open);
+  };
+});
 
 document.getElementById("site-footer").innerHTML =
   '<footer><div class="wrap cols"><div><h3>MMSI Service</h3><p>Bangladesh Telecommunications Company Limited</p></div>' +
-  '<div><h3>Services</h3><a href="services.html">Services &amp; Fees</a><a href="other-services.html">Other Services (VAS)</a><a href="deactivation.html">Deactivation</a></div>' +
-  '<div><h3>Help</h3><a href="about.html">About</a><a href="faq.html">FAQ</a><a href="contact.html">Contact Us</a></div>' +
-  '<div><h3>Get in touch</h3><p>37/E, Telejogajog Bhaban, Eskaton Garden, Dhaka-1000</p><a href="tel:02226669998">02226669998</a><a href="https://btcl.gov.bd">btcl.gov.bd</a></div></div></footer>';
+  '<div><h3>Services</h3><a href="services.html">Services and Fees</a><a href="other-services.html">VAS</a><a href="deactivation.html">Deactivation</a></div>' +
+  '<div><h3>Help</h3><a href="about.html">About</a><a href="faq.html">FAQ</a><a href="forms.html">Forms &amp; Documents</a><a href="contact.html">Contact</a></div>' +
+  '<div><h3>Get in touch</h3><p>37/E, Telejogajog Bhaban, Eskaton Garden, Dhaka-1000</p><a href="tel:02226669998">02226669998</a><a href="https://wa.me/8801550151862" target="_blank" rel="noopener">WhatsApp: 01550151862</a><a href="mailto:mngr.its2@btcl.gov.bd">mngr.its2@btcl.gov.bd</a><a href="https://btcl.gov.bd">btcl.gov.bd</a></div></div></footer>';
 
 // Search box on the FAQ page
 const search = document.getElementById("faq-search");
@@ -91,6 +104,50 @@ if (search) {
         if (!menu.contains(event.target)) menu.open = false;
       });
     });
+  } catch (error) {
+    console.error(error);
+  }
+})();
+
+// Contact page: prepare an email from the form
+const contactForm = document.getElementById("contact-form");
+if (contactForm) {
+  contactForm.onsubmit = function (event) {
+    event.preventDefault();
+    const value = function (id) { return document.getElementById("c-" + id).value.trim(); };
+    const body = "Name: " + value("name") + "\nOrganization: " + value("org") + "\nEmail: " + value("email") +
+      "\nMobile: " + value("phone") + "\n\n" + value("message");
+    location.href = "mailto:mngr.its2@btcl.gov.bd?subject=" + encodeURIComponent(value("subject")) + "&body=" + encodeURIComponent(body);
+  };
+}
+
+// Home page service tabs
+document.querySelectorAll("[data-tab]").forEach(function (tab) {
+  tab.onclick = function () {
+    document.querySelectorAll("[data-tab]").forEach(function (other) {
+      other.setAttribute("aria-selected", other === tab);
+      document.getElementById(other.dataset.tab).hidden = other !== tab;
+    });
+  };
+});
+
+// Billing menu: show staff entries only to the people who may use them
+(async function () {
+  const staffLinks = {
+    "admin/invoicing.html": ["superadmin", "revenue"],
+    "admin/billing.html": ["superadmin", "admin", "officer"]
+  };
+  const links = Object.keys(staffLinks).map(function (href) { return document.querySelector('.sub a[href="' + href + '"]'); });
+  links.forEach(function (a) { if (a) a.style.display = "none"; });
+  try {
+    const { auth, getProfile } = await import("../firebase/app.js");
+    await auth.authStateReady();
+    const user = auth.currentUser;
+    if (!user) return;
+    const token = await user.getIdTokenResult();
+    const profile = await getProfile(user.uid);
+    const role = token.claims.role || (profile && profile.status === "active" && profile.role);
+    links.forEach(function (a) { if (a && staffLinks[a.getAttribute("href")].includes(role)) a.style.display = ""; });
   } catch (error) {
     console.error(error);
   }

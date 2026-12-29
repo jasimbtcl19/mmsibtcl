@@ -44,6 +44,7 @@ async function demandNoteAction(a) {
     if (snap.data().status === "Paid" && isAdmin && a.serviceType !== "inmarsat") allocationForm(a);
     return;
   }
+  if (!FEES[a.serviceType]) { line($("actions"), "p", "No fee is defined for this service yet."); return; }
   if (!isAdmin) { line($("actions"), "p", "An Admin can now issue the Demand Note."); return; }
   button($("actions"), "Issue Demand Note (" + FEES[a.serviceType] + " Taka)", async function () {
     if (!confirm("Issue the Demand Note? Payment is due in 30 days (sample rule).")) return;

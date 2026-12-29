@@ -4,7 +4,7 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
     function isSuper() { return signedIn() && request.auth.token.get('role', '') == 'superadmin'; }
-    function normalRole(r) { return r in ['applicant', 'officer', 'admin']; }
+    function normalRole(r) { return r in ['applicant', 'officer', 'admin', 'revenue']; }
 
     match /users/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || isSuper());
@@ -116,14 +116,14 @@ service cloud.firestore {
         && reviewStep(resource.data.status, request.resource.data.status)
         && (!(request.resource.data.status in ['Information Required', 'Rejected']) || request.resource.data.reviewNote.size() > 0);
       allow create: if isOwner(request.resource.data.ownerUid)
-        && request.resource.data.keys().hasOnly(['ownerUid', 'referenceNo', 'serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'status', 'createdAt', 'updatedAt', 'submittedAt'])
-        && request.resource.data.serviceType in ['intl', 'local1', 'local2', 'inmarsat']
+        && request.resource.data.keys().hasOnly(['ownerUid', 'referenceNo', 'serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'terminalInfo', 'status', 'createdAt', 'updatedAt', 'submittedAt'])
+        && request.resource.data.serviceType in ['intl', 'local1', 'local2', 'inmarsat', 'ownership', 'namechange', 'imn', 'otherinfo', 'mmsideact', 'termdeact']
         && request.resource.data.status in ['Draft', 'Submitted']
         && request.resource.data.createdAt == request.time
         && ownsVessel(request.resource.data.vesselId) && canSubmit();
       allow update: if isOwner(resource.data.ownerUid) && resource.data.status in ['Draft', 'Information Required']
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'status', 'updatedAt', 'submittedAt'])
-        && request.resource.data.serviceType in ['intl', 'local1', 'local2', 'inmarsat']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'terminalInfo', 'status', 'updatedAt', 'submittedAt'])
+        && request.resource.data.serviceType in ['intl', 'local1', 'local2', 'inmarsat', 'ownership', 'namechange', 'imn', 'otherinfo', 'mmsideact', 'termdeact']
         && (resource.data.status == 'Draft' ? request.resource.data.status in ['Draft', 'Submitted', 'Cancelled']
           : request.resource.data.status in ['Information Required', 'Resubmitted'])
         && ownsVessel(request.resource.data.vesselId) && canSubmit();
@@ -235,7 +235,7 @@ service cloud.firestore {
     match /documents/{docId} {
       allow read: if isStaff() || (signedIn() && isOwner(resource.data.ownerUid));
       allow create: if isOwner(request.resource.data.ownerUid)
-        && request.resource.data.keys().hasOnly(['ownerUid', 'refId', 'name', 'contentType', 'size', 'data', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['ownerUid', 'refId', 'name', 'contentType', 'size', 'data', 'createdAt', 'slot'])
         && (request.resource.data.refId == 'profile'
           || isEditable(request.resource.data.refId)
           || (exists(/databases/$(database)/documents/vessels/$(request.resource.data.refId)) && ownsVessel(request.resource.data.refId)))
@@ -244,7 +244,35 @@ service cloud.firestore {
         && request.resource.data.name.size() <= 150;
       // Files of a submitted application are locked
       allow delete: if isOwner(resource.data.ownerUid)
-        && (!exists(/databases/$(database)/documents/applications/$(resource.data.refId)) || isDraft(resource.data.refId));
+        && (!exists(/databases/$(database)/documents/applications/$(resource.data.refId)) || isEditable(resource.data.refId));
+    }
+
+    function isBilling() {
+      return isSuper() || (isActive() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'revenue');
+    }
+    match /billingRates/{id} { allow read, create, update: if isBilling(); }
+    match /exchangeRates/{id} { allow read, create: if isBilling(); }
+    match /billingCharges/{id} { allow read, create, update, delete: if isBilling(); }
+    match /billingFiles/{id} { allow read, create: if isBilling(); }
+    match /counters/invoice {
+      allow read: if isBilling();
+      allow create: if isBilling() && request.resource.data.last == 1;
+      allow update: if isBilling() && request.resource.data.last == resource.data.last + 1;
+    }
+    // Calculations are frozen once an invoice is approved
+    match /invoices/{id} {
+      allow read: if isBilling();
+      allow create: if isBilling() && request.resource.data.status == 'Draft' && request.resource.data.createdBy == request.auth.uid;
+      allow update: if isBilling() && (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidBdt', 'updatedAt', 'updatedBy', 'approvedBy'])
+        || (resource.data.status == 'Approved' && request.resource.data.status == 'Issued'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'number', 'issuedAt', 'issuedBy', 'updatedAt', 'updatedBy'])));
+    }
+    match /vessels/{vesselId} { allow read: if isBilling(); }
+    match /applicants/{uid} { allow read: if isBilling(); }
+    match /auditLogs/{logId} {
+      allow create: if isBilling() && request.resource.data.action.matches('BILLING_.*')
+        && request.resource.data.actorUid == request.auth.uid && request.resource.data.at == request.time;
     }
 
     match /{document=**} {
