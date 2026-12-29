@@ -1,5 +1,4 @@
-
-name: BTCL MMSI Firebase Credential Test
+name: Deploy BTCL MMSI to Firebase Hosting
 
 on:
   push:
@@ -7,26 +6,16 @@ on:
       - main
 
 jobs:
-  test:
+  deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check Firebase Secret
-        env:
-          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MMSIBTCL }}
-        run: |
-          if [ -z "$FIREBASE_SA" ]; then
-            echo "FAILED: GitHub cannot access the Secret."
-            exit 1
-          fi
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-          echo "Secret is available."
-
-          echo "$FIREBASE_SA" | jq -e '
-            .type == "service_account" and
-            .project_id == "mmsibtcl" and
-            (.private_key | length > 0) and
-            (.client_email | length > 0)
-          ' > /dev/null
-
-          echo "SUCCESS: JSON credentials are valid."
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_MMSIBTCL }}'
+          projectId: mmsibtcl
+          channelId: live
