@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&display=swap');
 :root { --teal: #0b7a76; --mint: #d4f1ea; --white: #fff; --orange: #f4a261; --ink: #1d1d1f; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
@@ -245,3 +246,71 @@ dialog iframe { width: 100%; height: 65vh; border: 0; }
 @media (prefers-reduced-motion: reduce) { .plan { transition: none; } }
 
 @media print { #p-list .box.invoice, #p-new .box.invoice { display: block; } .invoice table { font-size: 10px; min-width: 0; } .tabbar, .scroll { overflow: visible; } .box.noprint, details { display: none !important; } }
+
+/* ===== Premium government theme (delete from here to the end to revert) ===== */
+:root { --teal:#0e7480; --deep:#0a4650; --mint:#eaf5f7; --tint:#eaf5f7; --orange:#0e7480; --ink:#173a40; --text:#173a40; --muted:#526a70; --line:#d5e6e9; }
+body { font-family: Inter,"Noto Sans Bengali",system-ui,sans-serif; font-size:.9375rem; background:#eaf5f7; }
+h1, .band h1, .band.hero2 h1 { font-size:clamp(1.75rem,3vw,2rem); font-weight:600; }
+h2, .head h2 { font-size:1.35rem; font-weight:600; }
+h3, .svc h3, .svc .icon+h3 { font-size:1.05rem; font-weight:600; }
+.apply, button, .tabbar button { font-size:.875rem; font-weight:500; padding:7px 16px; min-height:38px; border-width:1px; border-radius:6px; }
+.apply, .primary, .plan .apply, .grid > .svc .apply { background:var(--deep); border-color:var(--deep); color:#fff; }
+button:disabled { opacity:.5; cursor:not-allowed; }
+input, select, textarea { min-height:40px; border:1px solid #cbd5e1; background:#fff; color:var(--ink); }
+.demo { background:#fff5e5; color:var(--ink); }
+.top, .brand { background:#fff; }
+.top { border-bottom:1px solid var(--line); box-shadow:none; }
+.brand { font-size:1.1rem; font-weight:600; }
+.top nav { background:#fff; border-top:1px solid var(--line); gap:4px; }
+.top nav a, .top .drop > button { background:transparent; color:var(--ink); border:1px solid transparent; font-size:.85rem; font-weight:500; padding:6px 11px; min-height:36px; border-radius:6px; }
+.top nav a:hover, .top nav a[aria-current], .top .drop:hover > button, .top .drop.open > button { background:var(--mint); border-color:#c3dde1; color:var(--deep); }
+.top nav a[href="login.html"] { background:var(--deep); color:#fff; }
+.menu-btn { display:none; }
+.band { background:var(--deep); }
+.band .wrap { padding-top:32px; padding-bottom:32px; }
+.band .lead { font-size:1rem; color:#eaf5f7; }
+.band .tag { color:#fff; font-weight:500; }
+.hero2 { min-height:0; }
+.band.hero2 .wrap.hero-grid { padding-top:40px; padding-bottom:40px; }
+.band.hero2 img { max-height:340px; background:#eaf5f7; border-radius:10px; }
+.band .apply { background:#fff; border-color:#fff; color:var(--deep); }
+.band .apply.ghost { background:transparent; color:#fff; }
+.soft { background:#eaf5f7; }
+.box, .card, .side, .svc, .soft .svc, .grid > .svc, .plan { background:#fff; border:1px solid var(--line); border-radius:8px; box-shadow:0 1px 3px #0a46500d; }
+.grid > .svc h3 { color:var(--deep); }
+.side a[aria-current] { background:var(--mint); color:var(--deep); }
+.plan:hover { transform:none; }
+.plan header { background:var(--mint); padding:16px 20px; }
+.plan header h3, .plan header p { color:var(--deep); }
+.plan li b { font-size:1rem; font-weight:600; }
+.plan li { padding-left:0; border-bottom:1px solid var(--line); }
+.plan li::before { content:none; }
+table { background:#fff; }
+td, th, .tariff th, .tariff td { border:0; border-bottom:1px solid var(--line); padding:9px 10px; }
+th, .tariff thead th { background:var(--mint); color:var(--deep); font-weight:600; }
+.faq, dialog { border-color:var(--line); }
+.flow li { border-top:2px solid var(--teal); }
+footer { background:var(--deep); }
+footer a:hover { color:#fff; text-decoration:underline; }
+@media (max-width:800px) {
+  .menu-btn { display:inline-block; position:absolute; right:12px; top:8px; }
+  .top { position:relative; }
+  .brand { padding-right:90px; }
+  .top nav { display:none; }
+  .top.open nav { display:flex; flex-direction:column; align-items:stretch; }
+  .top nav a, .top .drop > button { width:100%; text-align:left; }
+  .top nav .account, .top nav a[href="login.html"] { margin-left:0; }
+  .sub { position:static; width:100%; box-shadow:none; }
+}
+@media print { .menu-btn { display:none !important; } }
+/* Approved water colours: blue action buttons, teal cards, soft wave */
+.apply, .primary, .plan .apply, .grid > .svc .apply, .top nav a[href="login.html"] { background:#1565a0; border-color:#1565a0; color:#fff; }
+.band .apply { background:#fff; border-color:#fff; color:#0a4650; }
+.band .apply.ghost { background:transparent; color:#fff; }
+.plan, .svc, .soft .svc, .grid > .svc { border-top:3px solid #0e7480; }
+.plan header { background:#fff; }
+.hero2 { padding-bottom:0; }
+/* Service name strip, fees listed below it */
+.plan header { background:#d7ecef; border-bottom:1px solid #b7d9de; }
+.plan header h3, .plan header p { color:#0a4650; }
+.svc > h3:first-child { background:#d7ecef; border-radius:6px; padding:10px 12px; }

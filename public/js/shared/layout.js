@@ -23,7 +23,13 @@ const items = menu.map(function (m) {
 document.getElementById("site-header").innerHTML =
   '<p class="demo">Demonstration website. Not an official BTCL service yet.</p>' +
   '<header class="top"><a class="brand" href="index.html"><img src="assets/gov.png" alt=""><img src="assets/btcl.png" alt="BTCL"> MMSI Service</a>' +
+  '<button type="button" class="menu-btn" aria-expanded="false">Menu</button>' +
   '<nav aria-label="Main">' + items + '<a href="login.html">Log in/Register</a></nav></header>';
+
+const menuButton = document.querySelector(".menu-btn");
+menuButton.onclick = function () {
+  menuButton.setAttribute("aria-expanded", menuButton.parentElement.classList.toggle("open"));
+};
 
 document.querySelectorAll(".drop > button").forEach(function (button) {
   button.onclick = function () {
