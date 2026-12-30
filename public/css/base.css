@@ -327,8 +327,13 @@ section.wrap.prose { padding-top: 7px; padding-bottom: 7px; }
 .doc-table .col-req { width: 40%; }
 .doc-table .col-sub { width: 32%; }
 .doc-table .col-rem { width: auto; }
-.doc-table thead th { background: var(--tint, #d7ecef); color: var(--deep, #0a4650); font-weight: 600; border-bottom: 2px solid var(--teal); }
-#doc-rows td { overflow-wrap: anywhere; word-break: break-word; vertical-align: top; }
+.doc-table thead th { background: var(--tint, #d7ecef); color: var(--deep, #0a4650); font-weight: 600; border-bottom: 2px solid var(--teal); text-align: center; }
+#doc-rows td { overflow-wrap: anywhere; word-break: break-word; vertical-align: middle; text-align: left; }
+.doc-subs { margin: 6px 0 0; padding-left: 18px; }
+.doc-subs li { margin-bottom: 4px; }
+.sub-block { padding: 6px 0; border-bottom: 1px dashed #b9e2d9; }
+.sub-block:last-child { border-bottom: 0; }
+.sub-tag { font-weight: 600; color: var(--deep); margin-bottom: 2px; }
 #doc-rows td:nth-child(1) { text-align: center; font-weight: 600; background: var(--tint, #e8f6f3); }
 #doc-rows input[type="file"] { width: 100%; max-width: 100%; box-sizing: border-box; }
 #doc-rows input.rem { width: 100%; max-width: 100%; box-sizing: border-box; padding: 6px 8px; }

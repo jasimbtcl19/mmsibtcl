@@ -14,9 +14,11 @@ const INTL = [
   ["Call Sign Allocation/Renewal Certificate.", true],
   ["Duly completed and signed updated Inmarsat SARF.", true],
   ["UNDERTAKING CUM GUARANTEE, on BDT 300 non-judicial stamp", true],
-  ["(a) For jointly owned entities/limited companies: Company Registration Certificate, Memorandum of Association and Articles of Association.", false],
-  ["(b) For autonomous/statutory bodies/government organizations: Statutory Order, Act or Ordinance establishing the organization.", false],
-  ["(c) For projects: Approval letter from the project implementing office/organization.", false],
+  ["Supporting organizational documents (as applicable)", false, [
+    "(a) For jointly owned entities/limited companies: Company Registration Certificate, Memorandum of Association and Articles of Association.",
+    "(b) For autonomous/statutory bodies/government organizations: Statutory Order, Act or Ordinance establishing the organization.",
+    "(c) For projects: Approval letter from the project implementing office/organization."
+  ]],
   ["Updated NOC of Due", false]
 ];
 const LOCAL = INTL.filter(function (d, i) { return i !== 8; });
@@ -129,6 +131,55 @@ async function upload(sl, file, input) {
   scrollTo(0, y);
 }
 
+// One document upload + status + remarks block (used for normal rows and for (a)/(b)/(c) sub rows)
+function docBlock(cell, remCell, key, item, must) {
+  const status = el(cell, "div", item ? "✓ Documents Attached" : (must ? "✗ Not attached yet" : "Not attached (optional)"));
+  status.className = "doc-status " + (item ? "ok" : must ? "missing" : "optional");
+  if (item) {
+    el(cell, "div", item.name).className = "small";
+    button(cell, "Preview", function () { preview(item); });
+    button(cell, "Download", function () {
+      const a = document.createElement("a");
+      a.href = item.data;
+      a.download = item.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+  }
+  if (editable()) {
+    const rem = el(remCell, "input");
+    rem.type = "text";
+    rem.className = "rem";
+    rem.maxLength = 200;
+    rem.placeholder = "e.g. Not applicable";
+    rem.value = remarks[key] || "";
+    rem.setAttribute("aria-label", "Remarks for document SL " + key);
+    rem.onchange = async function () {
+      remarks[key] = rem.value.trim();
+      if (await write(current ? current.status : "Draft")) $("msg").textContent = "Remarks saved for SL " + key + ".";
+    };
+  } else {
+    el(remCell, "div", remarks[key] || "-");
+  }
+  if (!editable()) return;
+  const input = el(cell, "input");
+  input.type = "file";
+  input.accept = ".pdf,.jpg,.jpeg,.png";
+  input.setAttribute("aria-label", (item ? "Replace" : "Upload") + " document " + key);
+  input.onchange = function () { if (input.files[0]) upload(key, input.files[0], input); };
+  if (item) button(cell, "Remove", async function () {
+    if (!confirm("Remove " + item.name + "?")) return;
+    await removeDocument(item);
+    await loadFiles();
+  });
+  if (rowMsg[key]) {
+    const m = el(cell, "div", rowMsg[key]);
+    m.className = "doc-msg " + (rowOk[key] ? "ok" : "error");
+    m.setAttribute("role", rowOk[key] ? "status" : "alert");
+  }
+}
+
 function drawDocs() {
   $("doc-rows").textContent = "";
   $("review-box").hidden = true;
@@ -137,54 +188,26 @@ function drawDocs() {
     const tr = el($("doc-rows"), "tr");
     el(tr, "td", sl);
     const text = el(tr, "td", d[0]);
-    el(text, "div", d[1] ? "Mandatory" : "Optional (where applicable)").className = "doc-tag " + (d[1] ? "must" : "opt");
+    if (d[2]) {
+      const ul = el(text, "ul");
+      ul.className = "doc-subs";
+      d[2].forEach(function (sub) { el(ul, "li", sub); });
+    }
     const cell = el(tr, "td");
-    const item = files[sl];
-    const status = el(cell, "div", item ? "✓ Documents Attached" : (d[1] ? "✗ Not attached yet" : "Not attached (optional)"));
-    status.className = "doc-status " + (item ? "ok" : d[1] ? "missing" : "optional");
-    if (item) {
-      el(cell, "div", item.name).className = "small";
-      button(cell, "Preview", function () { preview(item); });
-      button(cell, "Download", function () {
-        const a = document.createElement("a");
-        a.href = item.data;
-        a.download = item.name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      });
-    }
     const remCell = el(tr, "td");
-    if (editable()) {
-      const rem = el(remCell, "input");
-      rem.type = "text";
-      rem.className = "rem";
-      rem.maxLength = 200;
-      rem.placeholder = "e.g. Not applicable";
-      rem.value = remarks[sl] || "";
-      rem.setAttribute("aria-label", "Remarks for document SL " + sl);
-      rem.onchange = async function () {
-        remarks[sl] = rem.value.trim();
-        if (await write(current ? current.status : "Draft")) $("msg").textContent = "Remarks saved for SL " + sl + ".";
-      };
+    if (d[2]) {
+      // One SL row with sub-documents (a), (b), (c): each gets its own upload and remarks
+      d[2].forEach(function (sub, j) {
+        const key = sl + "abc"[j];
+        const box = el(cell, "div");
+        box.className = "sub-block";
+        const rbox = el(remCell, "div");
+        rbox.className = "sub-block";
+        el(box, "div", "(" + "abc"[j] + ")").className = "sub-tag";
+        docBlock(box, rbox, key, files[key], false);
+      });
     } else {
-      el(remCell, "div", remarks[sl] || "-");
-    }
-    if (!editable()) return;
-    const input = el(cell, "input");
-    input.type = "file";
-    input.accept = ".pdf,.jpg,.jpeg,.png";
-    input.setAttribute("aria-label", (item ? "Replace" : "Upload") + " document " + sl);
-    input.onchange = function () { if (input.files[0]) upload(sl, input.files[0], input); };
-    if (item) button(cell, "Remove", async function () {
-      if (!confirm("Remove " + item.name + "?")) return;
-      await removeDocument(item);
-      await loadFiles();
-    });
-    if (rowMsg[sl]) {
-      const m = el(cell, "div", rowMsg[sl]);
-      m.className = "doc-msg " + (rowOk[sl] ? "ok" : "error");
-      m.setAttribute("role", rowOk[sl] ? "status" : "alert");
+      docBlock(cell, remCell, sl, files[sl], d[1]);
     }
   });
 }
