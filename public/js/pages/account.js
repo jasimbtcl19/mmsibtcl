@@ -54,6 +54,8 @@ if (!user) {
     p.appendChild(document.createTextNode(" · "));
     if (["officer", "admin", "superadmin"].includes(role)) link(p, "admin/applications.html", "Review Applications");
     p.appendChild(document.createTextNode(" · "));
+    link(p, "admin/mis.html", "MIS & Reports");
+    p.appendChild(document.createTextNode(" · "));
     if (["revenue", "superadmin"].includes(role)) link(p, "admin/invoicing.html", "Billing & Invoicing");
     p.appendChild(document.createTextNode(" · "));
     link(p, "admin/billing.html", "Payment Records");

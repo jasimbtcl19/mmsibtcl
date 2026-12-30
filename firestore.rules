@@ -386,6 +386,12 @@ service cloud.firestore {
         && request.resource.data.count <= 200;
     }
 
+    // MIS configuration (e.g. deduction percentage) — readable by staff, editable by admin/superadmin
+    match /settings/{id} {
+      allow read: if isStaff() || isBilling();
+      allow create, update: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

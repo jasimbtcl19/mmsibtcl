@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://www.google.com">
+  <link rel="preconnect" href="https://firestore.googleapis.com">
+  <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
+  <base href="/">
+  <title>MIS &amp; Reports | MMSI Service</title>
+<link rel="stylesheet" href="css/base.css">
+  <link rel="modulepreload" href="/js/vendor/firebase.js?v=3">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <div class="wrap side-layout">
+      <nav id="side" class="side" aria-label="My account"></nav>
+      <section>
+        <h1>MIS &amp; Reports</h1>
+        <p class="msg" id="msg" role="status">Loading…</p>
+        <div id="panel" hidden>
+          <div class="box">
+            <div class="actions">
+              <label>From<input type="date" id="from"></label>
+              <label>To<input type="date" id="to"></label>
+              <label>Category<select id="cat"><option value="">All</option><option>MMSI</option><option>Other</option><option>Deactivation</option></select></label>
+              <label>Company<select id="company"><option value="">All companies</option></select></label>
+              <label>Search<input type="search" id="q" placeholder="reference, vessel, company"></label>
+              <button type="button" id="apply" class="primary">Apply filters</button>
+              <button type="button" id="reset">Reset</button>
+            </div>
+          </div>
+          <div class="actions" id="tabs"></div>
+          <div id="report"></div>
+          <div class="box">
+            <h2>Calculation rules (MIS settings)</h2>
+            <div class="actions">
+              <label>Deduction % on service charges<input type="number" id="deduct" min="0" max="100" step="0.01" style="width:110px"></label>
+              <button type="button" id="save-cfg" class="primary">Save rule</button>
+            </div>
+            <p class="small">Deductions apply only to service charges (total minus security deposit and VAT). Net revenue = service charges − deductions. Security deposits are never counted as BTCL revenue.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="js/shared/layout.js"></script>
+  <script type="module" src="js/admin/mis.js"></script>
+</body>
+</html>
