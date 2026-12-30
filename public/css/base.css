@@ -329,7 +329,7 @@ section.wrap.prose { padding-top: 7px; padding-bottom: 7px; }
 .doc-table .col-rem { width: auto; }
 .doc-table thead th { background: var(--tint, #d7ecef); color: var(--deep, #0a4650); font-weight: 600; border-bottom: 2px solid var(--teal); text-align: center; }
 #doc-rows td { overflow-wrap: anywhere; word-break: break-word; vertical-align: middle; text-align: left; }
-.doc-subs { margin: 6px 0 0; padding-left: 18px; }
+.doc-subs { margin: 6px 0 0; padding-left: 0; list-style: none; }
 .doc-subs li { margin-bottom: 4px; }
 .sub-block { padding: 6px 0; border-bottom: 1px dashed #b9e2d9; }
 .sub-block:last-child { border-bottom: 0; }
