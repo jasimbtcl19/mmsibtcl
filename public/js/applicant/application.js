@@ -1,5 +1,6 @@
 import { db } from "../firebase/app.js";
 import { $, requireUser, button, SERVICES, FEES, vatOf, totalOf, saveDocument, removeDocument, documentUrl } from "./common.js";
+import { buildTimeline, renderTimeline } from "../shared/timeline.js";
 import { collection, doc, getDoc, getDocs, addDoc, deleteDoc, query, where, writeBatch, serverTimestamp, increment } from "../vendor/firebase.js?v=3";
 
 // [document text, mandatory]
@@ -230,9 +231,15 @@ async function refresh() {
   drawService();
   await loadFiles();
   const snap = await getDocs(collection(ref, "history"));
-  $("history").textContent = "";
-  snap.docs.map(function (d) { return d.data(); }).sort(function (a, b) { return a.at.seconds - b.at.seconds; })
-    .forEach(function (h) { el($("history"), "li", h.status + " - " + h.at.toDate().toLocaleString("en-GB")); });
+  const history = snap.docs.map(function (d) { return d.data(); });
+  const dnSnap = await getDoc(doc(db, "demandNotes", ref.id)).catch(function () { return null; });
+  const dn = dnSnap && dnSnap.exists() ? dnSnap.data() : null;
+  let alloc = null;
+  if (current.mmsiNumber) {
+    const al = await getDoc(doc(db, "mmsiAllocations", current.mmsiNumber)).catch(function () { return null; });
+    if (al && al.exists()) alloc = al.data();
+  }
+  renderTimeline($("history"), buildTimeline(current, dn, alloc, history));
 }
 
 async function write(status) {

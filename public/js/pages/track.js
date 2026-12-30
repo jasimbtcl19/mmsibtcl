@@ -1,6 +1,7 @@
 // Track Application: search the signed-in user's own applications by reference number
 import { auth, db } from "../firebase/app.js";
-import { collection, getDocs, query, where, doc } from "../vendor/firebase.js?v=3";
+import { collection, getDocs, query, where, doc, getDoc } from "../vendor/firebase.js?v=3";
+import { buildTimeline, renderTimeline } from "../shared/timeline.js";
 
 const $ = function (id) { return document.getElementById(id); };
 const LABELS = {
@@ -46,13 +47,18 @@ $("track-form").onsubmit = async function (event) {
       .forEach(function (r) { add("p", r[0] + ": " + r[1]); });
     if (app.reviewNote) add("p", "Message from BTCL: " + app.reviewNote);
     const hist = await getDocs(collection(doc(db, "applications", app.id), "history"));
-    const items = hist.docs.map(function (d) { return d.data(); })
-      .sort(function (a, b) { return ((a.at && a.at.seconds) || 0) - ((b.at && b.at.seconds) || 0); });
-    add("h3", "Progress history");
-    if (!items.length) add("p", "No history yet.");
-    const ol = add("ol", "");
-    ol.className = "timeline";
-    items.forEach(function (h) { const li = document.createElement("li"); li.textContent = h.status + " — " + when(h.at); ol.appendChild(li); });
+    const history = hist.docs.map(function (d) { return d.data(); });
+    const dnSnap = await getDoc(doc(db, "demandNotes", app.id)).catch(function () { return null; });
+    const dn = dnSnap && dnSnap.exists() ? dnSnap.data() : null;
+    let alloc = null;
+    if (app.mmsiNumber) {
+      const al = await getDoc(doc(db, "mmsiAllocations", app.mmsiNumber)).catch(function () { return null; });
+      if (al && al.exists()) alloc = al.data();
+    }
+    add("h3", "Application progress");
+    const tl = document.createElement("div");
+    box.appendChild(tl);
+    renderTimeline(tl, buildTimeline(app, dn, alloc, history));
     const open = add("a", "Open application");
     open.href = "application.html?id=" + app.id;
     open.className = "apply";

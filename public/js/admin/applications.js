@@ -23,7 +23,7 @@ function allocationForm(a) {
       const batch = writeBatch(db);
       batch.set(doc(db, "mmsiAllocations", number), { ownerUid: a.ownerUid, applicationId: a.id, vesselId: a.vesselId, vesselName: a.vesselName, allocatedBy: user.uid, allocatedAt: serverTimestamp() });
       batch.update(ref, { status: "Completed", mmsiNumber: number, updatedAt: serverTimestamp() });
-      batch.set(doc(collection(ref, "history")), { status: "Completed", actorUid: user.uid, at: serverTimestamp() });
+      batch.set(doc(collection(ref, "history")), { status: "Completed", actorUid: user.uid, actorName: user.displayName || user.email || "", at: serverTimestamp() });
       batch.set(doc(collection(db, "auditLogs")), { actorUid: user.uid, action: "APPLICATION_MMSI_ALLOCATED", targetId: a.id, at: serverTimestamp() });
       await batch.commit();
       $("msg").textContent = "MMSI " + number + " allocated.";
@@ -86,7 +86,7 @@ async function move(a, status) {
     const ref = doc(db, "applications", a.id);
     const batch = writeBatch(db);
     batch.update(ref, { status: status, reviewNote: note, updatedAt: serverTimestamp() });
-    batch.set(doc(collection(ref, "history")), { status: status, actorUid: user.uid, at: serverTimestamp() });
+    batch.set(doc(collection(ref, "history")), { status: status, actorUid: user.uid, actorName: user.displayName || user.email || "", at: serverTimestamp() });
     batch.set(doc(collection(db, "auditLogs")), { actorUid: user.uid, action: "APPLICATION_" + status, targetId: a.id, at: serverTimestamp() });
     await batch.commit();
     $("msg").textContent = a.referenceNo + " is now " + status + ".";

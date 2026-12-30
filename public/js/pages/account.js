@@ -1,68 +1,181 @@
-// Shows the logged-in user on the dashboard and handles logout
+// Customer dashboard: applications, progress, vessels, MMSI numbers, demand notes, payments, documents
 import { auth, db, getProfile } from "../firebase/app.js";
-import { collection, getDocs, query, where } from "../vendor/firebase.js?v=3";
+import { collection, getDocs, query, where, doc, getDoc } from "../vendor/firebase.js?v=3";
 import { signOut, sendEmailVerification } from "../vendor/firebase.js?v=3";
+import { SERVICES, FEES } from "../shared/services.js";
+import { statusLabel } from "../shared/timeline.js";
 
 const box = document.getElementById("account");
-
-function add(tag, text) {
-  const el = document.createElement(tag);
-  el.textContent = text;
-  box.appendChild(el);
-  return el;
+const dash = document.getElementById("dash");
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function date(ts) { return ts && ts.toDate ? ts.toDate().toLocaleDateString("en-GB") : "-"; }
+function money(n) { return (Number(n) || 0).toLocaleString("en-US") + " BDT"; }
+function link(parent, href, text) { const a = el("a", text); a.href = href; parent.appendChild(a); return a; }
+function section(parent, title) { const s = el("div", null, "box"); s.appendChild(el("h2", title)); parent.appendChild(s); return s; }
+function table(parent, heads) {
+  const wrap = el("div", null, "scroll");
+  const t = el("table", null, "tariff");
+  const tr = el("tr");
+  heads.forEach(function (h) { const th = el("th", h); tr.appendChild(th); });
+  const thead = el("thead"); thead.appendChild(tr); t.appendChild(thead);
+  const tb = el("tbody"); t.appendChild(tb); wrap.appendChild(t); parent.appendChild(wrap);
+  return tb;
 }
+function row(tb, cells) { const tr = el("tr"); cells.forEach(function (c) { const td = el("td"); if (c instanceof Node) td.appendChild(c); else td.textContent = c; tr.appendChild(td); }); tb.appendChild(tr); }
 
 await auth.authStateReady();
 const user = auth.currentUser;
-
 if (!user) {
   location.replace("login.html");
 } else {
   const token = await user.getIdTokenResult(true);
   const profile = await getProfile(user.uid);
-  if (profile && profile.status === "inactive") {
-    await signOut(auth);
-    location.replace("login.html");
-  }
+  if (profile && profile.status === "inactive") { await signOut(auth); location.replace("login.html"); }
   const role = token.claims.role || (profile && profile.role) || "applicant";
   box.textContent = "";
-  add("h2", "Welcome, " + (user.displayName || user.email));
-  add("p", "Email: " + user.email);
-  add("p", "Role: " + role);
-  if (role === "superadmin") add("p", "").appendChild(Object.assign(document.createElement("a"), { href: "superadmin/users.html", textContent: "Open User Management" }));
-  if (role === "superadmin") add("p", "").appendChild(Object.assign(document.createElement("a"), { href: "superadmin/audit-logs.html", textContent: "Audit Logs" }));
-  [["applicant/profile.html", "My Profile"], ["applicant/vessels.html", "My Vessels"], ["applicant/applications.html", "My Applications"]].forEach(function (item) {
-    add("p", "").appendChild(Object.assign(document.createElement("a"), { href: item[0], textContent: item[1] }));
-  });
-  if (role === "admin" || role === "officer" || role === "superadmin") add("p", "").appendChild(Object.assign(document.createElement("a"), { href: "admin/applications.html", textContent: "Review Applications" }));
-  add("p", user.emailVerified ? "Email verified" : "Email not verified. Open the link we sent, then log in again.");
-  if (!user.emailVerified) {
-    const resend = add("button", "Send verification email again");
+  box.appendChild(el("h2", "Welcome, " + (profile && profile.name ? profile.name : (user.displayName || user.email))));
+  box.appendChild(el("p", "Email: " + user.email));
+  box.appendChild(el("p", "Role: " + role));
+  if (user.emailVerified) box.appendChild(el("p", "Email verified"));
+  else {
+    box.appendChild(el("p", "Email not verified. Open the link we sent, then log in again."));
+    const resend = el("button", "Send verification email again");
     resend.onclick = async function () {
       resend.disabled = true;
-      try {
-        await sendEmailVerification(user);
-        resend.textContent = "Sent. Check your inbox.";
-      } catch (error) {
-        resend.textContent = "Could not send. Try again later.";
-      }
+      try { await sendEmailVerification(user); resend.textContent = "Sent. Check your inbox."; }
+      catch (error) { resend.textContent = "Could not send. Try again later."; }
     };
+    box.appendChild(resend);
   }
-}
+  const staff = ["officer", "admin", "revenue", "superadmin"].includes(role);
+  if (staff) {
+    const p = el("p"); box.appendChild(p);
+    if (["officer", "admin", "superadmin"].includes(role)) link(p, "admin/applications.html", "Review Applications");
+    p.appendChild(document.createTextNode(" · "));
+    if (["revenue", "superadmin"].includes(role)) link(p, "admin/invoicing.html", "Billing & Invoicing");
+    p.appendChild(document.createTextNode(" · "));
+    link(p, "admin/billing.html", "Payment Records");
+    if (role === "superadmin") {
+      p.appendChild(document.createTextNode(" · "));
+      link(p, "superadmin/users.html", "User Management");
+      p.appendChild(document.createTextNode(" · "));
+      link(p, "superadmin/audit-logs.html", "Audit Logs");
+    }
+  }
 
-// Recent updates, built from the person's own records
-async function showUpdates() {
-  const updates = [];
-  async function read(name, describe) {
-    const snap = await getDocs(query(collection(db, name), where("ownerUid", "==", user.uid)));
-    snap.forEach(function (d) { updates.push(describe(d.data())); });
+  try {
+    const uid = user.uid;
+    const q = function (name) { return getDocs(query(collection(db, name), where("ownerUid", "==", uid))); };
+    const res = await Promise.all([q("applications"), q("vessels"), q("demandNotes"), q("payments"), q("mmsiAllocations"), q("documents")]);
+    const list = function (snap) { return snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }); };
+    const apps = list(res[0]).sort(function (a, b) { return ((b.updatedAt && b.updatedAt.seconds) || 0) - ((a.updatedAt && a.updatedAt.seconds) || 0); });
+    const vessels = list(res[1]);
+    const dns = list(res[2]);
+    const pays = list(res[3]).sort(function (a, b) { return ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0); });
+    const allocs = list(res[4]);
+    const docs = list(res[5]);
+    const outstanding = dns.filter(function (d) { return d.status === "Awaiting Payment"; });
+    const outstandingTotal = outstanding.reduce(function (s, d) { return s + (Number(d.amount) || 0); }, 0);
+    const active = apps.filter(function (a) { return !["Draft", "Completed", "Rejected", "Cancelled"].includes(a.status); });
+
+    // Summary tiles
+    dash.textContent = "";
+    const tiles = el("div", null, "grid");
+    dash.appendChild(tiles);
+    [["Applications", apps.length + " (active: " + active.length + ")"], ["Vessels", String(vessels.length)],
+     ["MMSI numbers", String(allocs.length)], ["Outstanding", money(outstandingTotal)],
+     ["Uploaded documents", String(docs.length)]]
+      .forEach(function (t) {
+        const c = el("article", null, "svc");
+        c.appendChild(el("h3", t[0]));
+        c.appendChild(el("p", t[1], "total"));
+        tiles.appendChild(c);
+      });
+    dash.hidden = false;
+
+    // My Applications
+    const sa = section(dash, "My Applications");
+    if (!apps.length) { const p = el("p", "No applications yet. "); link(p, "services.html", "Apply for a service"); sa.appendChild(p); }
+    else {
+      const tb = table(sa, ["Reference", "Service", "Vessel", "Status", "Updated", ""]);
+      apps.forEach(function (a) {
+        const open = el("a", "Open"); open.href = "application.html?id=" + a.id;
+        row(tb, [a.referenceNo || "-", SERVICES[a.serviceType] || a.serviceType || "-", a.vesselName || "-",
+          statusLabel(a.status), date(a.updatedAt), open]);
+      });
+    }
+
+    // My MMSI Numbers
+    const sm = section(dash, "My MMSI Numbers");
+    if (!allocs.length) sm.appendChild(el("p", "No MMSI number allocated yet."));
+    else {
+      const tb = table(sm, ["MMSI Number", "Vessel", "Allocated on"]);
+      allocs.forEach(function (x) { row(tb, [x.id, x.vesselName || "-", date(x.allocatedAt)]); });
+    }
+
+    // Demand Notes / outstanding
+    const sd = section(dash, "Demand Notes & Outstanding Payments");
+    if (!dns.length) sd.appendChild(el("p", "No demand note issued yet."));
+    else {
+      const tb = table(sd, ["Demand Note", "Service", "Amount", "Status", "Due date", ""]);
+      dns.forEach(function (d) {
+        const pay = el("a", d.status === "Awaiting Payment" ? "Pay now" : "View"); pay.href = "applicant/demand-notes.html";
+        row(tb, [d.dnNo || "-", SERVICES[d.serviceType] || d.serviceType || "-", money(d.amount), d.status, date(d.dueAt), pay]);
+      });
+    }
+
+    // Payment history
+    const sp = section(dash, "Payment History");
+    if (!pays.length) sp.appendChild(el("p", "No payment recorded yet."));
+    else {
+      const tb = table(sp, ["Date", "Method", "Amount", "Result"]);
+      pays.forEach(function (p) { row(tb, [date(p.createdAt), p.method || "-", money(p.amount), p.result || "-"]); });
+    }
+
+    // Security deposit information
+    const ss = section(dash, "Security Deposit Information");
+    const dep = apps.filter(function (a) { return FEES[a.serviceType] && FEES[a.serviceType].deposit > 0; });
+    if (!dep.length) ss.appendChild(el("p", "No security deposit is applicable for your applications."));
+    else {
+      const tb = table(ss, ["Vessel", "Service", "Security deposit (no VAT)", "Status"]);
+      dep.forEach(function (a) { row(tb, [a.vesselName || "-", SERVICES[a.serviceType], money(FEES[a.serviceType].deposit), statusLabel(a.status)]); });
+      ss.appendChild(el("p", "Security deposit is not part of BTCL service revenue and does not carry VAT.", "small"));
+    }
+
+    // Uploaded documents
+    const sdoc = section(dash, "Uploaded Documents");
+    sdoc.appendChild(el("p", docs.length + " file(s) uploaded."));
+    const dp = el("p"); sdoc.appendChild(dp);
+    link(dp, "applicant/profile.html", "Profile documents");
+    dp.appendChild(document.createTextNode(" · "));
+    link(dp, "applicant/vessels.html", "Vessel documents");
+
+    // Company information
+    const sc = section(dash, "Profile & Company Information");
+    const cSnap = await getDoc(doc(db, "applicants", uid)).catch(function () { return null; });
+    if (cSnap && cSnap.exists()) {
+      const c = cSnap.data();
+      [["Organisation", c.organisationName || "-"], ["Type", c.applicantType || "-"], ["Contact", c.contactName || "-"],
+       ["Phone", c.phone || "-"], ["Address", c.address || "-"], ["Trade licence", c.tradeLicenceNo || "-"]]
+        .forEach(function (r) { sc.appendChild(el("p", r[0] + ": " + r[1])); });
+    } else sc.appendChild(el("p", "Company profile is not filled yet."));
+    const cp = el("p"); sc.appendChild(cp);
+    link(cp, "applicant/profile.html", "Edit profile");
+    cp.appendChild(document.createTextNode(" · "));
+    link(cp, "applicant/settings.html", "Account settings");
+
+    // Notifications
+    const sn = section(dash, "Notifications");
+    sn.appendChild(el("p", "No notifications yet."));
+
+    // Support
+    const su = section(dash, "Support & Queries");
+    const sup = el("p"); su.appendChild(sup);
+    link(sup, "applicant/complaints.html", "My complaints & queries");
+    sup.appendChild(document.createTextNode(" · "));
+    link(sup, "contact.html", "Contact BTCL");
+  } catch (error) {
+    dash.hidden = false;
+    dash.appendChild(el("p", "Could not load your dashboard (" + (error.code || error.message) + ").", "msg"));
   }
-  await read("applications", function (a) { return { at: a.updatedAt, text: "Application " + a.referenceNo + ": " + a.status }; });
-  await read("demandNotes", function (n) { return { at: n.paidAt || n.issuedAt, text: "Demand Note " + n.dnNo + ": " + n.status }; });
-  await read("complaints", function (c) { return { at: c.updatedAt, text: "Complaint " + c.subject + ": " + c.status }; });
-  add("h2", "Recent updates");
-  if (!updates.length) add("p", "Nothing yet.");
-  updates.sort(function (a, b) { return b.at.seconds - a.at.seconds; }).slice(0, 8)
-    .forEach(function (u) { add("p", u.at.toDate().toLocaleDateString("en-GB") + " - " + u.text); });
 }
-if (user) showUpdates().catch(function () { add("p", "Updates could not be loaded."); });
