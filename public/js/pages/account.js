@@ -1,7 +1,7 @@
 // Shows the logged-in user on the dashboard and handles logout
 import { auth, db, getProfile } from "../firebase/app.js";
-import { collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
-import { signOut, sendEmailVerification } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import { collection, getDocs, query, where } from "../vendor/firebase.js";
+import { signOut, sendEmailVerification } from "../vendor/firebase.js";
 
 const box = document.getElementById("account");
 

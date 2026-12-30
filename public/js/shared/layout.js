@@ -1,4 +1,12 @@
 // Header, menu and footer for every page
+// Web fonts load after the page is usable, so text shows immediately (faster)
+if (!document.getElementById("font-loader")) {
+  const fl = document.createElement("link");
+  fl.id = "font-loader";
+  fl.rel = "stylesheet";
+  fl.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&display=swap";
+  document.head.appendChild(fl);
+}
 const menu = [
   ["Home", "index.html"],
     ["About", "about.html", [["What is MMSI?", "about.html#mmsi"], ["Uses of MMSI", "about.html#uses"], ["BTCL Services", "about.html#allocation"]]],
@@ -63,7 +71,7 @@ if (search) {
 (async function () {
   try {
     const { auth, getProfile } = await import("../firebase/app.js");
-    const { onAuthStateChanged, signOut } = await import("https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js");
+    const { onAuthStateChanged, signOut } = await import("../vendor/firebase.js");
 
     onAuthStateChanged(auth, async function (user) {
       if (user) document.querySelectorAll('main a[href="login.html"]').forEach(function (a) { a.href = "/dashboard.html"; });

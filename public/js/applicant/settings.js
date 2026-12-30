@@ -1,7 +1,7 @@
 import { db, getProfile } from "../firebase/app.js";
 import { $, requireUser } from "./common.js";
-import { updateProfile, updatePassword, verifyBeforeUpdateEmail, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
-import { doc, updateDoc } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { updateProfile, updatePassword, verifyBeforeUpdateEmail, reauthenticateWithCredential, EmailAuthProvider } from "../vendor/firebase.js";
+import { doc, updateDoc } from "../vendor/firebase.js";
 
 const user = await requireUser();
 const ref = doc(db, "users", user.uid);

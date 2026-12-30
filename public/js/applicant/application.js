@@ -1,6 +1,6 @@
 import { db } from "../firebase/app.js";
 import { $, requireUser, button, SERVICES, FEES, vatOf, totalOf, saveDocument, removeDocument, documentUrl } from "./common.js";
-import { collection, doc, getDoc, getDocs, addDoc, deleteDoc, query, where, writeBatch, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { collection, doc, getDoc, getDocs, addDoc, deleteDoc, query, where, writeBatch, serverTimestamp, increment } from "../vendor/firebase.js";
 
 // [document text, mandatory]
 const INTL = [
@@ -185,30 +185,28 @@ function drawDocs() {
   $("review-box").hidden = true;
   list().forEach(function (d, i) {
     const sl = String(i + 1);
+    if (d[2]) {
+      // SL 11: (a), (b), (c) are three real table rows sharing one SL cell
+      d[2].forEach(function (sub, j) {
+        const tr = el($("doc-rows"), "tr");
+        if (j === 0) {
+          const slTd = el(tr, "td", sl);
+          slTd.rowSpan = d[2].length;
+        }
+        el(tr, "td", sub);
+        const cell = el(tr, "td");
+        const remCell = el(tr, "td");
+        const key = sl + "abc"[j];
+        docBlock(cell, remCell, key, files[key], false);
+      });
+      return;
+    }
     const tr = el($("doc-rows"), "tr");
     el(tr, "td", sl);
-    const text = el(tr, "td", d[0]);
-    if (d[2]) {
-      const ul = el(text, "ul");
-      ul.className = "doc-subs";
-      d[2].forEach(function (sub) { el(ul, "li", sub); });
-    }
+    el(tr, "td", d[0]);
     const cell = el(tr, "td");
     const remCell = el(tr, "td");
-    if (d[2]) {
-      // One SL row with sub-documents (a), (b), (c): each gets its own upload and remarks
-      d[2].forEach(function (sub, j) {
-        const key = sl + "abc"[j];
-        const box = el(cell, "div");
-        box.className = "sub-block";
-        const rbox = el(remCell, "div");
-        rbox.className = "sub-block";
-        el(box, "div", "(" + "abc"[j] + ")").className = "sub-tag";
-        docBlock(box, rbox, key, files[key], false);
-      });
-    } else {
-      docBlock(cell, remCell, sl, files[sl], d[1]);
-    }
+    docBlock(cell, remCell, sl, files[sl], d[1]);
   });
 }
 

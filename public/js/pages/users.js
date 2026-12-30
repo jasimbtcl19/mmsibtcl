@@ -1,9 +1,9 @@
 // Super Admin user management (free plan version). Firestore rules enforce permission.
 import { auth, db, firebaseConfig } from "../firebase/app.js";
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app-check.js";
-import { getAuth, setPersistence, inMemoryPersistence, createUserWithEmailAndPassword, deleteUser, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
-import { collection, doc, getDocs, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { initializeApp } from "../vendor/firebase.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "../vendor/firebase.js";
+import { getAuth, setPersistence, inMemoryPersistence, createUserWithEmailAndPassword, deleteUser, signOut, sendPasswordResetEmail } from "../vendor/firebase.js";
+import { collection, doc, getDocs, writeBatch, serverTimestamp } from "../vendor/firebase.js";
 
 const $ = function (id) { return document.getElementById(id); };
 const msg = $("msg");

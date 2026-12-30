@@ -1,7 +1,7 @@
 import { auth, ensureProfile } from "../firebase/app.js";
 import { GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   updateProfile, sendEmailVerification, sendPasswordResetEmail, setPersistence,
-  browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+  browserLocalPersistence, browserSessionPersistence } from "../vendor/firebase.js";
 
 const $ = function (id) { return document.getElementById(id); };
 const msg = $("msg");

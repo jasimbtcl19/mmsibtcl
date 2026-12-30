@@ -1,6 +1,6 @@
 import { db } from "../firebase/app.js";
 import { $, requireUser, button, showDocuments } from "./common.js";
-import { collection, doc, addDoc, updateDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { collection, doc, addDoc, updateDoc, getDocs, query, where, serverTimestamp } from "../vendor/firebase.js";
 
 const FIELDS = ["vesselName", "vesselType", "callSign", "registrationNo", "lengthM", "widthM"];
 const user = await requireUser();

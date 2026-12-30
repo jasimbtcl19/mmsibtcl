@@ -1,6 +1,6 @@
 import { db } from "../firebase/app.js";
 import { $, requireUser, button, SERVICES, FEES, vatOf, totalOf } from "./common.js";
-import { collection, doc, getDoc, getDocs, query, where, writeBatch, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { collection, doc, getDoc, getDocs, query, where, writeBatch, setDoc, serverTimestamp } from "../vendor/firebase.js";
 
 const user = await requireUser();
 
