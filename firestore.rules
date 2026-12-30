@@ -120,7 +120,8 @@ service cloud.firestore {
         && request.resource.data.serviceType in ['intl', 'local1', 'local2', 'inmarsat', 'ownership', 'namechange', 'imn', 'otherinfo', 'mmsideact', 'termdeact']
         && request.resource.data.status in ['Draft', 'Submitted']
         && request.resource.data.createdAt == request.time
-        && ownsVessel(request.resource.data.vesselId) && canSubmit();
+        && ownsVessel(request.resource.data.vesselId) && canSubmit()
+        && applicationQuota();
       allow update: if isOwner(resource.data.ownerUid) && resource.data.status in ['Draft', 'Information Required']
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'terminalInfo', 'status', 'updatedAt', 'submittedAt'])
         && request.resource.data.serviceType in ['intl', 'local1', 'local2', 'inmarsat', 'ownership', 'namechange', 'imn', 'otherinfo', 'mmsideact', 'termdeact']
@@ -165,8 +166,10 @@ service cloud.firestore {
       return isSuper() || (isActive() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
     }
     // Sample fees from the design. Change them here and in the website together.
+    // Total = application processing fee + MMSI allocation fee + 15% VAT on those two + security deposit.
+    // (VAT is NOT applied to the security deposit.)
     function fee(serviceKey) {
-      return {'intl': 135000, 'local1': 24000, 'local2': 7000, 'inmarsat': 100000}[serviceKey];
+      return {'intl': 140250, 'local1': 27600, 'local2': 8050, 'inmarsat': 100000}[serviceKey];
     }
 
     match /demandNotes/{appId} {
@@ -240,8 +243,10 @@ service cloud.firestore {
           || isEditable(request.resource.data.refId)
           || (exists(/databases/$(database)/documents/vessels/$(request.resource.data.refId)) && ownsVessel(request.resource.data.refId)))
         && request.resource.data.data.split(';')[0] in ['data:application/pdf', 'data:image/jpeg', 'data:image/png']
-        && request.resource.data.data.size() <= 700000
-        && request.resource.data.name.size() <= 150;
+        && request.resource.data.data.size() <= 420000
+        && request.resource.data.size <= 300 * 1024
+        && request.resource.data.name.size() <= 150
+        && documentQuota();
       // Files of a submitted application are locked
       allow delete: if isOwner(resource.data.ownerUid)
         && (!exists(/databases/$(database)/documents/applications/$(resource.data.refId)) || isEditable(resource.data.refId));
@@ -250,29 +255,124 @@ service cloud.firestore {
     function isBilling() {
       return isSuper() || (isActive() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'revenue');
     }
-    match /billingRates/{id} { allow read, create, update: if isBilling(); }
-    match /exchangeRates/{id} { allow read, create: if isBilling(); }
-    match /billingCharges/{id} { allow read, create, update, delete: if isBilling(); }
-    match /billingFiles/{id} { allow read, create: if isBilling(); }
+    match /billingRates/{id} {
+      allow read: if isBilling();
+      allow create: if isBilling()
+        && request.resource.data.keys().hasOnly(['operator', 'ship', 'info', 'customer', 'address', 'terminals', 'rate', 'from', 'to', 'remarks', 'status'])
+        && request.resource.data.keys().hasAll(['operator', 'ship', 'rate', 'from', 'status'])
+        && request.resource.data.status in ['Active', 'Inactive'];
+      // Only the Active/Inactive switch may change later
+      allow update: if isBilling()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['Active', 'Inactive'];
+    }
+    match /exchangeRates/{id} {
+      allow read: if isBilling();
+      allow create: if isBilling()
+        && request.resource.data.keys().hasOnly(['rate', 'from', 'remarks'])
+        && request.resource.data.rate is number && request.resource.data.rate > 0
+        && request.resource.data.from is string && request.resource.data.from.size() <= 20
+        && request.resource.data.get('remarks', '').size() <= 500;
+    }
+    match /billingCharges/{id} {
+      allow read: if isBilling();
+      allow create: if isBilling()
+        && request.resource.data.keys().hasOnly(['name', 'type', 'value', 'basis', 'currency', 'category', 'from', 'status'])
+        && request.resource.data.keys().hasAll(['name', 'type', 'value', 'basis', 'from', 'status'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.status in ['Active', 'Inactive'];
+      allow update: if isBilling()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['Active', 'Inactive'];
+      allow delete: if isBilling();
+    }
+    match /billingFiles/{id} {
+      allow read: if isBilling();
+      allow create: if isBilling()
+        && request.resource.data.keys().hasOnly(['invoiceId', 'rawText', 'fileName', 'size', 'data', 'uploadedBy'])
+        && request.resource.data.uploadedBy == request.auth.uid
+        && request.resource.data.rawText is string && request.resource.data.rawText.size() <= 20000
+        && request.resource.data.data is string && request.resource.data.data.size() <= 700000;
+    }
     match /counters/invoice {
       allow read: if isBilling();
       allow create: if isBilling() && request.resource.data.last == 1;
       allow update: if isBilling() && request.resource.data.last == resource.data.last + 1;
     }
     // Calculations are frozen once an invoice is approved
+    function invoiceStep(from, to) {
+      return (from == 'Draft' && to in ['Pending Review', 'Cancelled'])
+        || (from == 'Pending Review' && to in ['Approved', 'Cancelled'])
+        || (from == 'Approved' && to in ['Issued', 'Cancelled'])
+        || (from == 'Issued' && to in ['Partially Paid', 'Paid', 'Overdue', 'Cancelled'])
+        || (from == 'Partially Paid' && to in ['Partially Paid', 'Paid', 'Overdue'])
+        || (from == 'Overdue' && to in ['Partially Paid', 'Paid', 'Cancelled']);
+    }
     match /invoices/{id} {
       allow read: if isBilling();
       allow create: if isBilling() && request.resource.data.status == 'Draft' && request.resource.data.createdBy == request.auth.uid;
-      allow update: if isBilling() && (
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidBdt', 'updatedAt', 'updatedBy', 'approvedBy'])
-        || (resource.data.status == 'Approved' && request.resource.data.status == 'Issued'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'number', 'issuedAt', 'issuedBy', 'updatedAt', 'updatedBy'])));
+      allow update: if isBilling()
+        && invoiceStep(resource.data.status, request.resource.data.status)
+        && (
+          // Approved -> Issued: the number is given once, together with the status
+          (resource.data.status == 'Approved' && request.resource.data.status == 'Issued'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'number', 'issuedAt', 'issuedBy', 'updatedAt', 'updatedBy'])
+            && request.resource.data.number.matches('BTCL-INV-[0-9]{4}-[0-9]{5}')
+            && request.resource.data.issuedAt == request.time
+            && request.resource.data.issuedBy == request.auth.uid)
+          ||
+          // Other steps: only the allowed fields may change, and paidBdt must match the new status
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidBdt', 'updatedAt', 'updatedBy', 'approvedBy'])
+            && request.resource.data.updatedBy == request.auth.uid
+            && request.resource.data.updatedAt == request.time
+            && (request.resource.data.status != 'Approved' || request.resource.data.approvedBy == request.auth.uid)
+            && (request.resource.data.status == 'Paid'
+              ? request.resource.data.get('paidBdt', 0) == resource.data.totalBdt
+              : request.resource.data.status == 'Partially Paid'
+                ? (request.resource.data.get('paidBdt', 0) > 0 && request.resource.data.get('paidBdt', 0) < resource.data.totalBdt)
+                : request.resource.data.get('paidBdt', 0) == resource.data.get('paidBdt', 0)))
+        );
     }
     match /vessels/{vesselId} { allow read: if isBilling(); }
     match /applicants/{uid} { allow read: if isBilling(); }
     match /auditLogs/{logId} {
       allow create: if isBilling() && request.resource.data.action.matches('BILLING_.*')
         && request.resource.data.actorUid == request.auth.uid && request.resource.data.at == request.time;
+    }
+
+    // Per-user counters, so one account cannot create unlimited records.
+    // Each counter can only go up by one at a time, together with the record itself.
+    function applicationQuota() {
+      return getAfter(/databases/$(database)/documents/applicationCounts/$(request.auth.uid)).data.count
+          == (exists(/databases/$(database)/documents/applicationCounts/$(request.auth.uid))
+              ? get(/databases/$(database)/documents/applicationCounts/$(request.auth.uid)).data.count + 1 : 1)
+        && getAfter(/databases/$(database)/documents/applicationCounts/$(request.auth.uid)).data.count <= 30;
+    }
+    function documentQuota() {
+      return getAfter(/databases/$(database)/documents/documentCounts/$(request.auth.uid)).data.count
+          == (exists(/databases/$(database)/documents/documentCounts/$(request.auth.uid))
+              ? get(/databases/$(database)/documents/documentCounts/$(request.auth.uid)).data.count + 1 : 1)
+        && getAfter(/databases/$(database)/documents/documentCounts/$(request.auth.uid)).data.count <= 200;
+    }
+    match /applicationCounts/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
+        && request.resource.data.count == 1;
+      allow update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.count <= 30;
+    }
+    match /documentCounts/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
+        && request.resource.data.count == 1;
+      allow update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.count <= 200;
     }
 
     match /{document=**} {

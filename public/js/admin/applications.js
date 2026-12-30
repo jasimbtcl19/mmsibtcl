@@ -1,13 +1,12 @@
 // Staff review. Firestore rules enforce who may do each step.
 import { auth, db, getProfile } from "../firebase/app.js";
-import { $, button, showDocuments, SERVICES } from "../applicant/common.js";
+import { $, button, showDocuments, SERVICES, FEES, vatOf, totalOf } from "../applicant/common.js";
 import { collection, doc, getDoc, addDoc, getDocs, query, where, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const STATUSES = ["Submitted", "Under Review", "Information Required", "Resubmitted", "Approved", "Rejected", "Completed"];
 let items = [];
 let user = null;
 let isAdmin = false;
-const FEES = { intl: 135000, local1: 24000, local2: 7000, inmarsat: 100000 };
 
 function allocationForm(a) {
   const input = document.createElement("input");
@@ -44,15 +43,18 @@ async function demandNoteAction(a) {
     if (snap.data().status === "Paid" && isAdmin && a.serviceType !== "inmarsat") allocationForm(a);
     return;
   }
-  if (!FEES[a.serviceType]) { line($("actions"), "p", "No fee is defined for this service yet."); return; }
+  const f = FEES[a.serviceType];
+  if (!f) { line($("actions"), "p", "No fee is defined for this service yet."); return; }
   if (!isAdmin) { line($("actions"), "p", "An Admin can now issue the Demand Note."); return; }
-  button($("actions"), "Issue Demand Note (" + FEES[a.serviceType] + " Taka)", async function () {
+  const money = function (n) { return n.toLocaleString("en-US"); };
+  line($("actions"), "p", "Application fee " + money(f.application) + " + Allocation fee " + money(f.allocation) + " + VAT 15% " + money(vatOf(f)) + " + Security deposit " + money(f.deposit) + " (no VAT) = " + money(totalOf(f)) + " Taka");
+  button($("actions"), "Issue Demand Note (" + money(totalOf(f)) + " Taka)", async function () {
     if (!confirm("Issue the Demand Note? Payment is due in 30 days (sample rule).")) return;
     try {
       const batch = writeBatch(db);
       batch.set(ref, {
         ownerUid: a.ownerUid, applicationId: a.id, dnNo: "DN-" + a.referenceNo.slice(4), serviceType: a.serviceType,
-        orgName: a.orgName, vesselName: a.vesselName, amount: FEES[a.serviceType], status: "Awaiting Payment",
+        orgName: a.orgName, vesselName: a.vesselName, amount: totalOf(f), status: "Awaiting Payment",
         issuedAt: serverTimestamp(), dueAt: new Date(Date.now() + 30 * 86400000)
       });
       batch.set(doc(collection(db, "auditLogs")), { actorUid: user.uid, action: "APPLICATION_DN_ISSUED", targetId: a.id, at: serverTimestamp() });

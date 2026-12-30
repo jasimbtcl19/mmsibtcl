@@ -22,8 +22,8 @@
 <h2>Applicant information</h2><label>Organization Name<input id="orgName" required maxlength="200"></label><label>Organization Type<select id="orgType" required><option value="">Select</option><option>Government</option><option>Private</option><option>Others</option></select></label>
 <h2>Vessel / MS / MES information</h2><label>Vessel<select id="vesselId" required></select></label><p><a href="applicant/vessels.html">Add a new vessel</a></p>
 <label id="terminal-label">MMSI / IMN / terminal number<input id="terminalInfo" maxlength="100"></label><label><span id="notes-label">Remarks</span><input id="notes" maxlength="500"></label></form>
-<h2>Required Documents</h2><p>PDF, JPG or PNG, up to 500 KB each. All documents must be clear, up-to-date and duly attested wherever applicable. Use test files only.</p>
-<div class="scroll"><table class="tariff"><thead><tr><th>SL</th><th>Required Documents</th><th>Submitted Documents</th></tr></thead><tbody id="doc-rows"></tbody></table></div>
+<h2>Required Documents</h2><p>PDF, JPG or PNG, up to 300 KB each. All documents must be clear, up-to-date and duly attested wherever applicable. Use test files only.</p>
+<div class="scroll"><table class="tariff doc-table"><thead><tr><th>SL No.</th><th>Required Document (what to upload)</th><th>Your Document (upload &amp; status)</th></tr></thead><tbody id="doc-rows"></tbody></table></div>
 <div class="actions"><button type="button" id="save">Save Draft</button><button type="button" id="cancel">Cancel</button><button type="button" id="review" class="primary">Review and Submit</button></div>
 <div class="box" id="review-box" hidden></div>
 <dialog id="preview"><button type="button" id="close-preview">Close</button><div id="preview-body"></div></dialog>

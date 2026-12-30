@@ -314,3 +314,28 @@ footer a:hover { color:#fff; text-decoration:underline; }
 .plan header { background:#d7ecef; border-bottom:1px solid #b7d9de; }
 .plan header h3, .plan header p { color:#0a4650; }
 .svc > h3:first-child { background:#d7ecef; border-radius:6px; padding:10px 12px; }
+/* Justify About page text */
+.prose p { text-align: justify; hyphens: auto; }
+/* Smaller gaps between About page sections */
+section.wrap.prose { padding-top: 7px; padding-bottom: 7px; }
+
+/* Document upload table: clear status, wrapping and no horizontal overflow */
+.doc-table { table-layout: fixed; width: 100%; }
+#doc-rows td { overflow-wrap: anywhere; word-break: break-word; }
+#doc-rows td:nth-child(1) { width: 52px; }
+#doc-rows td:nth-child(2) { width: 54%; }
+#doc-rows td:nth-child(3) { width: 46%; }
+#doc-rows input[type="file"] { width: 100%; max-width: 100%; box-sizing: border-box; }
+.doc-tag { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+.doc-tag.must { background: #ffe2c4; color: #7a3b00; }
+.doc-tag.opt { background: #e6f4f2; color: #0a4650; }
+.doc-status { font-weight: 600; margin-bottom: 4px; overflow-wrap: anywhere; }
+.doc-status.ok { color: #0a6b3d; }
+.doc-status.missing { color: #b00020; }
+.doc-status.optional { color: #555; font-weight: 400; }
+.doc-msg { margin-top: 8px; font-weight: 600; }
+.doc-msg.error { margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: #fdecec; color: #b00020; font-weight: 600; }
+.total { font-weight: 700; font-size: 1.05rem; }
+@media screen and (max-width: 700px) {
+  #doc-rows td:nth-child(1), #doc-rows td:nth-child(2), #doc-rows td:nth-child(3) { width: 100%; }
+}

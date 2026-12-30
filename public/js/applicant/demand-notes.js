@@ -1,5 +1,5 @@
 import { db } from "../firebase/app.js";
-import { $, requireUser, button, SERVICES } from "./common.js";
+import { $, requireUser, button, SERVICES, FEES, vatOf, totalOf } from "./common.js";
 import { collection, doc, getDoc, getDocs, query, where, writeBatch, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const user = await requireUser();
@@ -44,8 +44,21 @@ async function open(note) {
   $("sheet").hidden = false;
   add("h2", note.status === "Paid" ? "Simulated Payment Receipt" : "Demand Note");
   [["Number", note.dnNo], ["Date", date(note.issuedAt)], ["Due date", date(note.dueAt)], ["Organisation", note.orgName],
-   ["Vessel", note.vesselName], ["Service", SERVICES[note.serviceType]], ["Amount", note.amount + " Taka"], ["Status", note.status]]
+   ["Vessel", note.vesselName], ["Service", SERVICES[note.serviceType]]]
     .forEach(function (f) { add("p", f[0] + ": " + f[1]); });
+  // Fee breakdown. 15% VAT is charged on the application and allocation fees only (not the security deposit).
+  const f = FEES[note.serviceType];
+  // Old notes issued before the VAT fix keep their stored amount (no breakdown)
+  if (f && note.amount === totalOf(f)) {
+    const money = function (n) { return n.toLocaleString("en-US") + " Taka"; };
+    [["Application Processing Fee", money(f.application)],
+     ["MMSI Number Allocation Fee (MMSIAF)", money(f.allocation)],
+     ["VAT (15% on application + allocation fee)", money(vatOf(f))],
+     ["Security Deposit (no VAT)", money(f.deposit)]]
+      .forEach(function (r) { add("p", r[0] + ": " + r[1]); });
+  }
+  add("p", "Total Payable: " + note.amount.toLocaleString("en-US") + " Taka").className = "total";
+  add("p", "Status: " + note.status);
   if (note.status === "Paid") {
     const snap = await getDoc(doc(db, "payments", note.id));
     const p = snap.data();

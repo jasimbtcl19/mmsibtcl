@@ -1,6 +1,6 @@
 import { db } from "../firebase/app.js";
-import { $, requireUser, button, SERVICES } from "./common.js";
-import { collection, doc, getDoc, getDocs, addDoc, deleteDoc, query, where, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { $, requireUser, button, SERVICES, FEES, vatOf, totalOf, saveDocument, removeDocument, documentUrl } from "./common.js";
+import { collection, doc, getDoc, getDocs, addDoc, deleteDoc, query, where, writeBatch, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 // [document text, mandatory]
 const INTL = [
@@ -38,6 +38,7 @@ const ref = params.get("id") ? doc(db, "applications", params.get("id")) : doc(c
 let current = null;
 let files = {};
 let changed = false;
+let rowMsg = {};
 
 function el(parent, tag, text) {
   const node = document.createElement(tag);
@@ -58,9 +59,17 @@ function drawService() {
   $("fees").textContent = "";
   const table = el($("fees"), "table");
   table.className = "tariff";
-  const rows = TARIFF[type]
-    ? ["Application Processing Fee", "MMSI Number Allocation Fee (MMSIAF)", "Security Deposit (Per Terminal)", "Handling Charge"].map(function (n, i) { return [n, TARIFF[type][i]]; })
-    : [["Fee", type === "inmarsat" ? "Security deposit 100,000 BDT" : "To be confirmed by BTCL"]];
+  const f = FEES[type];
+  const money = function (n) { return n.toLocaleString("en-US") + " BDT"; };
+  const rows = f
+    ? [
+        ["Application Processing Fee", money(f.application)],
+        ["MMSI Number Allocation Fee (MMSIAF)", money(f.allocation)],
+        ["VAT (15% on application + allocation fee only)", money(vatOf(f))],
+        ["Security Deposit (Per Terminal) — no VAT", money(f.deposit)]
+      ].concat(f.handling ? [["Handling Charge", f.handling]] : [])
+       .concat([["Total payable in Demand Note", money(totalOf(f))]])
+    : [["Fee", "To be confirmed by BTCL"]];
   rows.forEach(function (r) {
     const tr = el(table, "tr");
     el(tr, "th", r[0]);
@@ -80,23 +89,33 @@ async function preview(item) {
   $("preview").showModal();
 }
 
-async function upload(sl, file) {
-  if (!["application/pdf", "image/jpeg", "image/png"].includes(file.type) || file.size > 500 * 1024) { $("msg").textContent = "Document " + sl + ": only PDF, JPG or PNG up to 500 KB."; scrollTo(0, 0); return; }
+async function upload(sl, file, input) {
+  rowMsg[sl] = "";
+  const reason = !["application/pdf", "image/jpeg", "image/png"].includes(file.type)
+    ? "Wrong file type (" + (file.type || "unknown") + "). Use PDF, JPG or PNG."
+    : file.size > 300 * 1024
+      ? "File is too large (" + Math.round(file.size / 1024) + " KB). Maximum is 300 KB."
+      : "";
+  if (reason) {
+    rowMsg[sl] = reason;
+    $("msg").textContent = "Document SL " + sl + ": " + reason;
+    if (input) input.value = "";
+    drawDocs();
+    return;
+  }
   if (!current && !(await write("Draft"))) return;
   const old = files[sl];
+  $("msg").textContent = "Uploading document SL " + sl + "…";
   try {
-    const data = await new Promise(function (resolve, reject) {
-      const reader = new FileReader();
-      reader.onload = function () { resolve(reader.result); };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-    await addDoc(collection(db, "documents"), { ownerUid: user.uid, refId: ref.id, slot: sl, name: ("SL " + sl + " - " + file.name).slice(0, 150), contentType: file.type, size: file.size, data: data, createdAt: serverTimestamp() });
-    if (old) await deleteDoc(doc(db, "documents", old.id));
+    await saveDocument(user.uid, ref.id, { slot: sl, name: ("SL " + sl + " - " + file.name).slice(0, 150) }, file);
+    if (old) await removeDocument(old);
+    rowMsg[sl] = "";
     await loadFiles();
-    $("msg").textContent = "Document " + sl + " uploaded.";
+    $("msg").textContent = "Document SL " + sl + " uploaded successfully: " + file.name;
   } catch (error) {
-    $("msg").textContent = "Upload failed (" + error.code + ").";
+    rowMsg[sl] = "Upload failed (" + (error.code || "error") + "). Check the file and try again.";
+    $("msg").textContent = "Document SL " + sl + ": upload failed (" + error.code + ").";
+    drawDocs();
   }
 }
 
@@ -108,22 +127,28 @@ function drawDocs() {
     const tr = el($("doc-rows"), "tr");
     el(tr, "td", sl);
     const text = el(tr, "td", d[0]);
-    el(text, "div", d[1] ? "Mandatory" : "Where applicable").className = "small";
+    el(text, "div", d[1] ? "Mandatory" : "Optional (where applicable)").className = "doc-tag " + (d[1] ? "must" : "opt");
     const cell = el(tr, "td");
     const item = files[sl];
-    el(cell, "div", item ? "Uploaded: " + item.name : "Not uploaded");
+    const status = el(cell, "div", item ? "✓ Uploaded: " + item.name : (d[1] ? "✗ Not uploaded yet" : "Not uploaded (optional)"));
+    status.className = "doc-status " + (item ? "ok" : d[1] ? "missing" : "optional");
     if (item) button(cell, "Preview", function () { preview(item); });
     if (!editable()) return;
     const input = el(cell, "input");
     input.type = "file";
     input.accept = ".pdf,.jpg,.jpeg,.png";
     input.setAttribute("aria-label", (item ? "Replace" : "Upload") + " document " + sl);
-    input.onchange = function () { if (input.files[0]) upload(sl, input.files[0]); };
+    input.onchange = function () { if (input.files[0]) upload(sl, input.files[0], input); };
     if (item) button(cell, "Remove", async function () {
       if (!confirm("Remove " + item.name + "?")) return;
-      await deleteDoc(doc(db, "documents", item.id));
+      await removeDocument(item);
       await loadFiles();
     });
+    if (rowMsg[sl]) {
+      const m = el(cell, "div", rowMsg[sl]);
+      m.className = "doc-msg error";
+      m.setAttribute("role", "alert");
+    }
   });
 }
 
@@ -160,6 +185,8 @@ async function write(status) {
   try {
     const batch = writeBatch(db);
     batch.set(ref, data, { merge: true });
+    // One counter per user, checked by the Firestore rules (max 30 applications)
+    if (!current) batch.set(doc(db, "applicationCounts", user.uid), { count: increment(1), updatedAt: serverTimestamp() }, { merge: true });
     if (!current || current.status !== status) batch.set(doc(collection(ref, "history")), { status: status, actorUid: user.uid, at: serverTimestamp() });
     await batch.commit();
     changed = false;

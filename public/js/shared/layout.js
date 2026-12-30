@@ -1,7 +1,7 @@
 // Header, menu and footer for every page
 const menu = [
   ["Home", "index.html"],
-  ["About", "about.html", [["MMSI Number", "about.html#mmsi"], ["Uses of MMSI", "about.html#uses"], ["MMSI Allocation", "about.html#allocation"], ["Accounting Authority", "about.html#aa"]]],
+    ["About", "about.html", [["What is MMSI?", "about.html#mmsi"], ["Uses of MMSI", "about.html#uses"], ["BTCL Services", "about.html#allocation"]]],
   ["Services and Fees", "services.html", [["MMSI Service Tariff", "services.html"], ["Value Added Services (VAS)", "other-services.html"]]],
   ["Dashboard", "dashboard.html"],
   ["Billing & Payment", "applicant/demand-notes.html", [["My Bills and Payment", "applicant/demand-notes.html"], ["Billing and Invoicing", "admin/invoicing.html"], ["Payment Records", "admin/billing.html"]]],
@@ -66,6 +66,7 @@ if (search) {
     const { onAuthStateChanged, signOut } = await import("https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js");
 
     onAuthStateChanged(auth, async function (user) {
+      if (user) document.querySelectorAll('main a[href="login.html"]').forEach(function (a) { a.href = "/dashboard.html"; });
       const loginLink = document.querySelector('.top nav a[href="login.html"]');
       if (!user || !loginLink) return;
       const profile = await getProfile(user.uid).catch(function () { return null; });

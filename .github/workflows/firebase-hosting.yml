@@ -1,21 +1,23 @@
-name: Deploy BTCL MMSI to Firebase Hosting
+name: Preview BTCL MMSI on pull request
 
 on:
-  push:
+  pull_request:
     branches:
       - main
 
 jobs:
-  deploy:
+  preview:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Deploy to Firebase Hosting
+      # Pull requests get a temporary preview URL only.
+      # Nothing goes live until a person runs "firebase deploy" from their PC.
+      - name: Deploy preview channel
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_MMSIBTCL }}'
           projectId: mmsibtcl
-          channelId: live
+          expires: 7d

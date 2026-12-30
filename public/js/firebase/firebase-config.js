@@ -5,5 +5,8 @@ export const firebaseConfig = {
   projectId: "mmsibtcl",
   storageBucket: "mmsibtcl.firebasestorage.app",
   messagingSenderId: "161177477715",
-  appId: "1:161177477715:web:835395fe56f75c175e1ca6"
+  appId: "1:161177477715:web:835395fe56f75c175e1ca6",
+  // Paste the reCAPTCHA v3 site key here (Firebase Console > App Check > Apps > web app).
+  // Leave it empty to keep App Check off.
+  appCheckSiteKey: "6Lfpo1QuAAAAADkptHvzgsM4A3fCk7K4vnFhl6__"
 };

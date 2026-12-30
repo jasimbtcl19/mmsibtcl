@@ -1,6 +1,7 @@
 // Super Admin user management (free plan version). Firestore rules enforce permission.
 import { auth, db, firebaseConfig } from "../firebase/app.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app-check.js";
 import { getAuth, setPersistence, inMemoryPersistence, createUserWithEmailAndPassword, deleteUser, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
 import { collection, doc, getDocs, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
@@ -9,7 +10,9 @@ const msg = $("msg");
 let users = [];
 
 // A second connection, so creating a user does not sign you out
-const creator = getAuth(initializeApp(firebaseConfig, "creator"));
+const creatorApp = initializeApp(firebaseConfig, "creator");
+if (firebaseConfig.appCheckSiteKey) initializeAppCheck(creatorApp, { provider: new ReCaptchaV3Provider(firebaseConfig.appCheckSiteKey), isTokenAutoRefreshEnabled: true });
+const creator = getAuth(creatorApp);
 
 function addAudit(batch, action, targetId) {
   batch.set(doc(collection(db, "auditLogs")), {
