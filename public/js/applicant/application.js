@@ -4,19 +4,22 @@ import { collection, doc, getDoc, getDocs, addDoc, deleteDoc, query, where, writ
 
 // [document text, mandatory]
 const INTL = [
-  ["A duly completed MMSI service application form as prescribed in Appendix-1, along with a signed application letter on the applicant's official letterhead addressed to the Managing Director, BTCL.", true],
-  ["Certificate of Provisional Registry issued by the relevant authority.", true],
-  ["Continuous Synopsis Record and Bill of Sale/Transfer Agreement issued by the relevant authority, where applicable.", false],
-  ["Newspaper advertisement regarding the change of name of the MS/MES, where applicable.", false],
-  ["Safety Equipment Certificate (SEC), Safety Radio Certificate (SRC), and Safety Construction Certificate (SCC), where applicable.", false],
-  ["Updated Trade Licence, Income Tax Certificate/Attestation, TIN Certificate, BIN Certificate, and a copy of the applicant's National Identity Card, where applicable.", false],
-  ["Call Sign Allocation/Renewal Certificate issued by BTRC or the relevant authority.", true],
+  ["MMSI Service Application Form", true],
+  ["Signed MMSI Application", true],
+  ["Certificate of Provisional Registry", true],
+  ["Continuous Synopsis Record and or Bill of Sale/Transfer Agreement", false],
+  ["Newspaper Advertisement regarding change of name", false],
+  ["Safety Equipment Certificate (SEC), Safety Radio Certificate (SRC), and Safety Construction Certificate (SCC).", false],
+  ["Updated Trade Licence, Income Tax Certificate/Attestation, TIN Certificate, BIN Certificate, and a copy of the applicant's National Identity Card", false],
+  ["Call Sign Allocation/Renewal Certificate.", true],
   ["Duly completed and signed updated Inmarsat SARF.", true],
-  ["Updated UNDERTAKING CUM GUARANTEE, duly completed and signed by the customer on BDT 300 non-judicial stamp paper, as prescribed in Appendix-6.", true],
-  ["Supporting organizational documents, as applicable: (a) For jointly owned entities/limited companies: Company Registration Certificate, Memorandum of Association and Articles of Association. (b) For autonomous/statutory bodies/government organizations: Statutory Order, Act or Ordinance establishing the organization. (c) For projects: Approval letter from the project implementing office/organization.", false],
-  ["Certificate confirming payment of outstanding dues payable to BTCL against MMSI services, where applicable.", false]
+  ["UNDERTAKING CUM GUARANTEE, on BDT 300 non-judicial stamp", true],
+  ["(a) For jointly owned entities/limited companies: Company Registration Certificate, Memorandum of Association and Articles of Association.", false],
+  ["(b) For autonomous/statutory bodies/government organizations: Statutory Order, Act or Ordinance establishing the organization.", false],
+  ["(c) For projects: Approval letter from the project implementing office/organization.", false],
+  ["Updated NOC of Due", false]
 ];
-const LOCAL = INTL.filter(function (d, i) { return i !== 7; });
+const LOCAL = INTL.filter(function (d, i) { return i !== 8; });
 const DEACT = [
   ["Certificate confirming payment of all outstanding dues to BTCL against the relevant MS/MES, including adjustment of the security deposit, issued by the relevant BTCL Billing Section.", true],
   ["Certificate issued by the relevant authority regarding the sale/scrapping of the MS/MES, where applicable.", false],
@@ -39,6 +42,7 @@ let current = null;
 let files = {};
 let changed = false;
 let rowMsg = {};
+let rowOk = {};
 let remarks = {};
 
 function el(parent, tag, text) {
@@ -92,6 +96,8 @@ async function preview(item) {
 
 async function upload(sl, file, input) {
   rowMsg[sl] = "";
+  rowOk[sl] = false;
+  const y = scrollY;
   const reason = !["application/pdf", "image/jpeg", "image/png"].includes(file.type)
     ? "Wrong file type (" + (file.type || "unknown") + "). Use PDF, JPG or PNG."
     : file.size > 300 * 1024
@@ -102,6 +108,7 @@ async function upload(sl, file, input) {
     $("msg").textContent = "Document SL " + sl + ": " + reason;
     if (input) input.value = "";
     drawDocs();
+    scrollTo(0, y);
     return;
   }
   if (!current && !(await write("Draft"))) return;
@@ -110,14 +117,16 @@ async function upload(sl, file, input) {
   try {
     await saveDocument(user.uid, ref.id, { slot: sl, name: ("SL " + sl + " - " + file.name).slice(0, 150) }, file);
     if (old) await removeDocument(old);
-    rowMsg[sl] = "";
+    rowMsg[sl] = "Attached done.";
+    rowOk[sl] = true;
     await loadFiles();
-    $("msg").textContent = "Document SL " + sl + " uploaded successfully: " + file.name;
+    $("msg").textContent = "Attached done.";
   } catch (error) {
     rowMsg[sl] = "Upload failed (" + (error.code || "error") + "). Check the file and try again.";
     $("msg").textContent = "Document SL " + sl + ": upload failed (" + error.code + ").";
     drawDocs();
   }
+  scrollTo(0, y);
 }
 
 function drawDocs() {
@@ -174,8 +183,8 @@ function drawDocs() {
     });
     if (rowMsg[sl]) {
       const m = el(cell, "div", rowMsg[sl]);
-      m.className = "doc-msg error";
-      m.setAttribute("role", "alert");
+      m.className = "doc-msg " + (rowOk[sl] ? "ok" : "error");
+      m.setAttribute("role", rowOk[sl] ? "status" : "alert");
     }
   });
 }
@@ -212,6 +221,7 @@ async function write(status) {
   data.docRemarks = remarks;
   if (status === "Submitted") data.submittedAt = serverTimestamp();
   if (!current) Object.assign(data, { ownerUid: user.uid, createdAt: serverTimestamp(), referenceNo: "APP-" + new Date().getFullYear() + "-" + ref.id.slice(0, 8).toUpperCase() });
+  const y = scrollY;
   try {
     const batch = writeBatch(db);
     batch.set(ref, data, { merge: true });
@@ -222,6 +232,7 @@ async function write(status) {
     changed = false;
     history.replaceState(null, "", "/application.html?id=" + ref.id);
     await refresh();
+    scrollTo(0, y);
     return true;
   } catch (error) {
     $("msg").textContent = "Could not save (" + error.code + ").";
