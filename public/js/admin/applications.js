@@ -104,6 +104,10 @@ async function open(a) {
   $("info").textContent = "";
   [["Service", SERVICES[a.serviceType]], ["Organisation", a.orgName + " (" + a.orgType + ")"], ["Vessel", a.vesselName], ["Remarks", a.notes || "-"], ["Last message", a.reviewNote || "-"], ["MMSI", a.mmsiNumber || "-"]]
     .forEach(function (f) { line($("info"), "p", f[0] + ": " + f[1]); });
+  // Applicant's remarks on documents (e.g. "Not applicable")
+  Object.keys(a.docRemarks || {}).forEach(function (sl) {
+    if (a.docRemarks[sl]) line($("info"), "p", "Document SL " + sl + " remark: " + a.docRemarks[sl]);
+  });
   $("actions").textContent = "";
   const next = a.status === "Submitted" || a.status === "Resubmitted" ? ["Under Review"]
     : a.status === "Under Review" ? ["Information Required", "Approved", "Rejected"] : [];
