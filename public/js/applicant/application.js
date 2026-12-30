@@ -192,8 +192,9 @@ function drawDocs() {
         if (j === 0) {
           const slTd = el(tr, "td", sl);
           slTd.rowSpan = d[2].length;
+          slTd.className = "sl-cell";
         }
-        el(tr, "td", sub);
+        el(tr, "td", sub).className = "doc-text";
         const cell = el(tr, "td");
         const remCell = el(tr, "td");
         const key = sl + "abc"[j];
@@ -202,8 +203,8 @@ function drawDocs() {
       return;
     }
     const tr = el($("doc-rows"), "tr");
-    el(tr, "td", sl);
-    el(tr, "td", d[0]);
+    el(tr, "td", sl).className = "sl-cell";
+    el(tr, "td", d[0]).className = "doc-text";
     const cell = el(tr, "td");
     const remCell = el(tr, "td");
     docBlock(cell, remCell, sl, files[sl], d[1]);
