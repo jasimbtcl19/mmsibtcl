@@ -116,14 +116,16 @@ service cloud.firestore {
         && reviewStep(resource.data.status, request.resource.data.status)
         && (!(request.resource.data.status in ['Information Required', 'Rejected']) || request.resource.data.reviewNote.size() > 0);
       allow create: if isOwner(request.resource.data.ownerUid)
-        && request.resource.data.keys().hasOnly(['ownerUid', 'referenceNo', 'serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'terminalInfo', 'status', 'createdAt', 'updatedAt', 'submittedAt'])
+        && request.resource.data.keys().hasOnly(['ownerUid', 'referenceNo', 'serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'terminalInfo', 'status', 'createdAt', 'updatedAt', 'submittedAt', 'docRemarks'])
+        && request.resource.data.get('docRemarks', {}) is map
         && request.resource.data.serviceType in ['intl', 'local1', 'local2', 'inmarsat', 'ownership', 'namechange', 'imn', 'otherinfo', 'mmsideact', 'termdeact']
         && request.resource.data.status in ['Draft', 'Submitted']
         && request.resource.data.createdAt == request.time
         && ownsVessel(request.resource.data.vesselId) && canSubmit()
         && applicationQuota();
       allow update: if isOwner(resource.data.ownerUid) && resource.data.status in ['Draft', 'Information Required']
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'terminalInfo', 'status', 'updatedAt', 'submittedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'terminalInfo', 'status', 'updatedAt', 'submittedAt', 'docRemarks'])
+        && request.resource.data.get('docRemarks', {}) is map
         && request.resource.data.serviceType in ['intl', 'local1', 'local2', 'inmarsat', 'ownership', 'namechange', 'imn', 'otherinfo', 'mmsideact', 'termdeact']
         && (resource.data.status == 'Draft' ? request.resource.data.status in ['Draft', 'Submitted', 'Cancelled']
           : request.resource.data.status in ['Information Required', 'Resubmitted'])

@@ -39,6 +39,7 @@ let current = null;
 let files = {};
 let changed = false;
 let rowMsg = {};
+let remarks = {};
 
 function el(parent, tag, text) {
   const node = document.createElement(tag);
@@ -130,9 +131,36 @@ function drawDocs() {
     el(text, "div", d[1] ? "Mandatory" : "Optional (where applicable)").className = "doc-tag " + (d[1] ? "must" : "opt");
     const cell = el(tr, "td");
     const item = files[sl];
-    const status = el(cell, "div", item ? "✓ Uploaded: " + item.name : (d[1] ? "✗ Not uploaded yet" : "Not uploaded (optional)"));
+    const status = el(cell, "div", item ? "✓ Documents Attached" : (d[1] ? "✗ Not attached yet" : "Not attached (optional)"));
     status.className = "doc-status " + (item ? "ok" : d[1] ? "missing" : "optional");
-    if (item) button(cell, "Preview", function () { preview(item); });
+    if (item) {
+      el(cell, "div", item.name).className = "small";
+      button(cell, "Preview", function () { preview(item); });
+      button(cell, "Download", function () {
+        const a = document.createElement("a");
+        a.href = item.data;
+        a.download = item.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
+    }
+    const remCell = el(tr, "td");
+    if (editable()) {
+      const rem = el(remCell, "input");
+      rem.type = "text";
+      rem.className = "rem";
+      rem.maxLength = 200;
+      rem.placeholder = "e.g. Not applicable";
+      rem.value = remarks[sl] || "";
+      rem.setAttribute("aria-label", "Remarks for document SL " + sl);
+      rem.onchange = async function () {
+        remarks[sl] = rem.value.trim();
+        if (await write(current ? current.status : "Draft")) $("msg").textContent = "Remarks saved for SL " + sl + ".";
+      };
+    } else {
+      el(remCell, "div", remarks[sl] || "-");
+    }
     if (!editable()) return;
     const input = el(cell, "input");
     input.type = "file";
@@ -161,6 +189,7 @@ async function loadFiles() {
 
 async function refresh() {
   current = (await getDoc(ref)).data();
+  remarks = Object.assign({}, current.docRemarks || {});
   FIELDS.forEach(function (f) { $(f).value = current[f] || ""; $(f).disabled = !editable(); });
   // The service is fixed once documents belong to it
   $("serviceType").disabled = true;
@@ -180,6 +209,7 @@ async function write(status) {
   if (!vessel.value) { $("msg").textContent = "Choose a vessel first."; scrollTo(0, 0); return false; }
   const data = { status: status, vesselName: vessel.selectedOptions[0].textContent, updatedAt: serverTimestamp() };
   FIELDS.forEach(function (f) { data[f] = $(f).value.trim(); });
+  data.docRemarks = remarks;
   if (status === "Submitted") data.submittedAt = serverTimestamp();
   if (!current) Object.assign(data, { ownerUid: user.uid, createdAt: serverTimestamp(), referenceNo: "APP-" + new Date().getFullYear() + "-" + ref.id.slice(0, 8).toUpperCase() });
   try {
@@ -202,8 +232,8 @@ async function write(status) {
 // Shows everything once more before the final submission
 function review() {
   if (!$("form").reportValidity()) return;
-  const missing = list().map(function (d, i) { return d[1] && !files[i + 1] ? i + 1 : null; }).filter(Boolean);
-  if (missing.length) { $("msg").textContent = "Upload the mandatory documents, SL " + missing.join(", ") + "."; scrollTo(0, 0); return; }
+  const missing = list().map(function (d, i) { return d[1] && !files[i + 1] && !(remarks[i + 1] && remarks[i + 1].trim()) ? i + 1 : null; }).filter(Boolean);
+  if (missing.length) { $("msg").textContent = "Upload the mandatory documents, SL " + missing.join(", ") + ", or write a remark (e.g. Not applicable) for them."; scrollTo(0, 0); return; }
   const box = $("review-box");
   box.textContent = "";
   box.hidden = false;
