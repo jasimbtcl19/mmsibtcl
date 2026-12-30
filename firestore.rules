@@ -120,7 +120,7 @@ service cloud.firestore {
       allow create: if isOwner(request.resource.data.ownerUid)
         && request.resource.data.keys().hasOnly(['ownerUid', 'referenceNo', 'serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'terminalInfo', 'status', 'createdAt', 'updatedAt', 'submittedAt', 'docRemarks'])
         && request.resource.data.get('docRemarks', {}) is map
-        && request.resource.data.serviceType in ['intl', 'local1', 'local2', 'inmarsat', 'ownership', 'namechange', 'imn', 'otherinfo', 'mmsideact', 'termdeact']
+        && serviceAllowed(request.resource.data.serviceType)
         && request.resource.data.status in ['Draft', 'Submitted']
         && request.resource.data.createdAt == request.time
         && ownsVessel(request.resource.data.vesselId) && canSubmit()
@@ -128,7 +128,7 @@ service cloud.firestore {
       allow update: if isOwner(resource.data.ownerUid) && resource.data.status in ['Draft', 'Information Required']
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'terminalInfo', 'status', 'updatedAt', 'submittedAt', 'docRemarks'])
         && request.resource.data.get('docRemarks', {}) is map
-        && request.resource.data.serviceType in ['intl', 'local1', 'local2', 'inmarsat', 'ownership', 'namechange', 'imn', 'otherinfo', 'mmsideact', 'termdeact']
+        && serviceAllowed(request.resource.data.serviceType)
         && (resource.data.status == 'Draft' ? request.resource.data.status in ['Draft', 'Submitted', 'Cancelled']
           : request.resource.data.status in ['Information Required', 'Resubmitted'])
         && ownsVessel(request.resource.data.vesselId) && canSubmit();
@@ -176,11 +176,26 @@ service cloud.firestore {
     function isAdmin() {
       return isSuper() || (isActive() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
     }
-    // Sample fees from the design. Change them here and in the website together.
-    // Total = application processing fee + MMSI allocation fee + 15% VAT on those two + security deposit.
-    // (VAT is NOT applied to the security deposit.)
+    // Service configuration lives in the services/{key} collection (admin-managed).
+    // fee() returns the demand-note total stored there; the hard-coded map is only a fallback
+    // for projects where the services collection has not been seeded yet.
+    function serviceDoc(key) {
+      return /databases/$(database)/documents/services/$(key);
+    }
+    function serviceAllowed(key) {
+      return exists(serviceDoc(key))
+        ? get(serviceDoc(key)).data.enabled == true
+        : key in ['intl', 'local1', 'local2', 'inmarsat', 'ownership', 'namechange', 'imn', 'otherinfo', 'mmsideact', 'termdeact'];
+    }
     function fee(serviceKey) {
-      return {'intl': 140250, 'local1': 27600, 'local2': 8050, 'inmarsat': 100000}[serviceKey];
+      return exists(serviceDoc(serviceKey))
+        ? get(serviceDoc(serviceKey)).data.total
+        : {'intl': 140250, 'local1': 27600, 'local2': 8050, 'inmarsat': 100000}[serviceKey];
+    }
+
+    match /services/{key} {
+      allow read: if true;                        // public service catalogue
+      allow create, update, delete: if isAdmin(); // only admin/superadmin manage services
     }
 
     match /demandNotes/{appId} {

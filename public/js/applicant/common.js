@@ -1,11 +1,14 @@
 // Shared by the applicant pages: login check, side menu and documents
 import { auth, db, getProfile } from "../firebase/app.js";
 import { collection, addDoc, getDocs, deleteDoc, doc, writeBatch, query, where, serverTimestamp, increment } from "../vendor/firebase.js?v=3";
+import { loadRegistry } from "../shared/services.js";
+// Load the admin-managed service catalogue before any page computes fees
+await loadRegistry(db);
 
 export const $ = function (id) { return document.getElementById(id); };
 
 (/^\/(super)?admin\//.test(location.pathname)
-  ? [["dashboard.html", "Dashboard"], ["admin/officer.html", "Officer Dashboard"], ["admin/applications.html", "Review Applications"], ["admin/complaints.html", "Complaints"], ["admin/reports.html", "Reports"], ["admin/mis.html", "MIS & Reports"]]
+  ? [["dashboard.html", "Dashboard"], ["admin/officer.html", "Officer Dashboard"], ["admin/applications.html", "Review Applications"], ["admin/complaints.html", "Complaints"], ["admin/reports.html", "Reports"], ["admin/mis.html", "MIS & Reports"], ["admin/services.html", "Service Management"]]
   : [["dashboard.html", "Dashboard"], ["applicant/profile.html", "My Profile"], ["applicant/vessels.html", "My Vessels"],
  ["applicant/applications.html", "My Applications"], ["applicant/complaints.html", "Complaints"], ["services.html", "New Application"]]).forEach(function (item) {
   const a = document.createElement("a");

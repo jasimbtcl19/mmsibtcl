@@ -8,114 +8,22 @@
   <link rel="preconnect" href="https://www.google.com">
   <link rel="preconnect" href="https://firestore.googleapis.com">
   <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
-  <title>MMSI Services | MMSI Service</title>
+  <link rel="modulepreload" href="/js/vendor/firebase.js?v=3">
+  <title>Services | MMSI Service</title>
 <link rel="stylesheet" href="css/base.css">
 </head>
 <body>
   <div id="site-header"></div>
   <main>
     <section class="band"><div class="wrap"><p class="tag">Services</p><h1>MMSI Services</h1><p class="lead">Maritime Mobile Service Identity (MMSI) number allocation services of BTCL.</p></div></section>
-
-
     <section class="wrap">
-
-      <article class="svc">
-        <h3>International Communication (MMSI &amp; AA)</h3>
-        <p>For ocean-going vessels that need an MMSI number and an Accounting Authority (AA) for international satellite communication.</p>
-        <p class="small"><b>Category:</b> International vessel · <b>Service key:</b> intl</p>
-        <table class="tariff"><tbody>
-          <tr><th>Application Processing Fee</th><td>5,000 BDT</td></tr>
-          <tr><th>MMSI Number Allocation Fee (MMSIAF)</th><td>30,000 BDT</td></tr>
-          <tr><th>VAT (15% on application + allocation fee only)</th><td>5,250 BDT</td></tr>
-          <tr><th>Security Deposit (per terminal) — no VAT</th><td>100,000 BDT</td></tr>
-          <tr><th>Handling Charge</th><td>25% of Satellite Invoice</td></tr>
-          <tr><th>Total payable in Demand Note</th><td><b>140,250 BDT</b></td></tr>
-        </tbody></table>
-        <details><summary>Required documents</summary><ol class="small">
-          <li>MMSI Service Application Form <b>(mandatory)</b></li>
-          <li>Signed MMSI Application <b>(mandatory)</b></li>
-          <li>Certificate of Provisional Registry <b>(mandatory)</b></li>
-          <li>Continuous Synopsis Record and or Bill of Sale/Transfer Agreement</li>
-          <li>Newspaper Advertisement regarding change of name</li>
-          <li>Safety Equipment Certificate (SEC), Safety Radio Certificate (SRC), and Safety Construction Certificate (SCC)</li>
-          <li>Updated Trade Licence, Income Tax Certificate/Attestation, TIN Certificate, BIN Certificate, and a copy of the applicant's National Identity Card</li>
-          <li>Call Sign Allocation/Renewal Certificate <b>(mandatory)</b></li>
-          <li>Duly completed and signed updated Inmarsat SARF <b>(mandatory)</b></li>
-          <li>UNDERTAKING CUM GUARANTEE, on BDT 300 non-judicial stamp <b>(mandatory)</b></li>
-          <li>Supporting organisational documents (as applicable): (a) Company Registration Certificate, Memorandum of Association and Articles of Association; (b) Statutory Order, Act or Ordinance; (c) Project approval letter</li>
-          <li>Updated NOC of Due</li>
-        </ol></details>
-        <p class="actions"><a class="apply" href="application.html?service=intl">Apply Now</a></p>
-      </article>
-
-      <article class="svc">
-        <h3>Local Communication-1</h3>
-        <p>For vessels operating in local / coastal areas under Local Communication-1 tariff.</p>
-        <p class="small"><b>Category:</b> Local vessel (Category 1) · <b>Service key:</b> local1</p>
-        <table class="tariff"><tbody>
-          <tr><th>Application Processing Fee</th><td>4,000 BDT</td></tr>
-          <tr><th>MMSI Number Allocation Fee (MMSIAF)</th><td>20,000 BDT</td></tr>
-          <tr><th>VAT (15% on application + allocation fee only)</th><td>3,600 BDT</td></tr>
-          <tr><th>Security Deposit (per terminal) — no VAT</th><td>0 BDT</td></tr>
-          <tr><th>Total payable in Demand Note</th><td><b>27,600 BDT</b></td></tr>
-        </tbody></table>
-        <details><summary>Required documents</summary><ol class="small">
-          <li>MMSI Service Application Form <b>(mandatory)</b></li>
-          <li>Signed MMSI Application <b>(mandatory)</b></li>
-          <li>Certificate of Provisional Registry <b>(mandatory)</b></li>
-          <li>Continuous Synopsis Record and or Bill of Sale/Transfer Agreement</li>
-          <li>Newspaper Advertisement regarding change of name</li>
-          <li>SEC, SRC and SCC certificates</li>
-          <li>Updated Trade Licence, Income Tax Certificate/Attestation, TIN Certificate, BIN Certificate, and a copy of the applicant's National Identity Card</li>
-          <li>Call Sign Allocation/Renewal Certificate <b>(mandatory)</b></li>
-          <li>UNDERTAKING CUM GUARANTEE, on BDT 300 non-judicial stamp <b>(mandatory)</b></li>
-          <li>Supporting organisational documents (as applicable) — (a) company, (b) statutory body, (c) project</li>
-          <li>Updated NOC of Due</li>
-        </ol></details>
-        <p class="actions"><a class="apply" href="application.html?service=local1">Apply Now</a></p>
-      </article>
-
-      <article class="svc">
-        <h3>Local Communication-2</h3>
-        <p>For vessels operating in local / inland waters under Local Communication-2 tariff.</p>
-        <p class="small"><b>Category:</b> Local vessel (Category 2) · <b>Service key:</b> local2</p>
-        <table class="tariff"><tbody>
-          <tr><th>Application Processing Fee</th><td>2,000 BDT</td></tr>
-          <tr><th>MMSI Number Allocation Fee (MMSIAF)</th><td>5,000 BDT</td></tr>
-          <tr><th>VAT (15% on application + allocation fee only)</th><td>1,050 BDT</td></tr>
-          <tr><th>Security Deposit (per terminal) — no VAT</th><td>0 BDT</td></tr>
-          <tr><th>Total payable in Demand Note</th><td><b>8,050 BDT</b></td></tr>
-        </tbody></table>
-        <details><summary>Required documents</summary><ol class="small">
-          <li>MMSI Service Application Form <b>(mandatory)</b></li>
-          <li>Signed MMSI Application <b>(mandatory)</b></li>
-          <li>Certificate of Provisional Registry <b>(mandatory)</b></li>
-          <li>Continuous Synopsis Record and or Bill of Sale/Transfer Agreement</li>
-          <li>Newspaper Advertisement regarding change of name</li>
-          <li>SEC, SRC and SCC certificates</li>
-          <li>Updated Trade Licence, Income Tax Certificate/Attestation, TIN Certificate, BIN Certificate, and a copy of the applicant's National Identity Card</li>
-          <li>Call Sign Allocation/Renewal Certificate <b>(mandatory)</b></li>
-          <li>UNDERTAKING CUM GUARANTEE, on BDT 300 non-judicial stamp <b>(mandatory)</b></li>
-          <li>Supporting organisational documents (as applicable) — (a) company, (b) statutory body, (c) project</li>
-          <li>Updated NOC of Due</li>
-        </ol></details>
-        <p class="actions"><a class="apply" href="application.html?service=local2">Apply Now</a></p>
-      </article>
-
-      <h2>Tariff comparison</h2>
-      <div class="scroll"><table class="tariff"><thead><tr><th scope="col">Description</th><th scope="col">International Communication</th><th scope="col">Local Communication-1</th><th scope="col">Local Communication-2</th></tr></thead><tbody>
-        <tr><th scope="row">Service</th><td>MMSI &amp; AA</td><td>MMSI</td><td>MMSI</td></tr>
-        <tr><th scope="row">Application Processing Fee</th><td>5,000 BDT</td><td>4,000 BDT</td><td>2,000 BDT</td></tr>
-        <tr><th scope="row">MMSI Number Allocation Fee (MMSIAF)</th><td>30,000 BDT</td><td>20,000 BDT</td><td>5,000 BDT</td></tr>
-        <tr><th scope="row">Security Deposit (Per Terminal)</th><td><mark>100,000 BDT</mark></td><td>0 BDT</td><td>0 BDT</td></tr>
-        <tr><th scope="row">Handling Charge</th><td><mark>25% of Satellite Invoice</mark></td><td>0 BDT</td><td>0 BDT</td></tr>
-        <tr><th scope="row">VAT (15% on Application Processing Fee + MMSIAF only — not on security deposit)</th><td>5,250 BDT</td><td>3,600 BDT</td><td>1,050 BDT</td></tr>
-        <tr><th scope="row">Total Payable (Demand Note)</th><td><strong>140,250 BDT</strong></td><td><strong>27,600 BDT</strong></td><td><strong>8,050 BDT</strong></td></tr>
-      </tbody></table></div>
+      <div id="svc-cards">Loading services…</div>
+      <div id="tariff-box"></div>
       <p><a href="other-services.html">Other Vessel Services</a> · <a href="deactivation.html">Deactivation Services</a> · <a href="track.html">Track Application</a></p>
     </section>
   </main>
   <div id="site-footer"></div>
   <script src="js/shared/layout.js"></script>
+  <script type="module" src="js/pages/services.js"></script>
 </body>
 </html>

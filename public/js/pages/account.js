@@ -2,7 +2,7 @@
 import { auth, db, getProfile } from "../firebase/app.js";
 import { collection, getDocs, query, where, doc, getDoc } from "../vendor/firebase.js?v=3";
 import { signOut, sendEmailVerification } from "../vendor/firebase.js?v=3";
-import { SERVICES, FEES } from "../shared/services.js";
+import { SERVICES, FEES, loadRegistry } from "../shared/services.js";
 import { statusLabel } from "../shared/timeline.js";
 
 const box = document.getElementById("account");
@@ -55,6 +55,7 @@ if (!user) {
     if (["officer", "admin", "superadmin"].includes(role)) link(p, "admin/applications.html", "Review Applications");
     p.appendChild(document.createTextNode(" · "));
     link(p, "admin/mis.html", "MIS & Reports");
+    if (["admin", "superadmin"].includes(role)) { p.appendChild(document.createTextNode(" · ")); link(p, "admin/services.html", "Service Management"); }
     p.appendChild(document.createTextNode(" · "));
     if (["revenue", "superadmin"].includes(role)) link(p, "admin/invoicing.html", "Billing & Invoicing");
     p.appendChild(document.createTextNode(" · "));
@@ -68,6 +69,7 @@ if (!user) {
   }
 
   try {
+    await loadRegistry(db);
     const uid = user.uid;
     const q = function (name) { return getDocs(query(collection(db, name), where("ownerUid", "==", uid))); };
     const res = await Promise.all([q("applications"), q("vessels"), q("demandNotes"), q("payments"), q("mmsiAllocations"), q("documents")]);
