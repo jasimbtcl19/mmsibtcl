@@ -183,7 +183,7 @@ if (!user) {
         const p = el("p");
         p.appendChild(el("b", (n.read ? "" : "● ") + (n.title || "Notification") + " — "));
         p.appendChild(document.createTextNode((n.text || "") + " "));
-        if (n.link) {
+        if (n.link && /^[a-zA-Z0-9_\-./?=&]+$/.test(n.link) && n.link.slice(0, 2) !== "//") {
           const a = document.createElement("a");
           a.href = n.link.replace(/^\//, "");
           a.textContent = "Open";

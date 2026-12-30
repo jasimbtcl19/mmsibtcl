@@ -1,0 +1,41 @@
+# MMSI Service Portal — Workflow & Data Model
+
+## Roles
+| Role | Where set | What they can do |
+|---|---|---|
+| applicant | `users.role` (self-registration) | own applications, vessels, documents, demand notes, payments, complaints, notifications |
+| officer | `users.role` (set by superadmin) | Officer Dashboard, Review Applications (status moves), assignment, internal remarks; read MIS/search |
+| admin | `users.role` (set by superadmin) | everything officer can + allocate MMSI, issue demand notes, MIS reports, Service Management, settings |
+| revenue | `users.role` (set by superadmin) | Billing & Invoicing module, payment records, MIS reports, refund/adjustment records |
+| superadmin | Auth custom claim `role=superadmin` | all of the above + user management + audit logs |
+
+## Application statuses (stored on `applications.status`)
+`Draft` → `Submitted` → `Under Review` → (`Information Required` → `Resubmitted`) → `Approved` → `Completed` (+ `mmsiNumber`), or `Rejected`, or `Cancelled` (by applicant while Draft).
+- `Information Required` is shown to the applicant as **Returned for Correction** (UI label only; stored value unchanged for compatibility).
+- Demand note is stored in `demandNotes/{applicationId}` with `status` `Awaiting Payment` → `Paid`.
+- Scope objects: `documents/{id}` (base64 ≤ 300 KB), `payments/{id}`, `mmsiAllocations/{mmsiNumber}`, `internalRemarks/{id}`, `auditLogs/{id}`, `notifications/{id}`, `adjustments/{id}`, `services/{key}`, `settings/mis`, quota counters `applicationCounts/{uid}`, `documentCounts/{uid}`, plus the billing collections (`invoices`, `billingRates`, `billingCharges`, `exchangeRates`, `billingFiles`, `counters/invoice`).
+
+## Progress timeline (derived, no extra fields)
+`js/shared/timeline.js` builds the visual timeline from real records:
+- `applications/{id}.status`, `submittedAt`, `updatedAt`, `mmsiNumber`
+- `applications/{id}/history` entries (`status`, `actorUid`, `actorName`, `at`) — written on every status change
+- `demandNotes/{appId}` (issuedAt, paidAt, status)
+- `mmsiAllocations/{mmsiNumber}` (allocatedAt)
+
+Step sets by category:
+- MMSI services (intl, local1, local2): 10 steps — Submitted, Document Verification, Technical Review, Administrative Approval, Demand Note Issued, Payment Completed, Payment Verification, MMSI Allocation, Certificate / Final Delivery, Completed.
+- Other vessel services: 9 steps (… Payment Verification, Processing, Completed).
+- Deactivation: 8 steps (… Payment Verification, Deactivation Completed).
+Shown on the application page and on Track Application (login required, own applications only).
+
+## Service catalogue (single source of fees)
+`services/{key}` documents (public read, admin/superadmin write):
+`{ key, name, category, description, fees:{application, allocation, deposit, handling}, vatPercent, total, enabled }`.
+- Rules `fee(key)` returns `services/{key}.total` (fallback map only when the collection is empty).
+- Client registry `js/shared/services.js` (`loadRegistry(db)`) merges the catalogue into `SERVICES`/`FEES` before pages render.
+- Seed with **Admin → Service Management → Load default services**.
+
+## Security rules overview
+- Default deny (`match /{document=**}`); every collection has explicit field/size checks.
+- Staff checks read `users/{uid}` (`status=active` + role) or the `superadmin` claim.
+- dvanced protections: per-user document/application quotas, 300 KB document cap, 8‑char min password (Firebase), email verification required to submit, App Check (reCAPTCHA v3) wired, CSP + security headers, audit logs for sensitive actions.
