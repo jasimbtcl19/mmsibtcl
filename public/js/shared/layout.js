@@ -9,13 +9,10 @@ if (!document.getElementById("font-loader")) {
 }
 const menu = [
   ["Home", "index.html"],
-    ["About", "about.html", [["What is MMSI?", "about.html#mmsi"], ["Uses of MMSI", "about.html#uses"], ["BTCL Services", "about.html#allocation"]]],
-  ["Services and Fees", "services.html", [["MMSI Service Tariff", "services.html"], ["Value Added Services (VAS)", "other-services.html"]]],
-  ["Dashboard", "dashboard.html"],
-  ["Billing & Payment", "applicant/demand-notes.html", [["My Bills and Payment", "applicant/demand-notes.html"], ["Billing and Invoicing", "admin/invoicing.html"], ["Payment Records", "admin/billing.html"]]],
-  ["Deactivation", "deactivation.html", [["MMSI Deactivation", "deactivation.html#mmsi"], ["Terminal/IMN Deactivation", "deactivation.html#terminal"]]],
-  ["Forms & Documents", "forms.html"],
-  ["Contact", "contact.html"]
+  ["About", "about.html"],
+  ["Services", "services.html", [["MMSI Services", "services.html"], ["Other Vessel Services", "other-services.html"], ["Deactivation Services", "deactivation.html"]]],
+  ["Billing & Payments", "applicant/demand-notes.html"],
+  ["Track Application", "track.html"]
 ];
 
 const current = location.pathname.split("/").pop().replace(".html", "") || "index";
@@ -32,7 +29,7 @@ document.getElementById("site-header").innerHTML =
   '<p class="demo">Demonstration website. Not an official BTCL service yet.</p>' +
   '<header class="top"><a class="brand" href="index.html"><img src="assets/gov.png" alt=""><img src="assets/btcl.png" alt="BTCL"> MMSI Service</a>' +
   '<button type="button" class="menu-btn" aria-expanded="false">Menu</button>' +
-  '<nav aria-label="Main">' + items + '<a href="login.html">Log in/Register</a></nav></header>';
+  '<nav aria-label="Main">' + items + '<a href="login.html" class="nav-login">Login / My Dashboard</a></nav></header>';
 
 const menuButton = document.querySelector(".menu-btn");
 menuButton.onclick = function () {
@@ -48,7 +45,7 @@ document.querySelectorAll(".drop > button").forEach(function (button) {
 
 document.getElementById("site-footer").innerHTML =
   '<footer><div class="wrap cols"><div><h3>MMSI Service</h3><p>Bangladesh Telecommunications Company Limited</p></div>' +
-  '<div><h3>Services</h3><a href="services.html">Services and Fees</a><a href="other-services.html">VAS</a><a href="deactivation.html">Deactivation</a></div>' +
+  '<div><h3>Services</h3><a href="services.html">MMSI Services</a><a href="other-services.html">Other Vessel Services</a><a href="deactivation.html">Deactivation Services</a><a href="track.html">Track Application</a></div>' +
   '<div><h3>Help</h3><a href="about.html">About</a><a href="faq.html">FAQ</a><a href="forms.html">Forms &amp; Documents</a><a href="contact.html">Contact</a></div>' +
   '<div><h3>Get in touch</h3><p>37/E, Telejogajog Bhaban, Eskaton Garden, Dhaka-1000</p><a href="tel:02226669998">02226669998</a><a href="https://wa.me/8801550151862" target="_blank" rel="noopener">WhatsApp: 01550151862</a><a href="mailto:mngr.its2@btcl.gov.bd">mngr.its2@btcl.gov.bd</a><a href="https://btcl.gov.bd">btcl.gov.bd</a></div></div></footer>';
 

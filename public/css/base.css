@@ -351,6 +351,11 @@ section.wrap.prose { padding-top: 7px; padding-bottom: 7px; }
 .doc-msg.ok { color: #0a6b3d; }
 .doc-msg.error { margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: #fdecec; color: #b00020; font-weight: 600; }
 .total { font-weight: 700; font-size: 1.05rem; }
+/* Track Application timeline and service page details */
+.timeline { margin: 8px 0 12px 18px; }
+.timeline li { margin-bottom: 6px; }
+details summary { cursor: pointer; color: var(--teal); font-weight: 600; margin: 8px 0; }
+.nav-login { font-weight: 600; }
 @media screen and (max-width: 700px) {
   #doc-rows td { width: 100%; }
 }
