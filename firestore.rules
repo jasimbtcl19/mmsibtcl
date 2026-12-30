@@ -9,6 +9,8 @@ service cloud.firestore {
     match /users/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || isSuper());
       allow list: if isSuper();
+      // Staff may list only other staff (needed for officer assignment); customers cannot be listed
+      allow list: if isStaff() && resource.data.role in ['officer', 'admin'];
 
       // A person who registers can only become an applicant
       allow create: if signedIn() && request.auth.uid == uid
@@ -131,6 +133,13 @@ service cloud.firestore {
           : request.resource.data.status in ['Information Required', 'Resubmitted'])
         && ownsVessel(request.resource.data.vesselId) && canSubmit();
 
+      // Officer-wise assignment (workload). Staff only; the assigner is recorded.
+      allow update: if isStaff() && resource.data.ownerUid != request.auth.uid && visibleToStaff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['assignedTo', 'assignedToName', 'assignedAt', 'assignedBy', 'updatedAt'])
+        && request.resource.data.assignedBy == request.auth.uid
+        && request.resource.data.assignedTo is string && request.resource.data.assignedTo.size() <= 128
+        && request.resource.data.assignedToName is string && request.resource.data.assignedToName.size() <= 200
+        && request.resource.data.updatedAt == request.time;
       match /history/{entryId} {
         allow read: if isStaff() || (signedIn() && isOwner(get(/databases/$(database)/documents/applications/$(appId)).data.ownerUid));
         allow create: if isStaff() && request.resource.data.actorUid == request.auth.uid

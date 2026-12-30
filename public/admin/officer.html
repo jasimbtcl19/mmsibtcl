@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://www.google.com">
+  <link rel="preconnect" href="https://firestore.googleapis.com">
+  <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
+  <base href="/">
+  <title>Officer Dashboard | MMSI Service</title>
+<link rel="stylesheet" href="css/base.css">
+  <link rel="modulepreload" href="/js/vendor/firebase.js?v=3">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <div class="wrap side-layout">
+      <nav id="side" class="side" aria-label="My account"></nav>
+      <section>
+        <h1>Officer Dashboard</h1>
+        <p class="msg" id="msg" role="status">Loading…</p>
+        <div id="panel" hidden>
+          <div class="grid" id="tiles"></div>
+          <div class="box">
+            <div class="actions">
+              <label>Queue<select id="filter"></select></label>
+              <label>Search reference, organisation or vessel<input type="search" id="search"></label>
+              <label class="inline"><input type="checkbox" id="mine"> Only assigned to me</label>
+            </div>
+            <div class="scroll"><table class="tariff"><thead><tr><th>Reference</th><th>Organisation</th><th>Vessel</th><th>Service</th><th>Status</th><th>Assigned to</th><th>Updated</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+          </div>
+          <div class="box"><h2>Officer workload</h2><div id="workload-rows"></div></div>
+          <div id="detail" hidden>
+            <div class="box"><h2 id="title"></h2><div id="info"></div><h2>Documents</h2><ul id="docs"></ul></div>
+            <div class="box"><h2>Application progress</h2><div id="history"></div></div>
+            <div class="box"><h2>Assignment</h2><p id="assign-now"></p><div class="actions"><select id="assign-select" aria-label="Assign to"></select><button type="button" id="assign-btn">Assign</button><button type="button" id="release-btn">Release</button></div></div>
+            <div class="box"><h2>Internal remarks (staff only)</h2><ul id="remarks"></ul><label>New remark<input id="remark" maxlength="1000"></label><button type="button" id="add-remark">Add remark</button></div>
+            <div class="box"><label>Message to applicant (required to request information or reject)<input id="note" maxlength="500"></label><div class="actions" id="actions"></div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="js/shared/layout.js"></script>
+  <script type="module" src="js/admin/officer.js"></script>
+</body>
+</html>

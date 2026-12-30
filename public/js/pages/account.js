@@ -50,6 +50,8 @@ if (!user) {
   const staff = ["officer", "admin", "revenue", "superadmin"].includes(role);
   if (staff) {
     const p = el("p"); box.appendChild(p);
+    if (["officer", "admin", "superadmin"].includes(role)) link(p, "admin/officer.html", "Officer Dashboard");
+    p.appendChild(document.createTextNode(" · "));
     if (["officer", "admin", "superadmin"].includes(role)) link(p, "admin/applications.html", "Review Applications");
     p.appendChild(document.createTextNode(" · "));
     if (["revenue", "superadmin"].includes(role)) link(p, "admin/invoicing.html", "Billing & Invoicing");
