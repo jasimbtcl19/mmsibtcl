@@ -371,6 +371,7 @@ section.wrap.prose { padding-top: 7px; padding-bottom: 7px; }
   .tl-body b { margin-top: 2px; }
 }
 details summary { cursor: pointer; color: var(--teal); font-weight: 600; margin: 8px 0; }
+@media print { #site-header, #site-footer, .side, .noprint, #tabs { display: none !important; } }
 .nav-login { font-weight: 600; }
 /* Officer dashboard queue tiles */
 .grid .tile { cursor: pointer; text-align: left; font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }

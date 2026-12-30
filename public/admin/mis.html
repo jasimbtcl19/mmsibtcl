@@ -35,6 +35,17 @@
           </div>
           <div class="actions" id="tabs"></div>
           <div id="report"></div>
+          <div class="box" id="adj-box">
+            <h2>Record security deposit refund / adjustment</h2>
+            <div class="actions">
+              <label>Application<select id="adj-app"></select></label>
+              <label>Type<select id="adj-type"><option>Refund</option><option>Adjustment</option></select></label>
+              <label>Amount (BDT)<input type="number" id="adj-amount" min="1" step="1" style="width:120px"></label>
+              <label>Note<input id="adj-note" maxlength="200"></label>
+              <button type="button" id="adj-save" class="primary">Record</button>
+            </div>
+            <p class="small">Recorded against the security deposit of the selected application (revenue / admin / superadmin).</p>
+          </div>
           <div class="box">
             <h2>Calculation rules (MIS settings)</h2>
             <div class="actions">

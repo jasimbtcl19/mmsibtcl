@@ -1,5 +1,6 @@
 import { db } from "../firebase/app.js";
 import { $, requireUser, button, SERVICES, FEES, vatOf, totalOf } from "./common.js";
+import { notify } from "../shared/notify.js";
 import { collection, doc, getDoc, getDocs, query, where, writeBatch, setDoc, serverTimestamp } from "../vendor/firebase.js?v=3";
 
 const user = await requireUser();
@@ -27,6 +28,7 @@ async function pay(note, method, success) {
       batch.set(paymentRef, payment);
       batch.update(doc(db, "demandNotes", note.id), { status: "Paid", paidAt: serverTimestamp() });
       await batch.commit();
+      notify(db, user.uid, "Payment successful", "Simulated payment of " + note.amount + " BDT for " + (note.dnNo || "your demand note") + " recorded. Payment verification is pending.", "applicant/demand-notes.html", note.id);
       await load();
       await open(Object.assign(note, { status: "Paid" }));
       $("msg").textContent = "Simulated payment successful.";

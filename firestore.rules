@@ -47,7 +47,7 @@ service cloud.firestore {
     // Audit logs can be added and read, never changed or deleted
     match /auditLogs/{logId} {
       allow read: if isSuper();
-      allow create: if (isSuper() || (isStaff() && request.resource.data.action.matches('APPLICATION_.*')))
+      allow create: if (isSuper() || (isStaff() && request.resource.data.action.matches('(APPLICATION|SERVICE|MIS|NOTIFICATION|ADJUSTMENT)_.*')))
         && request.resource.data.actorUid == request.auth.uid
         && request.resource.data.at == request.time;
     }
@@ -362,7 +362,7 @@ service cloud.firestore {
     match /vessels/{vesselId} { allow read: if isBilling(); }
     match /applicants/{uid} { allow read: if isBilling(); }
     match /auditLogs/{logId} {
-      allow create: if isBilling() && request.resource.data.action.matches('BILLING_.*')
+      allow create: if isBilling() && request.resource.data.action.matches('(BILLING|ADJUSTMENT)_.*')
         && request.resource.data.actorUid == request.auth.uid && request.resource.data.at == request.time;
     }
 
@@ -399,6 +399,33 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
         && request.resource.data.count == resource.data.count + 1
         && request.resource.data.count <= 200;
+    }
+
+    // In-portal notifications: staff (or the owner) create them, the owner can mark them read
+    match /notifications/{id} {
+      allow read: if (signedIn() && request.auth.uid == resource.data.ownerUid) || isStaff();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['ownerUid', 'title', 'text', 'link', 'read', 'applicationId', 'createdAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() <= 120
+        && request.resource.data.text is string && request.resource.data.text.size() <= 500
+        && request.resource.data.link is string && request.resource.data.link.size() <= 200
+        && request.resource.data.read == false
+        && request.resource.data.createdAt == request.time
+        && (request.resource.data.ownerUid == request.auth.uid || isStaff());
+      allow update: if signedIn() && request.auth.uid == resource.data.ownerUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow delete: if signedIn() && request.auth.uid == resource.data.ownerUid;
+    }
+
+    // Security deposit refunds / adjustments (revenue/admin/superadmin only)
+    match /adjustments/{id} {
+      allow read: if isStaff() || isBilling() || (signedIn() && request.auth.uid == resource.data.ownerUid);
+      allow create: if (isBilling() || isAdmin())
+        && request.resource.data.keys().hasOnly(['ownerUid', 'applicationId', 'vesselName', 'type', 'amount', 'note', 'createdBy', 'createdAt'])
+        && request.resource.data.type in ['Refund', 'Adjustment']
+        && request.resource.data.amount is number && request.resource.data.amount > 0
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
     }
 
     // MIS configuration (e.g. deduction percentage) — readable by staff, editable by admin/superadmin

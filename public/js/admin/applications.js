@@ -1,6 +1,7 @@
 // Staff review. Firestore rules enforce who may do each step.
 import { auth, db, getProfile } from "../firebase/app.js";
 import { $, button, showDocuments, SERVICES, FEES, vatOf, totalOf } from "../applicant/common.js";
+import { notify } from "../shared/notify.js";
 import { collection, doc, getDoc, addDoc, getDocs, query, where, writeBatch, serverTimestamp } from "../vendor/firebase.js?v=3";
 
 const STATUSES = ["Submitted", "Under Review", "Information Required", "Resubmitted", "Approved", "Rejected", "Completed"];
@@ -26,6 +27,7 @@ function allocationForm(a) {
       batch.set(doc(collection(ref, "history")), { status: "Completed", actorUid: user.uid, actorName: user.displayName || user.email || "", at: serverTimestamp() });
       batch.set(doc(collection(db, "auditLogs")), { actorUid: user.uid, action: "APPLICATION_MMSI_ALLOCATED", targetId: a.id, at: serverTimestamp() });
       await batch.commit();
+      await notify(db, a.ownerUid, "MMSI allocated", "MMSI " + number + " has been allocated to " + (a.vesselName || "your vessel") + ".", "/application.html?id=" + a.id, a.id);
       $("msg").textContent = "MMSI " + number + " allocated.";
       await load();
       await open(items.find(function (x) { return x.id === a.id; }));
@@ -59,6 +61,7 @@ async function demandNoteAction(a) {
       });
       batch.set(doc(collection(db, "auditLogs")), { actorUid: user.uid, action: "APPLICATION_DN_ISSUED", targetId: a.id, at: serverTimestamp() });
       await batch.commit();
+      await notify(db, a.ownerUid, "Demand Note issued", "Demand Note DN-" + String(a.referenceNo || "").slice(4) + " was issued for " + totalOf(f) + " BDT. Please pay it before the due date.", "/applicant/demand-notes.html", a.id);
       await open(a);
     } catch (error) {
       $("msg").textContent = "Could not issue (" + error.code + ").";
@@ -89,6 +92,7 @@ async function move(a, status) {
     batch.set(doc(collection(ref, "history")), { status: status, actorUid: user.uid, actorName: user.displayName || user.email || "", at: serverTimestamp() });
     batch.set(doc(collection(db, "auditLogs")), { actorUid: user.uid, action: "APPLICATION_" + status, targetId: a.id, at: serverTimestamp() });
     await batch.commit();
+    await notify(db, a.ownerUid, "Application status", "Your application " + a.referenceNo + " is now " + status + (msg ? ": " + msg : "."), "/application.html?id=" + a.id, a.id);
     $("msg").textContent = a.referenceNo + " is now " + status + ".";
     await load();
     await open(items.find(function (x) { return x.id === a.id; }));

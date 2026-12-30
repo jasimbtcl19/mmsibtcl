@@ -1,13 +1,13 @@
 // MIS & Reports: overview KPIs and report tabs computed from real Firebase records
 import { auth, db, getProfile } from "../firebase/app.js";
 import { $, SERVICES, FEES, vatOf } from "../applicant/common.js";
-import { collection, doc, getDoc, getDocs, query, where, setDoc, serverTimestamp } from "../vendor/firebase.js?v=3";
+import { collection, doc, getDoc, getDocs, query, where, setDoc, addDoc, serverTimestamp } from "../vendor/firebase.js?v=3";
 
 const STATUSES = ["Submitted", "Under Review", "Information Required", "Resubmitted", "Approved", "Rejected", "Completed"];
 const CAT = { intl: "MMSI", local1: "MMSI", local2: "MMSI", inmarsat: "Other", ownership: "Other", namechange: "Other", imn: "Other", otherinfo: "Other", mmsideact: "Deactivation", termdeact: "Deactivation" };
 const TABS = [["overview", "Overview"], ["category", "Category-wise"], ["company", "Company-wise"], ["mmsi", "MMSI Allocation"],
   ["dn", "Demand Notes"], ["revenue", "Payments & Revenue"], ["deposit", "Security Deposit"], ["deact", "Deactivation"]];
-let apps = [], dnById = {}, payments = [], allocs = [], vessels = [], deductionPct = 0, tab = "overview", user = null, role = "";
+let apps = [], dnById = {}, payments = [], allocs = [], vessels = [], adjustments = [], deductionPct = 0, tab = "overview", user = null, role = "";
 
 function money(n) { return Math.round(Number(n) || 0).toLocaleString("en-US"); }
 function dtext(ts) { return ts && ts.toDate ? ts.toDate().toLocaleDateString("en-GB") : ""; }
@@ -18,11 +18,12 @@ function feeOf(a) { return FEES[a.serviceType] || null; }
 
 // ---------- data ----------
 async function loadAll() {
-  const [a, d, p, m, v] = await Promise.all([
+  const [a, d, p, m, v, adj] = await Promise.all([
     getDocs(query(collection(db, "applications"), where("status", "in", STATUSES))),
     getDocs(collection(db, "demandNotes")), getDocs(collection(db, "payments")),
-    getDocs(collection(db, "mmsiAllocations")), getDocs(collection(db, "vessels"))
+    getDocs(collection(db, "mmsiAllocations")), getDocs(collection(db, "vessels")), getDocs(collection(db, "adjustments"))
   ]);
+  adjustments = adj.docs.map(function (x) { return Object.assign({ id: x.id }, x.data()); });
   apps = a.docs.map(function (x) { return Object.assign({ id: x.id }, x.data()); });
   dnById = {}; d.docs.forEach(function (x) { dnById[x.id] = Object.assign({ id: x.id }, x.data()); });
   payments = p.docs.map(function (x) { return Object.assign({ id: x.id }, x.data()); });
@@ -203,9 +204,13 @@ function tabDeposit(box, list) {
     const f = feeOf(a); const dn = dnById[a.id];
     const demanded = dn ? f.deposit : 0;
     const received = dn && dn.status === "Paid" ? f.deposit : 0;
-    return [a.orgName || "-", a.vesselName || "-", SERVICES[a.serviceType] || "-", money(f.deposit), money(demanded), money(received), money(demanded - received), dn && dn.status === "Paid" ? "Held" : (dn ? "Awaiting payment" : "Not yet demanded")];
+    const adjSum = adjustments.filter(function (x) { return x.applicationId === a.id; }).reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0);
+    const status = dn && dn.status === "Paid" ? (adjSum > 0 ? "Refunded / adjusted" : "Held") : (dn ? "Awaiting payment" : "Not yet demanded");
+    return [a.orgName || "-", a.vesselName || "-", SERVICES[a.serviceType] || "-", money(f.deposit), money(demanded), money(received), money(adjSum), money(demanded - received), status];
   });
-  tableBlock(box, "Security deposit report", ["Company", "Vessel", "Service", "Applicable Deposit", "Demanded", "Received", "Outstanding", "Status"], rows, "security-deposit-report");
+  tableBlock(box, "Security deposit report", ["Company", "Vessel", "Service", "Applicable Deposit", "Demanded", "Received", "Refunded / Adjusted", "Outstanding", "Status"], rows, "security-deposit-report");
+  const adjRows = adjustments.map(function (x) { const a = apps.find(function (y) { return y.id === x.applicationId; }) || {}; return [x.type || "-", a.referenceNo || x.applicationId || "-", x.vesselName || a.vesselName || "-", money(x.amount), x.note || "-", dtext(x.createdAt)]; });
+  tableBlock(box, "Refund / adjustment records", ["Type", "Application", "Vessel", "Amount", "Note", "Recorded on"], adjRows, "adjustment-records");
 }
 
 function tabDeact(box, list) {
@@ -230,6 +235,15 @@ function renderTabs() {
 function draw() {
   const box = $("report"); box.textContent = "";
   const list = filtered();
+  const sel = $("adj-app");
+  if (sel) {
+    const cur = sel.value;
+    sel.textContent = "";
+    list.filter(function (a) { return feeOf(a) && feeOf(a).deposit > 0; }).forEach(function (a) {
+      sel.add(new Option((a.referenceNo || a.id) + " — " + (a.orgName || "") + " / " + (a.vesselName || "") + " (deposit " + money(feeOf(a).deposit) + " BDT)", a.id));
+    });
+    if (cur) sel.value = cur;
+  }
   const fns = { overview: tabOverview, category: tabCategory, company: tabCompany, mmsi: tabMmsi, dn: tabDn, revenue: tabRevenue, deposit: tabDeposit, deact: tabDeact };
   box.appendChild(el("p", list.length + " application(s) match the filters.", "small"));
   (fns[tab] || tabOverview)(box, list);
@@ -267,3 +281,25 @@ try {
 } catch (error) {
   $("msg").textContent = "Could not load reports (" + (error.code || error.message) + ").";
 }
+
+// Record security deposit refund / adjustment (revenue, admin, superadmin)
+if (!["admin", "revenue", "superadmin"].includes(role)) { const ab = $("adj-box"); if (ab) ab.hidden = true; }
+const adjSave = $("adj-save");
+if (adjSave) adjSave.onclick = async function () {
+  const appId = $("adj-app").value;
+  const app = apps.find(function (x) { return x.id === appId; });
+  const amount = Number($("adj-amount").value) || 0;
+  if (!app) { $("msg").textContent = "Choose an application first."; return; }
+  if (!(amount > 0)) { $("msg").textContent = "Enter an amount greater than 0."; return; }
+  try {
+    await addDoc(collection(db, "adjustments"), {
+      ownerUid: app.ownerUid, applicationId: app.id, vesselName: app.vesselName || "", type: $("adj-type").value,
+      amount: amount, note: $("adj-note").value.trim(), createdBy: user.uid, createdAt: serverTimestamp()
+    });
+    await addDoc(collection(db, "auditLogs"), { actorUid: user.uid, action: "ADJUSTMENT_RECORDED", targetId: app.id, at: serverTimestamp() }).catch(function () {});
+    $("msg").textContent = $("adj-type").value + " of " + money(amount) + " BDT recorded for " + (app.referenceNo || app.id) + ".";
+    $("adj-amount").value = ""; $("adj-note").value = "";
+    await loadAll();
+    draw();
+  } catch (error) { $("msg").textContent = "Could not record (" + error.code + ")."; }
+};

@@ -1,6 +1,7 @@
 import { db } from "../firebase/app.js";
 import { $, requireUser, button, SERVICES, FEES, vatOf, totalOf, saveDocument, removeDocument, documentUrl } from "./common.js";
 import { buildTimeline, renderTimeline } from "../shared/timeline.js";
+import { notify } from "../shared/notify.js";
 import { collection, doc, getDoc, getDocs, addDoc, deleteDoc, query, where, writeBatch, serverTimestamp, increment } from "../vendor/firebase.js?v=3";
 
 // [document text, mandatory]
@@ -258,6 +259,7 @@ async function write(status) {
     if (!current) batch.set(doc(db, "applicationCounts", user.uid), { count: increment(1), updatedAt: serverTimestamp() }, { merge: true });
     if (!current || current.status !== status) batch.set(doc(collection(ref, "history")), { status: status, actorUid: user.uid, at: serverTimestamp() });
     await batch.commit();
+    if (status === "Submitted" || status === "Resubmitted") notify(db, user.uid, "Application submitted", "Your application " + ((current && current.referenceNo) || data.referenceNo || "") + " was " + status.toLowerCase() + " successfully.", "applicant/applications.html", ref.id);
     changed = false;
     history.replaceState(null, "", "/application.html?id=" + ref.id);
     await refresh();

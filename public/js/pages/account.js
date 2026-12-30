@@ -1,6 +1,6 @@
 // Customer dashboard: applications, progress, vessels, MMSI numbers, demand notes, payments, documents
 import { auth, db, getProfile } from "../firebase/app.js";
-import { collection, getDocs, query, where, doc, getDoc } from "../vendor/firebase.js?v=3";
+import { collection, getDocs, query, where, doc, getDoc, updateDoc } from "../vendor/firebase.js?v=3";
 import { signOut, sendEmailVerification } from "../vendor/firebase.js?v=3";
 import { SERVICES, FEES, loadRegistry } from "../shared/services.js";
 import { statusLabel } from "../shared/timeline.js";
@@ -56,6 +56,7 @@ if (!user) {
     p.appendChild(document.createTextNode(" · "));
     link(p, "admin/mis.html", "MIS & Reports");
     if (["admin", "superadmin"].includes(role)) { p.appendChild(document.createTextNode(" · ")); link(p, "admin/services.html", "Service Management"); }
+    p.appendChild(document.createTextNode(" · ")); link(p, "admin/search.html", "Global Search");
     p.appendChild(document.createTextNode(" · "));
     if (["revenue", "superadmin"].includes(role)) link(p, "admin/invoicing.html", "Billing & Invoicing");
     p.appendChild(document.createTextNode(" · "));
@@ -170,9 +171,40 @@ if (!user) {
     cp.appendChild(document.createTextNode(" · "));
     link(cp, "applicant/settings.html", "Account settings");
 
-    // Notifications
+    // Notifications (in-portal)
     const sn = section(dash, "Notifications");
-    sn.appendChild(el("p", "No notifications yet."));
+    const nSnap = await getDocs(query(collection(db, "notifications"), where("ownerUid", "==", uid))).catch(function () { return null; });
+    const notes = nSnap ? nSnap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); })
+      .sort(function (a, b) { return ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0); }) : [];
+    if (!notes.length) sn.appendChild(el("p", "No notifications yet."));
+    else {
+      const unread = notes.filter(function (n) { return !n.read; });
+      notes.slice(0, 15).forEach(function (n) {
+        const p = el("p");
+        p.appendChild(el("b", (n.read ? "" : "● ") + (n.title || "Notification") + " — "));
+        p.appendChild(document.createTextNode((n.text || "") + " "));
+        if (n.link) {
+          const a = document.createElement("a");
+          a.href = n.link.replace(/^\//, "");
+          a.textContent = "Open";
+          p.appendChild(a);
+          p.appendChild(document.createTextNode(" "));
+        }
+        p.appendChild(el("span", date(n.createdAt), "small"));
+        sn.appendChild(p);
+      });
+      if (unread.length) {
+        const b = el("button", "Mark all as read");
+        b.onclick = async function () {
+          b.disabled = true;
+          try {
+            for (const n of unread) await updateDoc(doc(db, "notifications", n.id), { read: true });
+            location.reload();
+          } catch (error) { b.textContent = "Could not update."; b.disabled = false; }
+        };
+        sn.appendChild(b);
+      }
+    }
 
     // Support
     const su = section(dash, "Support & Queries");

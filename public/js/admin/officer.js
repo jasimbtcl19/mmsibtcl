@@ -3,6 +3,7 @@ import { auth, db, getProfile } from "../firebase/app.js";
 import { $, button, showDocuments, SERVICES } from "../applicant/common.js";
 import { collection, doc, getDocs, getDoc, addDoc, query, where, writeBatch, serverTimestamp } from "../vendor/firebase.js?v=3";
 import { buildTimeline, renderTimeline, statusLabel } from "../shared/timeline.js";
+import { notify } from "../shared/notify.js";
 
 const STATUSES = ["Submitted", "Under Review", "Information Required", "Resubmitted", "Approved", "Rejected", "Completed"];
 const QUEUES = [["verify", "Awaiting Verification"], ["review", "Under Review"], ["returned", "Returned for Correction"],
@@ -180,6 +181,7 @@ async function move(a, status) {
     batch.set(doc(collection(ref, "history")), { status: status, actorUid: user.uid, actorName: user.displayName || user.email || "", at: serverTimestamp() });
     batch.set(doc(collection(db, "auditLogs")), { actorUid: user.uid, action: "APPLICATION_" + status, targetId: a.id, at: serverTimestamp() });
     await batch.commit();
+    await notify(db, a.ownerUid, "Application status", "Your application " + a.referenceNo + " is now " + statusLabel(status) + (msg ? ": " + msg : "."), "/application.html?id=" + a.id, a.id);
     $("msg").textContent = a.referenceNo + " is now " + statusLabel(status) + ".";
     await load();
     await open(items.find(function (x) { return x.id === a.id; }));
