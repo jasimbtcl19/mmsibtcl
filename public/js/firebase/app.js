@@ -1,8 +1,8 @@
 // Starts Firebase. Your settings stay in firebase-config.js.
-import { initializeApp } from "../vendor/firebase.js";
-import { getAuth } from "../vendor/firebase.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp } from "../vendor/firebase.js";
-import { initializeAppCheck, ReCaptchaV3Provider } from "../vendor/firebase.js";
+import { initializeApp } from "../vendor/firebase.js?v=3";
+import { getAuth } from "../vendor/firebase.js?v=3";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp } from "../vendor/firebase.js?v=3";
+import { initializeAppCheck, ReCaptchaV3Provider } from "../vendor/firebase.js?v=3";
 import { firebaseConfig } from "./firebase-config.js";
 
 // Local testing helper: prints a debug token in the browser console

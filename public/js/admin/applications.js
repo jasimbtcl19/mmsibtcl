@@ -1,7 +1,7 @@
 // Staff review. Firestore rules enforce who may do each step.
 import { auth, db, getProfile } from "../firebase/app.js";
 import { $, button, showDocuments, SERVICES, FEES, vatOf, totalOf } from "../applicant/common.js";
-import { collection, doc, getDoc, addDoc, getDocs, query, where, writeBatch, serverTimestamp } from "../vendor/firebase.js";
+import { collection, doc, getDoc, addDoc, getDocs, query, where, writeBatch, serverTimestamp } from "../vendor/firebase.js?v=3";
 
 const STATUSES = ["Submitted", "Under Review", "Information Required", "Resubmitted", "Approved", "Rejected", "Completed"];
 let items = [];

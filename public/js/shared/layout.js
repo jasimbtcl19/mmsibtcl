@@ -71,7 +71,7 @@ if (search) {
 (async function () {
   try {
     const { auth, getProfile } = await import("../firebase/app.js");
-    const { onAuthStateChanged, signOut } = await import("../vendor/firebase.js");
+    const { onAuthStateChanged, signOut } = await import("../vendor/firebase.js?v=3");
 
     onAuthStateChanged(auth, async function (user) {
       if (user) document.querySelectorAll('main a[href="login.html"]').forEach(function (a) { a.href = "/dashboard.html"; });

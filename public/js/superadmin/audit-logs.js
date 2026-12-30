@@ -1,6 +1,6 @@
 import { auth, db } from "../firebase/app.js";
 import { $ } from "../applicant/common.js";
-import { collection, getDocs, query, orderBy, limit } from "../vendor/firebase.js";
+import { collection, getDocs, query, orderBy, limit } from "../vendor/firebase.js?v=3";
 
 await auth.authStateReady();
 const user = auth.currentUser;

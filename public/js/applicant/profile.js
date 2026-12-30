@@ -1,6 +1,6 @@
 import { db } from "../firebase/app.js";
 import { $, requireUser, showDocuments } from "./common.js";
-import { doc, getDoc, setDoc, serverTimestamp } from "../vendor/firebase.js";
+import { doc, getDoc, setDoc, serverTimestamp } from "../vendor/firebase.js?v=3";
 
 const FIELDS = ["applicantType", "organisationName", "contactName", "phone", "address", "tradeLicenceNo"];
 const user = await requireUser();

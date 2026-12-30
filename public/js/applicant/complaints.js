@@ -1,6 +1,6 @@
 import { db } from "../firebase/app.js";
 import { $, requireUser } from "./common.js";
-import { collection, addDoc, getDocs, query, where, serverTimestamp } from "../vendor/firebase.js";
+import { collection, addDoc, getDocs, query, where, serverTimestamp } from "../vendor/firebase.js?v=3";
 
 const user = await requireUser();
 // A service page can pre-fill the subject of a request

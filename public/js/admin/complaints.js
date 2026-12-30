@@ -1,6 +1,6 @@
 import { auth, db, getProfile } from "../firebase/app.js";
 import { $, button } from "../applicant/common.js";
-import { collection, doc, getDocs, updateDoc, serverTimestamp } from "../vendor/firebase.js";
+import { collection, doc, getDocs, updateDoc, serverTimestamp } from "../vendor/firebase.js?v=3";
 
 async function load() {
   const snap = await getDocs(collection(db, "complaints"));

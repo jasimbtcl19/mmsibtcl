@@ -1,6 +1,6 @@
 // Shared by the applicant pages: login check, side menu and documents
 import { auth, db, getProfile } from "../firebase/app.js";
-import { collection, addDoc, getDocs, deleteDoc, doc, writeBatch, query, where, serverTimestamp, increment } from "../vendor/firebase.js";
+import { collection, addDoc, getDocs, deleteDoc, doc, writeBatch, query, where, serverTimestamp, increment } from "../vendor/firebase.js?v=3";
 
 export const $ = function (id) { return document.getElementById(id); };
 

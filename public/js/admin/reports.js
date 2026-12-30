@@ -1,6 +1,6 @@
 import { auth, db, getProfile } from "../firebase/app.js";
 import { $ } from "../applicant/common.js";
-import { collection, getDocs, query, where } from "../vendor/firebase.js";
+import { collection, getDocs, query, where } from "../vendor/firebase.js?v=3";
 
 const STATUSES = ["Submitted", "Under Review", "Information Required", "Resubmitted", "Approved", "Rejected", "Completed"];
 let applications = [];

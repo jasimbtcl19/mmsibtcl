@@ -1,7 +1,7 @@
 import { auth, db, getProfile } from "../firebase/app.js";
 import { $, button } from "../applicant/common.js";
 import { calculate, round } from "./calc.js";
-import { collection, doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, runTransaction, serverTimestamp } from "../vendor/firebase.js";
+import { collection, doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, runTransaction, serverTimestamp } from "../vendor/firebase.js?v=3";
 
 let user, rates = [], exchange = [], charges = [], invoices = [], fileData = null;
 const today = new Date().toISOString().slice(0, 10);
