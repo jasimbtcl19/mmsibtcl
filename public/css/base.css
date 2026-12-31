@@ -507,3 +507,6 @@ body.home .hero2 { min-height: calc(100svh - 85px); }
 @media (max-width: 900px) { body.home .hero2 { min-height: calc(100svh - 81px); } }
 
 body.home .band.hero2 .wrap.hero-grid { padding-top: 35px; padding-bottom: 35px; }
+
+body.home #hero { display: flex; }
+body.home #hero > .hero2 { width: 100%; }
