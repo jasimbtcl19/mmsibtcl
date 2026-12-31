@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://www.google.com">
+  <link rel="preconnect" href="https://firestore.googleapis.com">
+  <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
+  <base href="/">
+  <title>Organization Profile | MMSI Service</title>
+<link rel="stylesheet" href="css/base.css">
+  <link rel="modulepreload" href="/js/vendor/firebase.js?v=3">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <div class="wrap side-layout">
+      <nav id="side" class="side" aria-label="My account"></nav>
+      <section>
+        <h1>Organization Profile</h1>
+        <p class="msg" id="msg" role="status">Loading…</p>
+        <div id="panel" hidden>
+          <div class="box">
+            <h2>Verified organization information</h2>
+            <p class="small" id="org-id"></p>
+            <table class="tariff svc-admin"><tbody id="profile-rows"></tbody></table>
+            <p class="small">Verified information is used in every application. To change it, submit a change request below — the current values stay in use until a BTCL admin approves the change.</p>
+          </div>
+
+          <div class="box" id="pending-box" hidden>
+            <h2>Pending change request</h2>
+            <div id="pending-body"></div>
+          </div>
+
+          <div class="box" id="request-box">
+            <h2>Request a profile change</h2>
+            <form id="req-form" autocomplete="off">
+              <label>Organization Name<input id="c-name" maxlength="200"></label>
+              <label>Contact Email Address<input id="c-contact-email" type="email"></label>
+              <label>Contact Person Name<input id="c-contact-name" maxlength="120"></label>
+              <label>Contact Person Designation<input id="c-designation" maxlength="120"></label>
+              <label>Mobile Number<input id="c-phone" maxlength="30"></label>
+              <label>Organization Address<textarea id="c-address" rows="2" maxlength="400"></textarea></label>
+              <label>TIN<input id="c-tin" maxlength="40"></label>
+              <label>BIN<input id="c-bin" maxlength="40"></label>
+              <div class="actions"><button class="primary" id="req-btn">Submit change request</button></div>
+            </form>
+          </div>
+
+          <div class="box">
+            <h2>Organization documents</h2>
+            <div id="doc-rows"></div>
+            <p class="msg" id="doc-msg" role="status"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="js/shared/i18n-bn.js"></script>
+  <script src="js/shared/layout.js"></script>
+  <script type="module" src="js/applicant/organization.js"></script>
+</body>
+</html>

@@ -3,7 +3,7 @@ import { auth, db, getProfile } from "../firebase/app.js";
 import { $ } from "../applicant/common.js";
 import { ORG_STATUS, loadOrgDocuments } from "../shared/org.js";
 import { notify } from "../shared/notify.js";
-import { collection, doc, getDocs, updateDoc, addDoc, setDoc, serverTimestamp } from "../vendor/firebase.js?v=3";
+import { collection, doc, getDocs, query, where, updateDoc, addDoc, setDoc, serverTimestamp } from "../vendor/firebase.js?v=3";
 
 let user = null, rows = [], filter = "All", openId = null;
 const FILTERS = ["All", "Pending Admin Approval", "Approved - Email Verification Pending", "Verified - Account Active", "Additional Information Required", "Rejected"];
@@ -20,12 +20,56 @@ const profile = user ? await getProfile(user.uid).catch(function () { return nul
 const role = (token && token.claims.role) || (profile && profile.role) || "";
 if (!["admin", "superadmin"].includes(role)) { location.replace("/dashboard.html"); await new Promise(function () {}); }
 
+async function loadRequests() {
+  const box = $("req-list"); if (!box) return;
+  box.textContent = "";
+  const snap = await getDocs(query(collection(db, "orgUpdateRequests"), where("status", "==", "Pending Admin Approval"))).catch(function () { return null; });
+  const list = snap ? snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }) : [];
+  if (!list.length) { box.appendChild(el("p", "No pending profile update requests.", "small")); return; }
+  list.forEach(function (r) {
+    const o = rows.find(function (x) { return x.id === r.orgId; }) || {};
+    const card = el("div", null, "box"); card.style.margin = "8px 0";
+    card.appendChild(el("b", (o.name || r.orgId) + " (" + r.orgId + ")"));
+    const ul = el("ul", null, "small");
+    Object.keys(r.changes || {}).forEach(function (k) { ul.appendChild(el("li", k + ": " + (o[k] || "-") + " → " + r.changes[k])); });
+    card.appendChild(ul);
+    card.appendChild(el("p", "Submitted " + dtext(r.createdAt), "small"));
+    const act = el("div", null, "actions");
+    const ap = el("button", "Approve change", "primary"); ap.type = "button";
+    ap.onclick = async function () {
+      try {
+        await updateDoc(doc(db, "orgUpdateRequests", r.id), { status: "Approved", remarks: "", updatedAt: serverTimestamp(), decidedBy: user.uid, decidedAt: serverTimestamp() });
+        await updateDoc(doc(db, "organizations", r.orgId), Object.assign({}, r.changes, { updatedAt: serverTimestamp() }));
+        await setDoc(doc(collection(db, "organizations", r.orgId, "history")), { status: o.status || "Verified - Account Active", note: "Profile update approved: " + Object.keys(r.changes || {}).join(", "), actorUid: user.uid, actorName: profile && profile.name || user.email || "", at: serverTimestamp() });
+        await addDoc(collection(db, "auditLogs"), { actorUid: user.uid, action: "ORGANIZATION_UPDATE_APPROVED", targetId: r.orgId, at: serverTimestamp() }).catch(function () {});
+        await notify(db, r.ownerUid, "Organization profile updated", "Your requested profile changes were approved and are now in use.", "/applicant/organization.html", r.orgId);
+        msg("Profile change approved.", true); await load();
+      } catch (e) { msg("Could not approve (" + (e.code || e.message) + ")."); }
+    };
+    const rj = el("button", "Reject change"); rj.type = "button";
+    rj.onclick = async function () {
+      const reason = prompt("Reason / remark for the customer (shown to them):");
+      if (reason === null) return;
+      if (!reason.trim()) { msg("A remark is required to reject."); return; }
+      try {
+        await updateDoc(doc(db, "orgUpdateRequests", r.id), { status: "Rejected", remarks: reason.trim(), updatedAt: serverTimestamp(), decidedBy: user.uid, decidedAt: serverTimestamp() });
+        await addDoc(collection(db, "auditLogs"), { actorUid: user.uid, action: "ORGANIZATION_UPDATE_REJECTED", targetId: r.orgId, at: serverTimestamp() }).catch(function () {});
+        await notify(db, r.ownerUid, "Organization profile change rejected", "Your profile change request was rejected. Remark: " + reason.trim(), "/applicant/organization.html", r.orgId);
+        msg("Profile change rejected.", true); await load();
+      } catch (e) { msg("Could not reject (" + (e.code || e.message) + ")."); }
+    };
+    act.appendChild(ap); act.appendChild(rj); card.appendChild(act);
+    box.appendChild(card);
+  });
+}
+
 async function load() {
   const snap = await getDocs(collection(db, "organizations"));
   rows = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); })
     .sort(function (a, b) { return ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0); });
   $("panel").hidden = false; msg("");
   drawTabs(); draw();
+  await loadRequests();
 }
 
 function drawTabs() {

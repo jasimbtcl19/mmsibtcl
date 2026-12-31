@@ -64,8 +64,9 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
       // Admin decision (approve / reject / request information / verify after email check)
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'remarks', 'internalRemarks', 'updatedAt', 'approvedAt', 'approvedBy'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'remarks', 'internalRemarks', 'updatedAt', 'approvedAt', 'approvedBy', 'name', 'contactEmail', 'contactName', 'contactDesignation', 'phone', 'address', 'tin', 'bin'])
         && request.resource.data.status in ['Pending Admin Approval', 'Approved - Email Verification Pending', 'Verified - Account Active', 'Additional Information Required', 'Rejected']
+        && request.resource.data.name is string && request.resource.data.name.size() <= 200
         && request.resource.data.updatedAt == request.time;
       // Customer corrections / resubmission before verification
       allow update: if orgOwner() && resource.data.status in ['Pending Admin Approval', 'Additional Information Required', 'Rejected']
@@ -100,6 +101,26 @@ service cloud.firestore {
         && request.resource.data.uploadedAt == request.time
         && get(/databases/$(database)/documents/organizations/$(request.resource.data.orgId)).data.ownerUid == request.auth.uid;
       allow update, delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // Organization profile change requests (verified info stays unchanged until an admin approves)
+    match /orgUpdateRequests/{reqId} {
+      allow get: if isStaff() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow list: if isStaff() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'Pending Admin Approval'
+        && request.resource.data.keys().hasOnly(['orgId', 'ownerUid', 'changes', 'status', 'remarks', 'createdAt', 'updatedAt', 'decidedBy', 'decidedAt'])
+        && request.resource.data.changes is map
+        && request.resource.data.changes.size() > 0
+        && get(/databases/$(database)/documents/organizations/$(request.resource.data.orgId)).data.ownerUid == request.auth.uid
+        && get(/databases/$(database)/documents/organizations/$(request.resource.data.orgId)).data.status == 'Verified - Account Active'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin() && resource.data.status == 'Pending Admin Approval'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'remarks', 'updatedAt', 'decidedBy', 'decidedAt'])
+        && request.resource.data.status in ['Approved', 'Rejected']
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid && resource.data.status == 'Pending Admin Approval';
     }
 
     // Audit logs can be added and read, never changed or deleted
