@@ -500,8 +500,8 @@ body.home .band.hero2 { background: transparent; }
 .top .lang-switch button[aria-pressed="true"], body.home .top .lang-switch button[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
 .top .menu-btn, body.home .top .menu-btn { background: #fff; border-color: var(--line); color: var(--deep); }
 
-/* Homepage: single-screen landing — header + hero only (desktop & mobile) */
-body.home { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
-body.home #hero { flex: 1; display: flex; }
-body.home .hero2 { flex: 1; min-height: 0; align-items: center; }
-body.home #site-footer { display: none; }
+
+/* Homepage: first screen = sticky header + full hero; the other sections follow on scroll */
+body.home #site-header { position: sticky; top: 0; z-index: 30; }
+body.home .hero2 { min-height: calc(100svh - 85px); }
+@media (max-width: 900px) { body.home .hero2 { min-height: calc(100svh - 81px); } }
