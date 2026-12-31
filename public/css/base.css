@@ -547,3 +547,9 @@ section[id] { scroll-margin-top: 96px; }
 .plan li span { font-size: .85rem; }
 .plan li b { font-size: 1.02rem; }
 .plan .apply { font-size: .9rem; }
+
+/* Service cards: bullet dot removed, small relevant icon per fee row (no overlap with text) */
+.plan li { position: relative; padding: 7px 0 7px 26px; }
+.plan li::before { content: none; display: none; }
+.plan li .li-ico { position: absolute; left: 0; top: 9px; width: 16px; height: 16px; fill: none; stroke: #0e7480; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.plan li.vat .li-ico { stroke: #0a4650; }
