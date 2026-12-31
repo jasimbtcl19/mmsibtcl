@@ -7,31 +7,47 @@ if (!document.getElementById("font-loader")) {
   fl.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&display=swap";
   document.head.appendChild(fl);
 }
-// Language switch (English / Bangla) — stored in localStorage; applies to nav, hero and marked labels
-const BN = {
-  "Home": "হোম", "About": "আমাদের সম্পর্কে", "Service & Fees": "সেবা ও ফি", "Service": "সেবা",
-  "Application for Service": "সেবার আবেদন", "Deactivation": "নিষ্ক্রিয়করণ", "Billing & Payments": "বিল ও পেমেন্ট",
-  "Track Application": "আবেদন ট্র্যাক করুন", "Login / My Dashboard": "লগইন / আমার ড্যাশবোর্ড",
-  "BANGLADESH'S SOLE MMSI ALLOCATION AUTHORITY": "বাংলাদেশের একমাত্র MMSI বরাদ্দকারী কর্তৃপক্ষ",
-  "Your Vessel. Your Identity. Our Service.": "আপনার জাহাজ। আপনার পরিচয়। আমাদের সেবা।",
-  "MMSI Allocation & Accounting Authority Services": "MMSI বরাদ্দ ও অ্যাকাউন্টিং অথরিটি সেবা",
-  "A dedicated digital platform for MMSI applications, number allocation to Bangladesh-flagged vessels, and Accounting Authority services.": "MMSI আবেদন, বাংলাদেশি পতাকাবাহী জাহাজে নম্বর বরাদ্দ ও অ্যাকাউন্টিং অথরিটি সেবার জন্য একটি নিবেদিত ডিজিটাল প্ল্যাটফর্ম।",
-  "Apply for MMSI": "MMSI-এর জন্য আবেদন করুন", "Apply for Service": "সেবার জন্য আবেদন করুন",
-  "Services": "সেবা", "Help": "সহায়তা", "Get in touch": "যোগাযোগ",
-  "Our MMSI Services": "আমাদের MMSI সেবা", "Choose the appropriate service for your vessel.": "আপনার জাহাজের জন্য উপযুক্ত সেবা বেছে নিন।",
-  "Apply Now": "এখনই আবেদন করুন", "Required documents": "প্রয়োজনীয় কাগজপত্র"
-};
+// Language switch (English / Bangla). Translations live in js/shared/i18n-bn.js (window.BN_MAP_BASE).
 function lang() { try { return localStorage.getItem("lang") === "bn" ? "bn" : "en"; } catch (e) { return "en"; } }
-function T(s) { return lang() === "bn" ? (BN[s] || s) : s; }
+function dict() { return window.BN_MAP_BASE || {}; }
+function T(s) { return lang() === "bn" ? (dict()[s] || s) : s; }
+var i18nObserver = null;
+function trText(node) {
+  const raw = node.nodeValue || "";
+  const key = raw.trim();
+  if (!key) return;
+  const pn = node.parentNode && node.parentNode.nodeName;
+  if (pn === "SCRIPT" || pn === "STYLE" || pn === "TEXTAREA") return;
+  const bn = dict()[key];
+  if (bn) node.nodeValue = raw.replace(key, bn);
+}
+function trEl(el) {
+  if (!el) return;
+  if (el.nodeType === 3) { trText(el); return; }
+  if (el.nodeType !== 1) return;
+  ["placeholder", "title", "aria-label"].forEach(function (a) {
+    const v = el.getAttribute && el.getAttribute(a);
+    if (v && dict()[v.trim()]) el.setAttribute(a, dict()[v.trim()]);
+  });
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+  let n; while ((n = w.nextNode())) trText(n);
+}
 function applyI18n() {
   document.documentElement.lang = lang() === "bn" ? "bn" : "en";
-  document.querySelectorAll("[data-i18n]").forEach(function (el) {
-    const k = el.getAttribute("data-i18n");
-    el.textContent = T(k);
-  });
+  if (lang() !== "bn") { if (i18nObserver) { i18nObserver.disconnect(); i18nObserver = null; } return; }
+  trEl(document.body || document.documentElement);
+  if (!i18nObserver && window.MutationObserver && (document.body || document.documentElement)) {
+    i18nObserver = new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        if (m.type === "characterData") trText(m.target);
+        else m.addedNodes.forEach(function (n) { trEl(n); });
+      });
+    });
+    i18nObserver.observe(document.body || document.documentElement, { childList: true, subtree: true, characterData: true });
+  }
 }
 function setLang(l) { try { localStorage.setItem("lang", l); } catch (e) {} location.reload(); }
-window.mmsiLang = { lang: lang, T: T, setLang: setLang };
+window.mmsiLang = { lang: lang, T: T, setLang: setLang, apply: applyI18n };
 
 const menu = [
   ["Home", "index.html"],
