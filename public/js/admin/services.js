@@ -1,6 +1,7 @@
 // Service management: admin-managed catalogue in Firestore `services/{key}`
 import { auth, db, getProfile } from "../firebase/app.js";
-import { $, SERVICES, FEES, CATEGORY, DESCRIPTIONS } from "../applicant/common.js";
+import { $, SERVICES, FEES } from "../applicant/common.js";
+import { CATEGORY, DESCRIPTIONS, docsFor, DEFAULT_DOCS } from "../shared/services.js";
 import { collection, doc, getDocs, setDoc, serverTimestamp } from "../vendor/firebase.js?v=3";
 
 let user = null, rows = [], editing = "";
@@ -61,6 +62,7 @@ function fill(s) {
   $("f-name").value = s.name || SERVICES[s.key] || "";
   $("f-cat").value = s.category || CATEGORY[s.key] || "Other";
   $("f-desc").value = s.description || DESCRIPTIONS[s.key] || "";
+  $("f-docs").value = docsFor(s.key).map(function (d) { return d[0] + (d[1] ? " *" : ""); }).join("\n");
   const f = s.fees || FEES[s.key] || {};
   $("f-app").value = Number(f.application) || 0;
   $("f-alloc").value = Number(f.allocation) || 0;
@@ -77,6 +79,7 @@ function resetForm() {
   $("svc-form").reset();
   $("f-key").disabled = false;
   $("f-vat").value = 15;
+  $("f-docs").value = "";
   $("f-enabled").checked = true;
 }
 
@@ -93,6 +96,7 @@ $("svc-form").onsubmit = async function (event) {
     key: key, name: $("f-name").value.trim(), category: $("f-cat").value, description: $("f-desc").value.trim(),
     fees: { application: app, allocation: alloc, deposit: dep, handling: $("f-handling").value.trim() || "" },
     vatPercent: vatPct, total: totalOf(app, alloc, dep, vatPct), enabled: $("f-enabled").checked,
+    docs: $("f-docs").value.split("\n").map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) { const m = l.match(/^(.*?)\s*\*$/); return m ? { label: m[1].trim(), mandatory: true } : { label: l, mandatory: false }; }),
     updatedAt: serverTimestamp(), updatedBy: user.uid
   };
   try {
@@ -114,6 +118,7 @@ $("seed").onclick = async function () {
         key: k, name: SERVICES[k], category: CATEGORY[k] || "Other", description: DESCRIPTIONS[k] || "",
         fees: { application: f.application, allocation: f.allocation, deposit: f.deposit, handling: f.handling || "" },
         vatPercent: vatPct, total: totalOf(f.application, f.allocation, f.deposit, vatPct), enabled: true,
+        docs: (DEFAULT_DOCS[k] || []).map(function (d) { return { label: d[0], mandatory: !!d[1] }; }),
         updatedAt: serverTimestamp(), updatedBy: user.uid
       }, { merge: true });
     }
