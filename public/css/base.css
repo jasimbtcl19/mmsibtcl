@@ -451,3 +451,21 @@ body.home .top .lang-switch button[aria-pressed="true"] { background: #fff; colo
   .top .sub { position: static; width: 100%; box-shadow: none; }
   body.home .hero2 { min-height: 0; }
 }
+
+/* Header: dark teal like the hero (all pages) */
+#site-header { background: #0a4650; }
+.top { background: #0a4650; color: #fff; border-bottom: 0; box-shadow: none; }
+.top nav.main-nav a, .top nav.main-nav .drop > button { color: #fff; }
+.top nav.main-nav a:hover, .top nav.main-nav a[aria-current], .top nav.main-nav .drop:hover > button, .top nav.main-nav .drop.open > button { background: #ffffff26; border-color: #ffffff59; color: #fff; }
+.top nav .sub a { background: #fff; color: var(--deep); }
+.top nav .sub a:hover { background: var(--mint); color: var(--deep); }
+.top .nav-login { background: #fff; border-color: #fff; color: var(--deep); }
+.top .nav-register { background: #ffffff26; border-color: #ffffff88; color: #fff; }
+.top .lang-switch button { background: #ffffff1f; border-color: #ffffff66; color: #fff; }
+.top .lang-switch button[aria-pressed="true"] { background: #fff; color: var(--deep); border-color: #fff; }
+.top .menu-btn { background: #ffffff26; border-color: #ffffff66; color: #fff; }
+@media (max-width: 900px) {
+  .top.open nav.main-nav { border-top: 1px solid #ffffff33; }
+}
+
+.demo { background: #0a4650; color: #d4f1ea; }
