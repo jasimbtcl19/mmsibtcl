@@ -160,16 +160,36 @@ service cloud.firestore {
       allow read: if isStaff() || (signedIn() && isOwner(resource.data.ownerUid));
       allow create: if isOwner(request.resource.data.ownerUid)
         && orgVerified()
-        && request.resource.data.keys().hasOnly(['ownerUid', 'vesselName', 'vesselType', 'flag', 'callSign', 'registrationNo', 'lengthM', 'widthM', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['ownerUid', 'vesselName', 'vesselType', 'flag', 'callSign', 'registrationNo', 'lengthM', 'widthM', 'status', 'createdAt', 'updatedAt', 'imo', 'mesIds', 'orgId', 'orgName'])
         && request.resource.data.flag == 'Bangladesh'
         && request.resource.data.status == 'Pending Verification'
         && request.resource.data.vesselName.size() <= 100
+        && request.resource.data.get('imo', '') is string
+        && request.resource.data.get('orgName', '') is string
+        && request.resource.data.get('mesIds', []) is list
+        && request.resource.data.get('mesIds', []).size() <= 20
         && request.resource.data.createdAt == request.time;
       allow update: if isOwner(resource.data.ownerUid)
-        && resource.data.status == 'Pending Verification'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vesselName', 'vesselType', 'callSign', 'registrationNo', 'lengthM', 'widthM', 'updatedAt'])
+        && resource.data.status in ['Pending Verification', 'Information Required', 'Rejected']
+        && request.resource.data.status == 'Pending Verification'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vesselName', 'vesselType', 'callSign', 'registrationNo', 'lengthM', 'widthM', 'imo', 'mesIds', 'orgName', 'status', 'updatedAt'])
         && request.resource.data.vesselName.size() <= 100
+        && request.resource.data.get('mesIds', []) is list
+        && request.resource.data.get('mesIds', []).size() <= 20
         && request.resource.data.updatedAt == request.time;
+      // Admin vessel verification (separate from organization and application approval)
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'remarks', 'internalRemarks', 'updatedAt'])
+        && request.resource.data.status in ['Pending Verification', 'Under Review', 'Verified', 'Rejected', 'Information Required']
+        && request.resource.data.updatedAt == request.time;
+      // Vessel verification history
+      match /history/{entryId} {
+        allow read: if isStaff() || (signedIn() && get(/databases/$(database)/documents/vessels/$(vesselId)).data.ownerUid == request.auth.uid);
+        allow create: if (isStaff() || (signedIn() && get(/databases/$(database)/documents/vessels/$(vesselId)).data.ownerUid == request.auth.uid))
+          && request.resource.data.keys().hasOnly(['status', 'note', 'actorUid', 'actorName', 'at'])
+          && request.resource.data.actorUid == request.auth.uid
+          && request.resource.data.at == request.time;
+      }
     }
 
     function ownsVessel(id) {

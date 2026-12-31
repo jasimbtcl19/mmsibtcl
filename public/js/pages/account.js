@@ -66,6 +66,7 @@ if (!user) {
     link(p, "admin/mis.html", "MIS & Reports");
     if (["admin", "superadmin"].includes(role)) { p.appendChild(document.createTextNode(" · ")); link(p, "admin/services.html", "Service Management"); }
     if (["officer", "admin", "superadmin"].includes(role)) { p.appendChild(document.createTextNode(" · ")); link(p, "admin/organizations.html", "Organizations"); }
+    if (["officer", "admin", "superadmin"].includes(role)) { p.appendChild(document.createTextNode(" · ")); link(p, "admin/vessels.html", "Vessels"); }
     p.appendChild(document.createTextNode(" · ")); link(p, "admin/search.html", "Global Search");
     p.appendChild(document.createTextNode(" · "));
     if (["revenue", "superadmin"].includes(role)) link(p, "admin/invoicing.html", "Billing & Invoicing");
