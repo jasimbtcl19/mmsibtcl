@@ -384,3 +384,32 @@ details summary { cursor: pointer; color: var(--teal); font-weight: 600; margin:
 .lang-switch { display: inline-flex; gap: 4px; margin-left: 8px; }
 .lang-switch button { border: 1px solid var(--line); background: #fff; color: var(--deep); border-radius: 8px; padding: 4px 9px; font: inherit; font-size: .82rem; cursor: pointer; }
 .lang-switch button[aria-pressed="true"] { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+/* ---- Maritime pricing cards (redesign) ---- */
+.plan { border-radius: 20px; border: 1px solid #d7e9f4; box-shadow: 0 12px 30px #1f6fb21f; }
+.plan header { background: linear-gradient(135deg, #0a4650 0%, #0e7480 55%, #1b6f9c 100%); padding: 22px 24px 34px; display: flex; gap: 14px; align-items: center; position: relative; overflow: hidden; }
+.plan header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 20px; background: radial-gradient(120% 100% at 50% 100%, #fff 62%, transparent 63%), radial-gradient(90% 100% at 20% 100%, #fff 60%, transparent 61%); }
+.plan .p-ico { width: 40px; height: 40px; fill: none; stroke: #fff; stroke-width: 1.6; flex: none; position: relative; z-index: 1; padding-right: 12px; border-right: 1px solid #ffffff66; box-sizing: content-box; }
+.plan .p-ttl { position: relative; z-index: 1; }
+.plan header h3 { font-size: 1.25rem; line-height: 1.2; }
+.plan header p { font-size: .88rem; opacity: .92; margin-top: 2px; }
+.plan ul { padding: 16px 22px 6px; }
+.plan li { padding: 11px 0 11px 30px; border-bottom: 1px solid #e3eef7; position: relative; }
+.plan li::before { content: ""; position: absolute; left: 0; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: #e6f4f7; border: 1px solid #bfe0e6; font-weight: 800; }
+.plan li span { font-size: .86rem; }
+.plan li b { color: #0a4650; font-size: 1.02rem; }
+.plan li.vat b { color: #0e7480; }
+.plan .apply { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 20px 20px; padding: 13px 18px; border-radius: 12px; background: linear-gradient(135deg, #0e7480, #1b6f9c); color: #fff; font-weight: 700; box-shadow: 0 8px 18px #0e748040; text-decoration: none; }
+.plan .apply::before { content: "\2708"; font-size: .95rem; }
+.plan .apply::after { content: "\2192"; margin-left: auto; }
+.plan:hover { transform: translateY(-4px); }
+@media (max-width: 700px) { .plan header { padding: 18px 18px 28px; } .plan .p-ico { width: 34px; height: 34px; } }
+/* ---- Customer directory ---- */
+.cust-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 16px; margin: 16px 0 10px; }
+.cust { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: #fff; border: 1px solid var(--line); border-radius: 14px; text-decoration: none; color: inherit; box-shadow: 0 6px 16px #0a465010; transition: transform .15s, border-color .15s; }
+.cust:hover { border-color: var(--teal); transform: translateY(-2px); }
+.cust-logo { flex: 0 0 54px; height: 54px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #f2f9fb; border: 1px solid var(--line); overflow: hidden; }
+.cust-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.cust-ini { font-weight: 700; color: var(--teal); font-size: .95rem; letter-spacing: .3px; }
+.cust-name b { display: block; color: var(--deep); font-size: 1rem; line-height: 1.3; }
+.cust-name small { color: var(--muted); font-size: .82rem; }
