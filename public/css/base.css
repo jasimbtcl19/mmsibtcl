@@ -426,9 +426,8 @@ details summary { cursor: pointer; color: var(--teal); font-weight: 600; margin:
 .top .nav-actions a:hover { filter: brightness(.96); }
 .top .menu-btn { display: none; justify-self: end; }
 .top nav .account { margin-left: 0; }
-body.home .hero2 { flex-direction: column; align-items: stretch; justify-content: flex-start; }
-body.home .hero2 > #site-header { width: 100%; }
-body.home .hero2 .wrap.hero-grid { flex: 1; align-content: center; }
+body.home #site-header { background: #0a4650; }
+body.home .hero2 { padding-top: 0; }
 body.home .top { position: static; background: transparent; border: 0; box-shadow: none; color: #fff; }
 body.home .demo { background: transparent; color: #d4f1ea; }
 body.home .top nav a, body.home .top .drop > button { color: #fff; }
