@@ -145,6 +145,12 @@ service cloud.firestore {
         || !('orgId' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data)
         || get(/databases/$(database)/documents/organizations/$(get(/databases/$(database)/documents/users/$(request.auth.uid)).data.orgId)).data.status == 'Verified - Account Active';
     }
+    // Vessel gate: organization users may only apply with a BTCL-verified vessel
+    function vesselOk(vid) {
+      return vid == ''
+        || !('orgId' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data)
+        || get(/databases/$(database)/documents/vessels/$(vid)).data.status == 'Verified';
+    }
 
     match /applicants/{uid} {
       allow read: if isOwner(uid) || isStaff();
@@ -230,7 +236,10 @@ service cloud.firestore {
         && (!(request.resource.data.status in ['Information Required', 'Rejected']) || request.resource.data.reviewNote.size() > 0);
       allow create: if isOwner(request.resource.data.ownerUid)
         && orgVerified()
-        && request.resource.data.keys().hasOnly(['ownerUid', 'referenceNo', 'serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'terminalInfo', 'status', 'createdAt', 'updatedAt', 'submittedAt', 'docRemarks'])
+        && request.resource.data.keys().hasOnly(['ownerUid', 'referenceNo', 'serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'terminalInfo', 'status', 'createdAt', 'updatedAt', 'submittedAt', 'docRemarks', 'orgId', 'auto'])
+        && request.resource.data.get('auto', {}) is map
+        && request.resource.data.get('orgId', '') is string
+        && vesselOk(request.resource.data.get('vesselId', ''))
         && request.resource.data.get('docRemarks', {}) is map
         && serviceAllowed(request.resource.data.serviceType)
         && request.resource.data.status in ['Draft', 'Submitted']

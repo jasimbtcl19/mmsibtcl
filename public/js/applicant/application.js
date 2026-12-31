@@ -1,7 +1,8 @@
-import { db } from "../firebase/app.js";
+import { db, getProfile } from "../firebase/app.js";
 import { $, requireUser, button, SERVICES, FEES, vatOf, totalOf, saveDocument, removeDocument, documentUrl } from "./common.js";
 import { buildTimeline, renderTimeline } from "../shared/timeline.js";
 import { docsFor } from "../shared/services.js";
+import { getMyOrg } from "../shared/org.js";
 import { notify } from "../shared/notify.js";
 import { collection, doc, getDoc, getDocs, addDoc, deleteDoc, query, where, writeBatch, serverTimestamp, increment } from "../vendor/firebase.js?v=3";
 
@@ -13,6 +14,7 @@ const TARIFF = {
   local2: ["2,000 BDT", "5,000 BDT", "0 BDT", "0 BDT"]
 };
 const FIELDS = ["serviceType", "orgName", "orgType", "vesselId", "terminalInfo", "notes"];
+let orgRec = null, priorDocs = [], labelByKey = {}, vesselCache = null;
 const params = new URLSearchParams(location.search);
 const user = await requireUser();
 const ref = params.get("id") ? doc(db, "applications", params.get("id")) : doc(collection(db, "applications"));
@@ -143,6 +145,10 @@ function docBlock(cell, remCell, key, item, must) {
   input.accept = ".pdf,.jpg,.jpeg,.png";
   input.setAttribute("aria-label", (item ? "Replace" : "Upload") + " document " + key);
   input.onchange = function () { if (input.files[0]) upload(key, input.files[0], input); };
+  if (!item) {
+    const prior = priorDocs.find(function (pd) { return pd.refId !== ref.id && scoreDoc(labelByKey[key] || "", pd.name) >= 1; });
+    if (prior) button(cell, "Reuse: " + String(prior.name).slice(0, 26), function () { reuseDoc(key, prior); });
+  }
   if (item) button(cell, "Remove", async function () {
     if (!confirm("Remove " + item.name + "?")) return;
     await removeDocument(item);
@@ -157,6 +163,7 @@ function docBlock(cell, remCell, key, item, must) {
 
 function drawDocs() {
   $("doc-rows").textContent = "";
+  labelByKey = {};
   $("review-box").hidden = true;
   list().forEach(function (d, i) {
     const sl = String(i + 1);
@@ -173,6 +180,7 @@ function drawDocs() {
         const cell = el(tr, "td");
         const remCell = el(tr, "td");
         const key = sl + "abc"[j];
+        labelByKey[key] = sub;
         docBlock(cell, remCell, key, files[key], false);
       });
       return;
@@ -182,6 +190,7 @@ function drawDocs() {
     el(tr, "td", d[0]).className = "doc-text";
     const cell = el(tr, "td");
     const remCell = el(tr, "td");
+    labelByKey[sl] = d[0];
     docBlock(cell, remCell, sl, files[sl], d[1]);
   });
 }
@@ -204,6 +213,7 @@ async function refresh() {
     (current.mmsiNumber ? " | MMSI: " + current.mmsiNumber : "") + (current.reviewNote ? " | BTCL message: " + current.reviewNote : "");
   drawService();
   await loadFiles();
+  fillAuto();
   const snap = await getDocs(collection(ref, "history"));
   const history = snap.docs.map(function (d) { return d.data(); });
   const dnSnap = await getDoc(doc(db, "demandNotes", ref.id)).catch(function () { return null; });
@@ -222,6 +232,8 @@ async function write(status) {
   const data = { status: status, vesselName: vessel.selectedOptions[0].textContent, updatedAt: serverTimestamp() };
   FIELDS.forEach(function (f) { data[f] = $(f).value.trim(); });
   data.docRemarks = remarks;
+  data.orgId = orgRec ? orgRec.id : "";
+  data.auto = autoSnapshot();
   if (status === "Submitted") data.submittedAt = serverTimestamp();
   if (!current) Object.assign(data, { ownerUid: user.uid, createdAt: serverTimestamp(), referenceNo: "APP-" + new Date().getFullYear() + "-" + ref.id.slice(0, 8).toUpperCase() });
   const y = scrollY;
@@ -285,19 +297,97 @@ try {
   Object.entries(SERVICES).forEach(function (s) { $("serviceType").add(new Option(s[1], s[0])); });
   if (SERVICES[params.get("service")]) $("serviceType").value = params.get("service");
   $("vesselId").add(new Option("Select a vessel", ""));
-  const vessels = await getDocs(query(collection(db, "vessels"), where("ownerUid", "==", user.uid)));
-  vessels.forEach(function (d) { $("vesselId").add(new Option(d.data().vesselName, d.id)); });
+  const profileData = await getProfile(user.uid).catch(function () { return null; });
+  orgRec = await getMyOrg(user.uid, profileData).catch(function () { return null; });
+  const vesselSnap = await getDocs(query(collection(db, "vessels"), where("ownerUid", "==", user.uid)));
+  let shown = 0;
+  vesselSnap.forEach(function (d) {
+    const v = d.data();
+    if (orgRec && v.status !== "Verified") return;
+    $("vesselId").add(new Option(v.vesselName + (v.imo ? " (" + v.imo + ")" : ""), d.id));
+    shown++;
+  });
+  priorDocs = (await getDocs(query(collection(db, "documents"), where("ownerUid", "==", user.uid))).catch(function () { return null; }));
+  priorDocs = priorDocs ? priorDocs.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }) : [];
+  $("vesselId").onchange = function () { fillAuto(); };
   if (params.get("id")) {
     await refresh();
   } else {
-    const profile = await getDoc(doc(db, "applicants", user.uid));
-    if (profile.exists()) $("orgName").value = profile.data().organisationName;
+    if (orgRec) $("orgName").value = orgRec.name || "";
+    else if (profileData && profileData.organisationName) $("orgName").value = profileData.organisationName;
     drawService();
     drawDocs();
   }
   $("panel").hidden = false;
-  $("msg").textContent = vessels.empty ? "Add a vessel before applying." : "";
+  $("msg").textContent = shown === 0 ? (orgRec ? "Your vessels must be verified by BTCL before you can apply. Add a vessel or wait for verification." : "Add a vessel before applying.") : "";
 } catch (error) {
   console.error(error);
   $("msg").textContent = "Could not load. Check the Firestore rules.";
+}
+
+
+// ---------- Phase D: auto-fill from verified organization + vessel profiles ----------
+function scoreDoc(label, name) {
+  const words = String(label || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(function (w) { return w.length >= 5; });
+  const hay = String(name || "").toLowerCase();
+  return words.filter(function (w) { return hay.includes(w); }).length;
+}
+
+async function reuseDoc(sl, old) {
+  if (!current && !(await write("Draft"))) return;
+  $("msg").textContent = "Reusing " + old.name + "…";
+  try {
+    const batch = writeBatch(db);
+    batch.set(doc(collection(db, "documents")), {
+      ownerUid: user.uid, refId: ref.id, slot: sl, name: ("SL " + sl + " - " + old.name).slice(0, 150),
+      contentType: old.contentType, size: old.size, data: old.data, createdAt: serverTimestamp()
+    });
+    batch.set(doc(db, "documentCounts", user.uid), { count: increment(1), updatedAt: serverTimestamp() }, { merge: true });
+    await batch.commit();
+    rowMsg[sl] = "Attached done.";
+    rowOk[sl] = true;
+    $("msg").textContent = "Attached done (reused " + old.name + ").";
+    await loadFiles();
+  } catch (error) { $("msg").textContent = "Reuse failed (" + (error.code || error.message) + ")."; }
+}
+
+function autoSnapshot() {
+  const o = orgRec || {};
+  const v = vesselCache || {};
+  return {
+    orgId: o.id || "", orgName: o.name || $("orgName").value.trim(), email: o.email || "", contactEmail: o.contactEmail || "",
+    contactName: o.contactName || "", contactDesignation: o.contactDesignation || "", phone: o.phone || "", address: o.address || "",
+    tin: o.tin || "", bin: o.bin || "", vesselId: $("vesselId").value || "", vesselName: v.vesselName || "",
+    imo: v.imo || "", callSign: v.callSign || "", registrationNo: v.registrationNo || "", mesIds: v.mesIds || []
+  };
+}
+
+async function fillAuto() {
+  const box = $("auto-box"), info = $("auto-info");
+  const vid = $("vesselId").value;
+  if (!vid) { box.hidden = true; vesselCache = null; return; }
+  if (!vesselCache || vesselCache.id !== vid) {
+    const snap = await getDoc(doc(db, "vessels", vid)).catch(function () { return null; });
+    vesselCache = snap && snap.exists() ? Object.assign({ id: snap.id }, snap.data()) : null;
+  }
+  const o = orgRec || {};
+  const v = vesselCache || {};
+  const rows = [];
+  if (orgRec) rows.push(["Organization", o.name, o.email, o.contactEmail, o.contactName, o.contactDesignation, o.phone, o.address, o.tin, o.bin]);
+  rows.push(["Vessel", v.vesselName, v.imo, v.callSign, v.registrationNo, (v.mesIds || []).join(", ")]);
+  info.textContent = "";
+  const list = el(info, "ul");
+  if (orgRec) {
+    el(list, "li", "Organization: " + (o.name || "-") + " · ID " + o.id);
+    el(list, "li", "Organization email: " + (o.email || "-") + " · Contact email: " + (o.contactEmail || "-"));
+    el(list, "li", "Contact person: " + (o.contactName || "-") + (o.contactDesignation ? " (" + o.contactDesignation + ")" : "") + " · Mobile: " + (o.phone || "-"));
+    el(list, "li", "Address: " + (o.address || "-"));
+    el(list, "li", "TIN: " + (o.tin || "-") + " · BIN: " + (o.bin || "-"));
+  }
+  el(list, "li", "Vessel: " + (v.vesselName || "-") + " · IMO: " + (v.imo || "-") + " · Call sign: " + (v.callSign || "-") + " · Registration: " + (v.registrationNo || "-"));
+  el(list, "li", "Inmarsat-C serial(s) / MES ID: " + ((v.mesIds || []).join(", ") || "-"));
+  box.hidden = false;
+  // Prefill the terminal/IMN number with the vessel's Inmarsat-C serials when it is empty
+  if (!$("terminalInfo").value && (v.mesIds || []).length && !$("terminalInfo").disabled) $("terminalInfo").value = v.mesIds.join(", ");
+  if (orgRec && !$("orgName").value) $("orgName").value = o.name || "";
 }
