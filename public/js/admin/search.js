@@ -5,7 +5,7 @@ import { collection, getDocs, query, where } from "../vendor/firebase.js?v=3";
 import { statusLabel } from "../shared/timeline.js";
 
 const STATUSES = ["Submitted", "Under Review", "Information Required", "Resubmitted", "Approved", "Rejected", "Completed"];
-let data = { apps: [], dns: [], pays: [], allocs: [], vessels: [] };
+let data = { apps: [], dns: [], pays: [], allocs: [], vessels: [], orgs: [] };
 
 function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
 function dtext(ts) { return ts && ts.toDate ? ts.toDate().toLocaleDateString("en-GB") : "-"; }
@@ -20,13 +20,13 @@ const role = (token && token.claims.role) || (profile && profile.role) || "";
 if (!user || !["officer", "admin", "revenue", "superadmin"].includes(role)) location.replace("/dashboard.html");
 
 async function load() {
-  const [a, d, p, m, v] = await Promise.all([
+  const [a, d, p, m, v, o] = await Promise.all([
     getDocs(query(collection(db, "applications"), where("status", "in", STATUSES))),
     getDocs(collection(db, "demandNotes")), getDocs(collection(db, "payments")),
-    getDocs(collection(db, "mmsiAllocations")), getDocs(collection(db, "vessels"))
+    getDocs(collection(db, "mmsiAllocations")), getDocs(collection(db, "vessels")), getDocs(collection(db, "organizations"))
   ]);
   const list = function (s) { return s.docs.map(function (x) { return Object.assign({ id: x.id }, x.data()); }); };
-  data = { apps: list(a), dns: list(d), pays: list(p), allocs: list(m), vessels: list(v) };
+  data = { apps: list(a), dns: list(d), pays: list(p), allocs: list(m), vessels: list(v), orgs: list(o) };
   $("panel").hidden = false;
   $("msg").textContent = "";
   }
@@ -62,6 +62,8 @@ function draw() {
   const allocs = data.allocs.filter(function (m) { return has(m.id, q) || has(m.vesselName, q) || has(m.applicationId, q) || has(m.vesselId, q); });
   const vessels = data.vessels.filter(function (v) { return has(v.vesselName, q) || has(v.registrationNo, q) || has(v.callSign, q) || has(v.imo, q) || has(v.ownerUid, q); });
 
+  const orgs = data.orgs.filter(function (o) { return has(o.id, q) || has(o.name, q) || has(o.email, q) || has(o.contactEmail, q) || has(o.contactName, q) || has(o.phone, q); });
+  tableBox(box, "Organizations", ["Org ID", "Organization", "Email", "Contact person", "Status"], orgs.map(function (o) { return [o.id, o.name || "-", o.email || "-", o.contactName || "-", o.status || "-"]; }));
   tableBox(box, "Applications", ["Reference", "Company", "Vessel", "Service", "Status", "MMSI", ""],
     apps.map(function (a) { return [a.referenceNo || "-", a.orgName || "-", a.vesselName || "-", SERVICES[a.serviceType] || a.serviceType || "-", statusLabel(a.status), a.mmsiNumber || "-", linkNode("/application.html?id=" + a.id, "Open")]; }));
   tableBox(box, "Demand Notes", ["Demand Note", "Application", "Company", "Vessel", "Amount", "Status", ""],

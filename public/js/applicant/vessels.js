@@ -2,6 +2,7 @@
 import { db, getProfile } from "../firebase/app.js";
 import { $, requireUser, button, showDocuments } from "./common.js";
 import { getMyOrg } from "../shared/org.js";
+import { notify } from "../shared/notify.js";
 import { collection, doc, addDoc, updateDoc, getDocs, query, where, serverTimestamp } from "../vendor/firebase.js?v=3";
 
 const FIELDS = ["vesselName", "orgName", "imo", "callSign", "registrationNo", "vesselType", "lengthM", "widthM"];
@@ -81,12 +82,14 @@ $("form").onsubmit = async function (event) {
     if (current) {
       data.status = "Pending Verification";
       await updateDoc(doc(db, "vessels", current.id), data);
+      await notify(db, user.uid, "Vessel resubmitted", "Vessel " + data.vesselName + " was updated and resubmitted for BTCL verification.", "/applicant/vessels.html", current.id);
     } else {
       Object.assign(data, {
         ownerUid: user.uid, flag: "Bangladesh", status: "Pending Verification", createdAt: serverTimestamp(),
         imo: data.imo || "", orgId: org ? org.id : "", mesIds: data.mesIds
       });
-      await addDoc(collection(db, "vessels"), data);
+      const newV = await addDoc(collection(db, "vessels"), data);
+      await notify(db, user.uid, "Vessel registration submitted", "Vessel " + data.vesselName + " was submitted for BTCL verification.", "/applicant/vessels.html", newV.id);
     }
     $("msg").textContent = "Vessel saved. Waiting for BTCL verification.";
     $("close").click();

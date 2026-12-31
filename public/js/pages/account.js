@@ -111,6 +111,30 @@ if (!user) {
       });
     dash.hidden = false;
 
+    // Organization verification status (Phase E)
+    let orgRec = null;
+    try { const gate = await import("../shared/org.js"); orgRec = await gate.getMyOrg(uid, profile); } catch (e) { orgRec = null; }
+    const so = section(dash, "Organization Verification Status");
+    if (orgRec) {
+      const otb = table(so, ["Organization", "Organization ID", "Status", ""]);
+      const olink = el("a", "Profile & documents"); olink.href = "applicant/organization.html";
+      row(otb, [orgRec.name || "-", orgRec.id, orgRec.status || "-", olink]);
+      link(so, "applicant/organization.html", "Organization profile, change requests & documents");
+    } else {
+      const op = el("p", "No organization linked yet. "); link(op, "register-organization.html", "Register your organization"); so.appendChild(op);
+    }
+
+    // Vessel verification status
+    const sv = section(dash, "Vessel Verification Status");
+    if (!vessels.length) { const vp = el("p", "No vessels yet. "); link(vp, "applicant/vessels.html", "Add New Vessel"); sv.appendChild(vp); }
+    else {
+      const vtb = table(sv, ["Vessel", "IMO", "Inmarsat-C / MES ID", "Status", ""]);
+      vessels.forEach(function (v) {
+        const vopen = el("a", "Open"); vopen.href = "applicant/vessels.html";
+        row(vtb, [v.vesselName || "-", v.imo || "-", (v.mesIds || []).join(", ") || "-", v.status || "-", vopen]);
+      });
+    }
+
     // My Applications
     const sa = section(dash, "My Applications");
     if (!apps.length) { const p = el("p", "No applications yet. "); link(p, "services.html", "Apply for a service"); sa.appendChild(p); }

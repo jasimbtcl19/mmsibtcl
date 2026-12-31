@@ -2,6 +2,7 @@
 import { auth, db } from "../firebase/app.js";
 import { $ } from "../applicant/common.js";
 import { ORG_STATUS, DOC_KINDS as KINDS, loadOrgDocuments } from "../shared/org.js";
+import { notify } from "../shared/notify.js";
 import { createUserWithEmailAndPassword, signOut, updateProfile } from "../vendor/firebase.js?v=3";
 import { collection, doc, setDoc, updateDoc, getDocs, query, where, deleteDoc, serverTimestamp } from "../vendor/firebase.js?v=3";
 
@@ -116,6 +117,7 @@ async function submitNew(event) {
     }, data));
     await uploadDocs(orgId);
     await setDoc(doc(collection(db, "organizations", orgId, "history")), { status: ORG_STATUS.PENDING, note: "Registration submitted", actorUid: user.uid, actorName: data.name, at: serverTimestamp() });
+    await notify(db, user.uid, "Registration submitted", "Your organization registration for " + data.name + " was submitted and is pending admin approval.", "/pending.html", orgId);
     await signOut(auth);
     $("org-form").hidden = true;
     $("done-box").hidden = false;
@@ -152,6 +154,7 @@ async function submitUpdate(event) {
     await updateDoc(doc(db, "organizations", org.id), Object.assign({}, data, { status: ORG_STATUS.PENDING, updatedAt: serverTimestamp() }));
     await uploadDocs(org.id);
     await setDoc(doc(collection(db, "organizations", org.id, "history")), { status: ORG_STATUS.PENDING, note: "Updated and resubmitted by customer", actorUid: user.uid, actorName: user.displayName || user.email || "", at: serverTimestamp() });
+    await notify(db, user.uid, "Registration updated", "Your organization registration was updated and resubmitted for admin approval.", "/pending.html", org.id);
     $("org-form").hidden = true; $("done-box").hidden = false;
     $("done-text").textContent = "Your changes were submitted and the registration is back in the admin review queue (Pending Admin Approval).";
     msg("");

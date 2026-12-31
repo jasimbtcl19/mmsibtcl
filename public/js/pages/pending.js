@@ -2,6 +2,7 @@
 import { auth, db, getProfile } from "../firebase/app.js";
 import { $ } from "../applicant/common.js";
 import { ORG_STATUS, getMyOrg } from "../shared/org.js";
+import { notify } from "../shared/notify.js";
 import { sendEmailVerification, signOut } from "../vendor/firebase.js?v=3";
 import { collection, doc, getDocs, updateDoc, setDoc, serverTimestamp } from "../vendor/firebase.js?v=3";
 
@@ -33,6 +34,7 @@ async function activate() {
     await user.getIdToken(true);
     await updateDoc(doc(db, "organizations", org.id), { status: ORG_STATUS.VERIFIED, updatedAt: serverTimestamp() });
     await addHistory(ORG_STATUS.VERIFIED, "Email verified — account activated");
+    await notify(db, user.uid, "Email verified", "Your email address is verified and your organization account is active.", "/dashboard.html", org.id);
     location.replace("/dashboard.html");
   } catch (e) { msg("Could not activate: " + (e.code || e.message), false); }
 }
