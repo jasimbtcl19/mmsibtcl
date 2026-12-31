@@ -584,3 +584,33 @@ section[id] { scroll-margin-top: 96px; }
   #our-services .tabbar { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 6px; }
   #our-services .tabbar button { flex: 0 0 auto; padding: 7px 12px; font-size: .8rem; border-width: 1px; white-space: nowrap; }
 }
+
+/* Service Management table: compact, fits the content column (no cut-off right side) */
+.svc-admin { table-layout: fixed; width: 100%; font-size: .78rem; }
+.svc-admin th, .svc-admin td { padding: 6px 5px; white-space: normal; overflow-wrap: anywhere; vertical-align: middle; }
+.svc-admin th { font-size: .72rem; line-height: 1.2; }
+.svc-admin th:nth-child(1) { width: 8%; }
+.svc-admin th:nth-child(2) { width: 19%; }
+.svc-admin th:nth-child(3) { width: 8%; }
+.svc-admin th:nth-child(4), .svc-admin th:nth-child(5), .svc-admin th:nth-child(6), .svc-admin th:nth-child(7), .svc-admin th:nth-child(8) { width: 8%; }
+.svc-admin th:nth-child(9) { width: 8%; }
+.svc-admin th:nth-child(10) { width: 16%; }
+.svc-admin td:nth-child(n+4):nth-child(-n+8) { text-align: right; white-space: nowrap; }
+.svc-admin td:last-child { white-space: nowrap; }
+.svc-admin td:last-child button { padding: 4px 6px; min-height: 28px; font-size: .72rem; margin: 1px 0; }
+@media (max-width: 700px) {
+  .svc-admin { table-layout: auto; }
+  .svc-admin th, .svc-admin td { width: auto !important; }
+}
+
+@media (max-width: 1000px) and (min-width: 701px) {
+  .svc-admin { font-size: .72rem; }
+  .svc-admin th, .svc-admin td { padding: 5px 4px; }
+  .svc-admin td:last-child button { padding: 3px 5px; font-size: .68rem; }
+}
+
+@media (max-width: 820px) and (min-width: 701px) {
+  .side-layout { grid-template-columns: 150px minmax(0, 1fr); gap: 14px; }
+  .svc-admin { font-size: .68rem; }
+  .svc-admin td:last-child button { padding: 2px 4px; font-size: .64rem; }
+}
