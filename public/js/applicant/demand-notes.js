@@ -55,7 +55,7 @@ async function open(note) {
     const money = function (n) { return n.toLocaleString("en-US") + " Taka"; };
     [["Application Processing Fee", money(f.application)],
      ["MMSI Number Allocation Fee (MMSIAF)", money(f.allocation)],
-     ["VAT 15% (Application & MMSIAF)", money(vatOf(f))],
+     ["VAT (Application & MMSIAF)", money(vatOf(f))],
      ["Security Deposit (no VAT)", money(f.deposit)]]
       .forEach(function (r) { add("p", r[0] + ": " + r[1]); });
   }

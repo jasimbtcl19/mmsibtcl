@@ -10,3 +10,4 @@ Object.assign(window.BN_MAP_BASE = window.BN_MAP_BASE || {}, {"Menu": "মেন
 Object.assign(window.BN_MAP_BASE = window.BN_MAP_BASE || {}, {"Deactivation and Port Termination": "নিষ্ক্রিয়করণ ও পোর্ট টার্মিনেশন", "Register": "রেজিস্টার", "Login": "লগইন", "Close menu": "মেনু বন্ধ করুন"});
 Object.assign(window.BN_MAP_BASE = window.BN_MAP_BASE || {}, {"Services & Fees": "সেবা ও ফি", "Services": "সেবা"});
 Object.assign(window.BN_MAP_BASE = window.BN_MAP_BASE || {}, {"VAT 15% (Application & MMSIAF)": "ভ্যাট ১৫% (আবেদন ও MMSIAF)", "VAT 15% (Application &amp; MMSIAF)": "ভ্যাট ১৫% (আবেদন ও MMSIAF)"});
+Object.assign(window.BN_MAP_BASE = window.BN_MAP_BASE || {}, {"VAT (Application & MMSIAF)": "ভ্যাট (আবেদন ও MMSIAF)", "VAT (Application &amp; MMSIAF)": "ভ্যাট (আবেদন ও MMSIAF)"});

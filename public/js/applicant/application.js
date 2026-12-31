@@ -94,7 +94,7 @@ function drawService() {
     ? [
         ["Application Processing Fee", money(f.application)],
         ["MMSI Number Allocation Fee (MMSIAF)", money(f.allocation)],
-        ["VAT 15% (Application & MMSIAF)", money(vatOf(f))],
+        ["VAT (Application & MMSIAF)", money(vatOf(f))],
         ["Security Deposit (Per Terminal) — no VAT", money(f.deposit)]
       ].concat([["Total payable in Demand Note", money(totalOf(f))]])
     : [["Fee", "To be confirmed by BTCL"]];

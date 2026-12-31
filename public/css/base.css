@@ -528,3 +528,15 @@ body.home .band.hero2 img { height: clamp(300px, 42vh, 440px); max-height: none;
   body.home .band.hero2 .apply { padding: 9px 16px; font-size: .85rem; }
   body.home .band.hero2 img { height: 210px; max-height: none; padding: 12px; }
 }
+
+/* Homepage service cards: high-contrast header text, single-line titles, compact card that fits the screen */
+.plan header { padding: 12px 16px 22px; }
+.plan .p-ico { width: 30px; height: 30px; padding-right: 10px; }
+.plan header h3 { font-size: clamp(.95rem, 1.05vw, 1.05rem); line-height: 1.2; white-space: nowrap; color: #fff; text-align: justify; }
+.plan header p { font-size: .8rem; color: #e3f6f4; text-align: justify; }
+.plan ul { padding: 6px 16px 2px; }
+.plan li { padding: 7px 0; }
+.plan li span { font-size: .8rem; line-height: 1.3; text-align: justify; }
+.plan li b { font-size: .95rem; }
+.plan .apply { margin: 8px 16px 12px; padding: 8px 14px; min-height: 36px; font-size: .85rem; }
+section[id] { scroll-margin-top: 96px; }
