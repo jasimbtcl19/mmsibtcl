@@ -481,3 +481,8 @@ body.home .top .lang-switch button[aria-pressed="true"] { background: #fff; colo
 .plan header h3 { color: #063f3d; }
 .plan header p { color: #0e5a63; }
 .plan li { border-bottom-color: #b7d9de; }
+
+/* Visible separation: header block vs hero block */
+#site-header { background: #0a4650; border-bottom: 3px solid #12a39b; box-shadow: 0 6px 18px rgba(0, 0, 0, .22); }
+body.home #hero, .home-hero { background: linear-gradient(135deg, #0e7480 0%, #0a5d69 55%, #063f3d 100%); }
+body.home .band.hero2 { background: transparent; }
