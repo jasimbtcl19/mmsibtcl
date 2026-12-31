@@ -505,3 +505,5 @@ body.home .band.hero2 { background: transparent; }
 body.home #site-header { position: sticky; top: 0; z-index: 30; }
 body.home .hero2 { min-height: calc(100svh - 85px); }
 @media (max-width: 900px) { body.home .hero2 { min-height: calc(100svh - 81px); } }
+
+body.home .band.hero2 .wrap.hero-grid { padding-top: 35px; padding-bottom: 35px; }
