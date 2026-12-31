@@ -469,3 +469,6 @@ body.home .top .lang-switch button[aria-pressed="true"] { background: #fff; colo
 }
 
 .demo { background: #0a4650; color: #d4f1ea; }
+
+/* Homepage hero wrapper: its own div, dark teal like the header */
+.home-hero { background: #0a4650; }
