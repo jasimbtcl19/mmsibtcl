@@ -472,3 +472,12 @@ body.home .top .lang-switch button[aria-pressed="true"] { background: #fff; colo
 
 /* Homepage hero wrapper: its own div, dark teal like the header */
 .home-hero { background: #0a4650; }
+
+/* Fee cards: stronger text contrast (readability) */
+.plan li span { color: #12333a; font-weight: 600; }
+.plan li b { color: #063f3d; font-weight: 700; }
+.plan li.vat span { color: #0a4650; }
+.plan li.vat b { color: #0a4650; }
+.plan header h3 { color: #063f3d; }
+.plan header p { color: #0e5a63; }
+.plan li { border-bottom-color: #b7d9de; }

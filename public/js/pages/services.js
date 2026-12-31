@@ -33,7 +33,7 @@ MMSI.forEach(function (key) {
     const table = el("table", null, "tariff");
     const body = el("tbody");
     [["Application Processing Fee", money(f.application)], ["MMSI Number Allocation Fee (MMSIAF)", money(f.allocation)],
-     ["VAT (15% on application + allocation fee only)", money(vatOf(f))], ["Security Deposit (per terminal) — no VAT", money(f.deposit)]]
+     ["VAT 15% (Application & MMSIAF)", money(vatOf(f))], ["Security Deposit (per terminal) — no VAT", money(f.deposit)]]
       .forEach(function (r) { const tr = el("tr"); tr.appendChild(el("th", r[0])); tr.appendChild(el("td", r[1])); body.appendChild(tr); });
     const tr = el("tr"); tr.appendChild(el("th", "Total payable in Demand Note")); const td = el("td"); td.appendChild(el("b", money(totalOf(f)))); tr.appendChild(td); body.appendChild(tr);
     table.appendChild(body);
@@ -100,7 +100,7 @@ const rowsDef = [
   ["Application Processing Fee", function (k) { return money(FEES[k].application); }],
   ["MMSI Number Allocation Fee (MMSIAF)", function (k) { return money(FEES[k].allocation); }],
   ["Security Deposit (Per Terminal)", function (k) { return money(FEES[k].deposit); }],
-  ["VAT (15% on Application Processing Fee + MMSIAF only — not on security deposit)", function (k) { return money(vatOf(FEES[k])); }],
+  ["VAT 15% (Application & MMSIAF)", function (k) { return money(vatOf(FEES[k])); }],
   ["Total Payable (Demand Note)", function (k) { return money(totalOf(FEES[k])); }]
 ];
 rowsDef.forEach(function (r) {
