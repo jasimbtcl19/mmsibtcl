@@ -32,6 +32,15 @@ if (!user) {
   const profile = await getProfile(user.uid);
   if (profile && profile.status === "inactive") { await signOut(auth); location.replace("login.html"); }
   const role = token.claims.role || (profile && profile.role) || "applicant";
+  // Organization approval / email verification gate (legacy accounts without an organization keep working)
+  if (role === "applicant") {
+    let orgOk = true;
+    try {
+      if (profile && profile.status === "pending") orgOk = false;
+      else { const gate = await import("../shared/org.js"); orgOk = await gate.orgAllowsAccess(user.uid, profile); }
+    } catch (error) { orgOk = true; }
+    if (!orgOk) { location.replace("/pending.html"); await new Promise(function () {}); }
+  }
   box.textContent = "";
   box.appendChild(el("h2", "Welcome, " + (profile && profile.name ? profile.name : (user.displayName || user.email))));
   box.appendChild(el("p", "Email: " + user.email));
@@ -56,6 +65,7 @@ if (!user) {
     p.appendChild(document.createTextNode(" · "));
     link(p, "admin/mis.html", "MIS & Reports");
     if (["admin", "superadmin"].includes(role)) { p.appendChild(document.createTextNode(" · ")); link(p, "admin/services.html", "Service Management"); }
+    if (["officer", "admin", "superadmin"].includes(role)) { p.appendChild(document.createTextNode(" · ")); link(p, "admin/organizations.html", "Organizations"); }
     p.appendChild(document.createTextNode(" · ")); link(p, "admin/search.html", "Global Search");
     p.appendChild(document.createTextNode(" · "));
     if (["revenue", "superadmin"].includes(role)) link(p, "admin/invoicing.html", "Billing & Invoicing");

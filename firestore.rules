@@ -14,10 +14,10 @@ service cloud.firestore {
 
       // A person who registers can only become an applicant
       allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['email', 'name', 'photoURL', 'organisationName', 'role', 'status', 'createdAt', 'lastLoginAt'])
+        && request.resource.data.keys().hasOnly(['email', 'name', 'photoURL', 'organisationName', 'role', 'status', 'createdAt', 'lastLoginAt', 'orgId'])
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.role == 'applicant'
-        && request.resource.data.status == 'active'
+        && request.resource.data.status in ['active', 'pending']
         && request.resource.data.organisationName is string
         && request.resource.data.organisationName.size() <= 200
         && request.resource.data.createdAt == request.time;
@@ -38,16 +38,74 @@ service cloud.firestore {
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['email'])
           || request.resource.data.email == request.auth.token.email);
 
+      // Admin approval turns a pending registration into an active account (organization status still gates access)
+      allow update: if isAdmin() && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'active';
+
       allow update: if isSuper() && resource.data.role != 'superadmin'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'status'])
         && normalRole(request.resource.data.role)
         && request.resource.data.status in ['active', 'inactive'];
     }
 
+    // ---------- Organizations: registration, admin approval, email verification ----------
+    match /organizations/{orgId} {
+      function orgOwner() { return signedIn() && resource.data.ownerUid == request.auth.uid; }
+      allow get: if (signedIn() && resource.data.ownerUid == request.auth.uid) || isStaff();
+      allow list: if isStaff() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'Pending Admin Approval'
+        && request.resource.data.keys().hasOnly(['orgId', 'ownerUid', 'name', 'email', 'contactEmail', 'contactName', 'contactDesignation', 'phone', 'address', 'tin', 'bin', 'status', 'remarks', 'internalRemarks', 'createdAt', 'updatedAt', 'approvedAt', 'approvedBy'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 200
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.contactEmail is string && request.resource.data.contactEmail.size() <= 200
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      // Admin decision (approve / reject / request information / verify after email check)
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'remarks', 'internalRemarks', 'updatedAt', 'approvedAt', 'approvedBy'])
+        && request.resource.data.status in ['Pending Admin Approval', 'Approved - Email Verification Pending', 'Verified - Account Active', 'Additional Information Required', 'Rejected']
+        && request.resource.data.updatedAt == request.time;
+      // Customer corrections / resubmission before verification
+      allow update: if orgOwner() && resource.data.status in ['Pending Admin Approval', 'Additional Information Required', 'Rejected']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'contactEmail', 'contactName', 'contactDesignation', 'phone', 'address', 'tin', 'bin', 'status', 'updatedAt'])
+        && request.resource.data.status in ['Pending Admin Approval']
+        && request.resource.data.updatedAt == request.time;
+      // Customer activates the account after Firebase email verification
+      allow update: if orgOwner() && resource.data.status == 'Approved - Email Verification Pending'
+        && request.auth.token.email_verified == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status == 'Verified - Account Active'
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+      match /history/{entryId} {
+        allow read: if (signedIn() && get(/databases/$(database)/documents/organizations/$(orgId)).data.ownerUid == request.auth.uid) || isStaff();
+        allow create: if (isStaff() || (signedIn() && get(/databases/$(database)/documents/organizations/$(orgId)).data.ownerUid == request.auth.uid))
+          && request.resource.data.keys().hasOnly(['status', 'note', 'actorUid', 'actorName', 'at'])
+          && request.resource.data.actorUid == request.auth.uid
+          && request.resource.data.at == request.time;
+      }
+    }
+
+    // Organization registration documents (base64 in Firestore — Spark plan has no Storage)
+    match /organizationDocuments/{docId} {
+      allow read: if isStaff() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['orgId', 'ownerUid', 'kind', 'name', 'contentType', 'size', 'data', 'uploadedAt'])
+        && request.resource.data.kind in ['incorporation', 'trade', 'tin', 'bin', 'moa', 'aoa', 'other']
+        && request.resource.data.contentType in ['application/pdf', 'image/jpeg', 'image/png']
+        && request.resource.data.size <= 307200
+        && request.resource.data.data.size() <= 420000
+        && request.resource.data.uploadedAt == request.time
+        && get(/databases/$(database)/documents/organizations/$(request.resource.data.orgId)).data.ownerUid == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
     // Audit logs can be added and read, never changed or deleted
     match /auditLogs/{logId} {
       allow read: if isSuper();
-      allow create: if (isSuper() || (isStaff() && request.resource.data.action.matches('(APPLICATION|SERVICE|MIS|NOTIFICATION|ADJUSTMENT)_.*')))
+      allow create: if (isSuper() || (isStaff() && request.resource.data.action.matches('(APPLICATION|SERVICE|MIS|NOTIFICATION|ADJUSTMENT|ORGANIZATION|VESSEL)_.*')))
         && request.resource.data.actorUid == request.auth.uid
         && request.resource.data.at == request.time;
     }
@@ -60,6 +118,12 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'officer']);
     }
     function isOwner(owner) { return isActive() && request.auth.uid == owner; }
+    // Organization approval gate: a user linked to an organization must be Verified before adding vessels or applying
+    function orgVerified() {
+      return !exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        || !('orgId' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data)
+        || get(/databases/$(database)/documents/organizations/$(get(/databases/$(database)/documents/users/$(request.auth.uid)).data.orgId)).data.status == 'Verified - Account Active';
+    }
 
     match /applicants/{uid} {
       allow read: if isOwner(uid) || isStaff();
@@ -74,6 +138,7 @@ service cloud.firestore {
     match /vessels/{vesselId} {
       allow read: if isStaff() || (signedIn() && isOwner(resource.data.ownerUid));
       allow create: if isOwner(request.resource.data.ownerUid)
+        && orgVerified()
         && request.resource.data.keys().hasOnly(['ownerUid', 'vesselName', 'vesselType', 'flag', 'callSign', 'registrationNo', 'lengthM', 'widthM', 'status', 'createdAt', 'updatedAt'])
         && request.resource.data.flag == 'Bangladesh'
         && request.resource.data.status == 'Pending Verification'
@@ -123,6 +188,7 @@ service cloud.firestore {
         && reviewStep(resource.data.status, request.resource.data.status)
         && (!(request.resource.data.status in ['Information Required', 'Rejected']) || request.resource.data.reviewNote.size() > 0);
       allow create: if isOwner(request.resource.data.ownerUid)
+        && orgVerified()
         && request.resource.data.keys().hasOnly(['ownerUid', 'referenceNo', 'serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'terminalInfo', 'status', 'createdAt', 'updatedAt', 'submittedAt', 'docRemarks'])
         && request.resource.data.get('docRemarks', {}) is map
         && serviceAllowed(request.resource.data.serviceType)

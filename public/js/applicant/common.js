@@ -8,24 +8,37 @@ await loadRegistry(db);
 export const $ = function (id) { return document.getElementById(id); };
 
 (/^\/(super)?admin\//.test(location.pathname)
-  ? [["dashboard.html", "Dashboard"], ["admin/officer.html", "Officer Dashboard"], ["admin/applications.html", "Review Applications"], ["admin/complaints.html", "Complaints"], ["admin/reports.html", "Reports"], ["admin/mis.html", "MIS & Reports"], ["admin/services.html", "Service Management"], ["admin/search.html", "Global Search"]]
+  ? [["dashboard.html", "Dashboard"], ["admin/officer.html", "Officer Dashboard"], ["admin/applications.html", "Review Applications"], ["admin/complaints.html", "Complaints"], ["admin/reports.html", "Reports"], ["admin/mis.html", "MIS & Reports"], ["admin/services.html", "Service Management"], ["admin/organizations.html", "Organizations"], ["admin/search.html", "Global Search"]]
   : [["dashboard.html", "Dashboard"], ["applicant/profile.html", "My Profile"], ["applicant/vessels.html", "My Vessels"],
  ["applicant/applications.html", "My Applications"], ["applicant/complaints.html", "Complaints"], ["services.html", "New Application"]]).forEach(function (item) {
   const a = document.createElement("a");
   a.href = item[0];
   a.textContent = item[1];
   if (location.pathname.includes(item[0].replace(".html", ""))) a.setAttribute("aria-current", "page");
-  $("side").appendChild(a);
+  const sideBox = $("side");
+  if (sideBox) sideBox.appendChild(a);
 });
 
 export async function requireUser() {
   await auth.authStateReady();
   const user = auth.currentUser;
   const profile = user ? await getProfile(user.uid) : null;
+  if (user && profile && profile.status === "pending") {
+    location.replace("/pending.html");
+    return new Promise(function () {});
+  }
   if (!profile || profile.status !== "active") {
     location.replace("/login.html");
     return new Promise(function () {});
   }
+  // Organization approval / email-verification gate
+  try {
+    const gate = await import("../shared/org.js");
+    if (!(await gate.orgAllowsAccess(user.uid, profile))) {
+      location.replace("/pending.html");
+      return new Promise(function () {});
+    }
+  } catch (error) { /* legacy accounts keep working */ }
   return user;
 }
 

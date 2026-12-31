@@ -59,6 +59,14 @@ function applyRemember() {
 
 async function finish(user, organisationName) {
   await ensureProfile(user, organisationName);
+  // Organization accounts stay on the status page until admin approval + email verification
+  try {
+    const { getProfile } = await import("../firebase/app.js");
+    const gate = await import("../shared/org.js");
+    const profile = await getProfile(user.uid);
+    if (profile && profile.status === "pending") { location.href = "/pending.html"; return; }
+    if (profile && !(await gate.orgAllowsAccess(user.uid, profile))) { location.href = "/pending.html"; return; }
+  } catch (error) { /* legacy accounts go straight to the dashboard */ }
   location.href = "dashboard.html";
 }
 

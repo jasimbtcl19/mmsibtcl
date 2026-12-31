@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://www.google.com">
+  <link rel="preconnect" href="https://firestore.googleapis.com">
+  <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
+  <base href="/">
+  <title>Organization Registrations | MMSI Service</title>
+<link rel="stylesheet" href="css/base.css">
+  <link rel="modulepreload" href="/js/vendor/firebase.js?v=3">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <div class="wrap side-layout">
+      <nav id="side" class="side" aria-label="My account"></nav>
+      <section>
+        <h1>Pending Organization Registrations</h1>
+        <p class="msg" id="msg" role="status">Loading…</p>
+        <div id="panel" hidden>
+          <div class="box">
+            <div class="actions" id="tabs"></div>
+            <label>Search organization name, email, contact or Organization ID
+              <input type="search" id="q" placeholder="e.g. Shipping Ltd, ORG-"></label>
+          </div>
+          <div class="box">
+            <div class="scroll"><table class="tariff svc-admin" id="org-table">
+              <thead><tr><th>Org ID</th><th>Organization</th><th>Email</th><th>Contact person</th><th>Status</th><th></th></tr></thead>
+              <tbody id="rows"></tbody></table></div>
+          </div>
+          <div class="box" id="detail" hidden></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="js/shared/i18n-bn.js"></script>
+  <script src="js/shared/layout.js"></script>
+  <script type="module" src="js/admin/organizations.js"></script>
+</body>
+</html>

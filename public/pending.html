@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://www.google.com">
+  <link rel="preconnect" href="https://firestore.googleapis.com">
+  <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
+  <title>Registration Status | MMSI Service</title>
+<link rel="stylesheet" href="css/base.css">
+  <link rel="modulepreload" href="/js/vendor/firebase.js?v=3">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <section class="wrap narrow">
+      <h1>Registration Status</h1>
+      <p class="msg" id="msg" role="status">Loading…</p>
+      <div id="panel" hidden>
+        <div class="box">
+          <h2 id="org-name"></h2>
+          <p class="small" id="org-id"></p>
+          <p><b>Status:</b> <span id="org-status"></span></p>
+          <p id="remarks" class="small"></p>
+          <div class="actions" id="actions"></div>
+        </div>
+        <div class="box">
+          <h2>Verification history</h2>
+          <ul id="history" class="small"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="js/shared/i18n-bn.js"></script>
+  <script src="js/shared/layout.js"></script>
+  <script type="module" src="js/pages/pending.js"></script>
+</body>
+</html>
