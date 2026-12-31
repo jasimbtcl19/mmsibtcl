@@ -499,3 +499,9 @@ body.home .band.hero2 { background: transparent; }
 .top .lang-switch button, body.home .top .lang-switch button { background: #fff; border-color: var(--line); color: var(--deep); }
 .top .lang-switch button[aria-pressed="true"], body.home .top .lang-switch button[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
 .top .menu-btn, body.home .top .menu-btn { background: #fff; border-color: var(--line); color: var(--deep); }
+
+/* Homepage: single-screen landing — header + hero only (desktop & mobile) */
+body.home { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+body.home #hero { flex: 1; display: flex; }
+body.home .hero2 { flex: 1; min-height: 0; align-items: center; }
+body.home #site-footer { display: none; }
