@@ -553,3 +553,34 @@ section[id] { scroll-margin-top: 96px; }
 .plan li::before { content: none; display: none; }
 .plan li .li-ico { position: absolute; left: 0; top: 9px; width: 16px; height: 16px; fill: none; stroke: #0e7480; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .plan li.vat .li-ico { stroke: #0a4650; }
+
+/* Compact services section: heading + tabs + cards fit under the sticky header on shorter screens */
+#our-services { padding-top: 14px; padding-bottom: 18px; }
+#our-services .head { margin-bottom: 8px; }
+#our-services .head h2 { font-size: 1.45rem; margin: 2px 0; }
+#our-services .head p { font-size: .88rem; }
+#our-services .tabbar { margin-bottom: 10px; }
+.plan header { padding: 10px 14px 20px; }
+.plan ul { padding: 4px 14px 0; }
+.plan li { padding: 5px 0 5px 24px; }
+.plan li span { font-size: .8rem; }
+.plan li b { font-size: .95rem; }
+.plan li .li-ico { top: 7px; width: 15px; height: 15px; }
+.plan .apply { margin: 6px 14px 10px; padding: 7px 12px; min-height: 34px; font-size: .85rem; }
+@media (max-width: 900px) {
+  body.home .band.hero2 img { height: 180px; }
+  body.home .band.hero2 .wrap.hero-grid { gap: 12px; padding-top: 14px; padding-bottom: 14px; }
+  body.home .band.hero2 .small { font-size: .8rem; margin-bottom: 10px; }
+}
+
+/* Tighter services heading so the cards fit on shorter laptop screens */
+#our-services .head { margin: 0 0 8px; }
+#our-services .head p { margin-bottom: 0; }
+
+/* Mobile: compact services heading + single-row scrollable tabs so a card fits on small screens */
+@media (max-width: 600px) {
+  #our-services .head h2 { font-size: 1.25rem; }
+  #our-services .head p { font-size: .8rem; }
+  #our-services .tabbar { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 6px; }
+  #our-services .tabbar button { flex: 0 0 auto; padding: 7px 12px; font-size: .8rem; border-width: 1px; white-space: nowrap; }
+}
