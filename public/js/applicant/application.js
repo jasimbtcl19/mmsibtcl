@@ -31,7 +31,27 @@ const DEACT = [
   ["Certificate regarding cancellation of MS/MES registration issued by the relevant authority.", true]
 ];
 const OTHER = [["Supporting document. The required list is to be confirmed by BTCL.", false]];
-const DOCS = { intl: INTL, local1: LOCAL, local2: LOCAL, mmsideact: DEACT, termdeact: DEACT };
+const OWNERSHIP = [
+  ["Updated Certificate of Registry.", true],
+  ["Continuous Synopsis Record.", false],
+  ["Bill of Sale/Transfer Agreement.", true],
+  ["Newspaper Advertisement Regarding Ownership Change", false],
+  ["Safety Equipment Certificate (SEC), Safety Radio Certificate (SRC) and Safety Construction Certificate (SCC).", false],
+  ["New Customer's Company Documents (MOA, AOA, Trade Licence, Income Tax Certificate/Attestation, TIN and BIN)", false],
+  ["Updated and Signed Inmarsat SARF", true],
+  ["Updated Undertaking Cum Guarantee (Tk. 300 Non-Judicial Stamp)", true],
+  ["BTCL MMSI Outstanding Dues Clearance Certificate", true]
+];
+const NAMECHANGE = [
+  ["Approval Letter for Vessel Name Change", true],
+  ["Updated Certificate of Registry with New Vessel Name", true],
+  ["Newspaper Advertisement Regarding Vessel Name Change", false],
+  ["Previous MMSI Allocation Letter", false],
+  ["BTCL MMSI Outstanding Dues Clearance Certificate", true]
+];
+const OTHERINFO = [["Updated and Signed Inmarsat SARF", true], ["BTCL MMSI Outstanding Dues Clearance Certificate", true]];
+const IMN = [["Properly Completed and Signed Inmarsat SARF", true], ["BTCL MMSI Outstanding Dues Clearance Certificate", true]];
+const DOCS = { intl: INTL, local1: LOCAL, local2: LOCAL, mmsideact: DEACT, termdeact: DEACT, ownership: OWNERSHIP, namechange: NAMECHANGE, otherinfo: OTHERINFO, imn: IMN };
 // Application fee, allocation fee, security deposit, handling charge
 const TARIFF = {
   intl: ["5,000 BDT", "30,000 BDT", "100,000 BDT", "25% of Satellite Invoice"],
@@ -76,8 +96,7 @@ function drawService() {
         ["MMSI Number Allocation Fee (MMSIAF)", money(f.allocation)],
         ["VAT (15% on application + allocation fee only)", money(vatOf(f))],
         ["Security Deposit (Per Terminal) — no VAT", money(f.deposit)]
-      ].concat(f.handling ? [["Handling Charge", f.handling]] : [])
-       .concat([["Total payable in Demand Note", money(totalOf(f))]])
+      ].concat([["Total payable in Demand Note", money(totalOf(f))]])
     : [["Fee", "To be confirmed by BTCL"]];
   rows.forEach(function (r) {
     const tr = el(table, "tr");

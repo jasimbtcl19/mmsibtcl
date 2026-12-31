@@ -380,3 +380,7 @@ details summary { cursor: pointer; color: var(--teal); font-weight: 600; margin:
 @media screen and (max-width: 700px) {
   #doc-rows td { width: 100%; }
 }
+/* Language switch in the navigation */
+.lang-switch { display: inline-flex; gap: 4px; margin-left: 8px; }
+.lang-switch button { border: 1px solid var(--line); background: #fff; color: var(--deep); border-radius: 8px; padding: 4px 9px; font: inherit; font-size: .82rem; cursor: pointer; }
+.lang-switch button[aria-pressed="true"] { background: var(--teal); color: #fff; border-color: var(--teal); }

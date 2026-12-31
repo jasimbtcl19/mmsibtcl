@@ -48,6 +48,23 @@ async function demandNoteAction(a) {
   const f = FEES[a.serviceType];
   if (!f) { line($("actions"), "p", "No fee is defined for this service yet."); return; }
   if (!isAdmin) { line($("actions"), "p", "An Admin can now issue the Demand Note."); return; }
+  if (totalOf(f) === 0) {
+    line($("actions"), "p", "This service is FREE — no Demand Note is needed.");
+    button($("actions"), "Mark Completed (FREE)", async function () {
+      if (!confirm("Mark " + a.referenceNo + " as Completed?")) return;
+      try {
+        const batch = writeBatch(db);
+        batch.update(doc(db, "applications", a.id), { status: "Completed", updatedAt: serverTimestamp() });
+        batch.set(doc(collection(doc(db, "applications", a.id), "history")), { status: "Completed", actorUid: user.uid, actorName: user.displayName || user.email || "", at: serverTimestamp() });
+        batch.set(doc(collection(db, "auditLogs")), { actorUid: user.uid, action: "APPLICATION_Completed", targetId: a.id, at: serverTimestamp() });
+        await batch.commit();
+        await notify(db, a.ownerUid, "Application completed", "Your application " + a.referenceNo + " has been completed.", "/application.html?id=" + a.id, a.id);
+        await load();
+        await open(items.find(function (x) { return x.id === a.id; }));
+      } catch (error) { $("msg").textContent = "Not completed (" + error.code + ")."; }
+    });
+    return;
+  }
   const money = function (n) { return n.toLocaleString("en-US"); };
   line($("actions"), "p", "Application fee " + money(f.application) + " + Allocation fee " + money(f.allocation) + " + VAT 15% " + money(vatOf(f)) + " + Security deposit " + money(f.deposit) + " (no VAT) = " + money(totalOf(f)) + " Taka");
   button($("actions"), "Issue Demand Note (" + money(totalOf(f)) + " Taka)", async function () {

@@ -7,10 +7,36 @@ if (!document.getElementById("font-loader")) {
   fl.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&display=swap";
   document.head.appendChild(fl);
 }
+// Language switch (English / Bangla) — stored in localStorage; applies to nav, hero and marked labels
+const BN = {
+  "Home": "হোম", "About": "আমাদের সম্পর্কে", "Service & Fees": "সেবা ও ফি", "Service": "সেবা",
+  "Application for Service": "সেবার আবেদন", "Deactivation": "নিষ্ক্রিয়করণ", "Billing & Payments": "বিল ও পেমেন্ট",
+  "Track Application": "আবেদন ট্র্যাক করুন", "Login / My Dashboard": "লগইন / আমার ড্যাশবোর্ড",
+  "BANGLADESH'S SOLE MMSI ALLOCATION AUTHORITY": "বাংলাদেশের একমাত্র MMSI বরাদ্দকারী কর্তৃপক্ষ",
+  "Your Vessel. Your Identity. Our Service.": "আপনার জাহাজ। আপনার পরিচয়। আমাদের সেবা।",
+  "MMSI Allocation & Accounting Authority Services": "MMSI বরাদ্দ ও অ্যাকাউন্টিং অথরিটি সেবা",
+  "A dedicated digital platform for MMSI applications, number allocation to Bangladesh-flagged vessels, and Accounting Authority services.": "MMSI আবেদন, বাংলাদেশি পতাকাবাহী জাহাজে নম্বর বরাদ্দ ও অ্যাকাউন্টিং অথরিটি সেবার জন্য একটি নিবেদিত ডিজিটাল প্ল্যাটফর্ম।",
+  "Apply for MMSI": "MMSI-এর জন্য আবেদন করুন", "Apply for Service": "সেবার জন্য আবেদন করুন",
+  "Services": "সেবা", "Help": "সহায়তা", "Get in touch": "যোগাযোগ",
+  "Our MMSI Services": "আমাদের MMSI সেবা", "Choose the appropriate service for your vessel.": "আপনার জাহাজের জন্য উপযুক্ত সেবা বেছে নিন।",
+  "Apply Now": "এখনই আবেদন করুন", "Required documents": "প্রয়োজনীয় কাগজপত্র"
+};
+function lang() { try { return localStorage.getItem("lang") === "bn" ? "bn" : "en"; } catch (e) { return "en"; } }
+function T(s) { return lang() === "bn" ? (BN[s] || s) : s; }
+function applyI18n() {
+  document.documentElement.lang = lang() === "bn" ? "bn" : "en";
+  document.querySelectorAll("[data-i18n]").forEach(function (el) {
+    const k = el.getAttribute("data-i18n");
+    el.textContent = T(k);
+  });
+}
+function setLang(l) { try { localStorage.setItem("lang", l); } catch (e) {} location.reload(); }
+window.mmsiLang = { lang: lang, T: T, setLang: setLang };
+
 const menu = [
   ["Home", "index.html"],
   ["About", "about.html"],
-  ["Services", "services.html", [["MMSI Services", "services.html"], ["Other Vessel Services", "other-services.html"], ["Deactivation Services", "deactivation.html"]]],
+  ["Service & Fees", "services.html", [["Service", "services.html"], ["Application for Service", "application.html"], ["Deactivation", "deactivation.html"]]],
   ["Billing & Payments", "applicant/demand-notes.html"],
   ["Track Application", "track.html"]
 ];
@@ -18,18 +44,26 @@ const menu = [
 const current = location.pathname.split("/").pop().replace(".html", "") || "index";
 function link(item) {
   const here = item[1].split("#")[0].replace(".html", "") === current ? ' aria-current="page"' : "";
-  return '<a href="' + item[1] + '"' + here + ">" + item[0] + "</a>";
+  return '<a href="' + item[1] + '"' + here + ">" + T(item[0]) + "</a>";
 }
 const items = menu.map(function (m) {
   if (!m[2]) return link(m);
-  return '<div class="drop"><button type="button" aria-expanded="false">' + m[0] + ' ▾</button><div class="sub">' + m[2].map(link).join("") + "</div></div>";
+  return '<div class="drop"><button type="button" aria-expanded="false">' + T(m[0]) + ' ▾</button><div class="sub">' + m[2].map(link).join("") + "</div></div>";
 }).join("");
 
+const langNow = lang();
 document.getElementById("site-header").innerHTML =
   '<p class="demo">Demonstration website. Not an official BTCL service yet.</p>' +
-  '<header class="top"><a class="brand" href="index.html"><img src="assets/gov.png" alt=""><img src="assets/btcl.png" alt="BTCL"> MMSI Service</a>' +
+  '<header class="top"><a class="brand" href="index.html" aria-label="BTCL MMSI Service"><img src="assets/gov.png" alt="Government of Bangladesh"><img src="assets/btcl.png" alt="BTCL"></a>' +
   '<button type="button" class="menu-btn" aria-expanded="false">Menu</button>' +
-  '<nav aria-label="Main">' + items + '<a href="login.html" class="nav-login">Login / My Dashboard</a></nav></header>';
+  '<nav aria-label="Main">' + items + '<a href="login.html" class="nav-login">' + T("Login / My Dashboard") + "</a>" +
+  '<span class="lang-switch" role="group" aria-label="Language">' +
+  '<button type="button" data-lang="en" aria-pressed="' + (langNow === "en") + '">EN</button>' +
+  '<button type="button" data-lang="bn" aria-pressed="' + (langNow === "bn") + '">বাংলা</button></span></nav></header>';
+document.querySelectorAll(".lang-switch button").forEach(function (b) {
+  b.onclick = function () { setLang(b.getAttribute("data-lang")); };
+});
+applyI18n();
 
 const menuButton = document.querySelector(".menu-btn");
 menuButton.onclick = function () {

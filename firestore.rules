@@ -112,6 +112,11 @@ service cloud.firestore {
         && request.resource.data.status == 'Completed'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'mmsiNumber', 'updatedAt'])
         && getAfter(/databases/$(database)/documents/mmsiAllocations/$(request.resource.data.mmsiNumber)).data.applicationId == appId;
+      // Non-MMSI services (VAS, Inmarsat, deactivation) complete without an MMSI allocation
+      allow update: if isAdmin() && resource.data.status == 'Approved'
+        && request.resource.data.status == 'Completed'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && !(resource.data.serviceType in ['intl', 'local1', 'local2']);
       // Staff review. Nobody can review their own application.
       allow update: if isStaff() && resource.data.ownerUid != request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewNote', 'updatedAt'])
@@ -190,7 +195,7 @@ service cloud.firestore {
     function fee(serviceKey) {
       return exists(serviceDoc(serviceKey))
         ? get(serviceDoc(serviceKey)).data.total
-        : {'intl': 140250, 'local1': 27600, 'local2': 8050, 'inmarsat': 100000}[serviceKey];
+        : {'intl': 140250, 'local1': 27600, 'local2': 8050, 'inmarsat': 100000, 'ownership': 0, 'namechange': 0, 'otherinfo': 0, 'imn': 0}[serviceKey];
     }
 
     match /services/{key} {

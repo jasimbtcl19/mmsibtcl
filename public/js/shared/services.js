@@ -16,10 +16,15 @@ export const SERVICES = {
 };
 
 export const FEES = {
-  intl: { application: 5000, allocation: 30000, deposit: 100000, handling: "25% of Satellite Invoice" },
+  intl: { application: 5000, allocation: 30000, deposit: 100000 },
   local1: { application: 4000, allocation: 20000, deposit: 0 },
   local2: { application: 2000, allocation: 5000, deposit: 0 },
-  inmarsat: { application: 0, allocation: 0, deposit: 100000 }
+  inmarsat: { application: 0, allocation: 0, deposit: 100000 },
+  // Value Added Services — application fee FREE
+  ownership: { application: 0, allocation: 0, deposit: 0 },
+  namechange: { application: 0, allocation: 0, deposit: 0 },
+  otherinfo: { application: 0, allocation: 0, deposit: 0 },
+  imn: { application: 0, allocation: 0, deposit: 0 }
 };
 
 export const CATEGORY = {
@@ -33,10 +38,10 @@ export const DESCRIPTIONS = {
   local1: "For vessels operating in local / coastal areas under Local Communication-1 tariff.",
   local2: "For vessels operating in local / inland waters under Local Communication-2 tariff.",
   inmarsat: "Additional Inmarsat Mobile Number (IMN) for an existing MMSI holder.",
-  ownership: "Record a new owner for an existing vessel registration.",
-  namechange: "Update the registered name of the vessel.",
-  imn: "Allot another Inmarsat Mobile Number to the vessel.",
-  otherinfo: "Correct other relevant information of the registration.",
+  ownership: "For changing the ownership of an MS/MES, the existing and new owners jointly apply to the Managing Director, BTCL with joint signatures and supporting documents (updated Certificate of Registry, Bill of Sale/Transfer Agreement, and others).",
+  namechange: "For changing the name of an MS/MES, the customer applies to the Managing Director, BTCL with an explanation and supporting documents (name-change approval, updated Certificate of Registry, and others).",
+  imn: "If additional IMNs are required, the customer applies to the Managing Director, BTCL specifying the reason, installed/proposed SAT-C terminals and the number of additional IMNs required.",
+  otherinfo: "For changing any other information related to an MS/MES, the customer applies to the Managing Director, BTCL with an explanation and supporting documents.",
   mmsideact: "Deactivate the MMSI number of a vessel that is sold, scrapped or withdrawn from service.",
   termdeact: "Deactivate a single Inmarsat terminal / IMN of a vessel while keeping the MMSI."
 };

@@ -35,7 +35,6 @@ MMSI.forEach(function (key) {
     [["Application Processing Fee", money(f.application)], ["MMSI Number Allocation Fee (MMSIAF)", money(f.allocation)],
      ["VAT (15% on application + allocation fee only)", money(vatOf(f))], ["Security Deposit (per terminal) — no VAT", money(f.deposit)]]
       .forEach(function (r) { const tr = el("tr"); tr.appendChild(el("th", r[0])); tr.appendChild(el("td", r[1])); body.appendChild(tr); });
-    if (f.handling) { const tr = el("tr"); tr.appendChild(el("th", "Handling Charge")); tr.appendChild(el("td", f.handling)); body.appendChild(tr); }
     const tr = el("tr"); tr.appendChild(el("th", "Total payable in Demand Note")); const td = el("td"); td.appendChild(el("b", money(totalOf(f)))); tr.appendChild(td); body.appendChild(tr);
     table.appendChild(body);
     card.appendChild(table);
@@ -49,6 +48,39 @@ MMSI.forEach(function (key) {
   const p = el("p", null, "actions");
   const a = el("a", "Apply Now", "apply"); a.href = "application.html?service=" + key;
   p.appendChild(a); card.appendChild(p);
+  box.appendChild(card);
+});
+
+
+// Value Added Services cards (fee FREE) — same card design as the MMSI services
+const VAS = ["ownership", "namechange", "otherinfo", "imn"];
+const VAS_LABEL = { ownership: "Vessel Ownership Change", namechange: "Vessel Name Change", otherinfo: "Other Information Change", imn: "Additional IMN Allotment" };
+const VAS_DOCS = {
+  ownership: ["Updated Certificate of Registry.", "Continuous Synopsis Record.", "Bill of Sale/Transfer Agreement.", "Newspaper Advertisement Regarding Ownership Change", "Safety Equipment Certificate (SEC), Safety Radio Certificate (SRC) and Safety Construction Certificate (SCC).", "New Customer's Company Documents (MOA, AOA, Trade Licence, Income Tax Certificate/Attestation, TIN and BIN)", "Updated and Signed Inmarsat SARF", "Updated Undertaking Cum Guarantee (Tk. 300 Non-Judicial Stamp)", "BTCL MMSI Outstanding Dues Clearance Certificate"],
+  namechange: ["Approval Letter for Vessel Name Change", "Updated Certificate of Registry with New Vessel Name", "Newspaper Advertisement Regarding Vessel Name Change", "Previous MMSI Allocation Letter", "BTCL MMSI Outstanding Dues Clearance Certificate"],
+  otherinfo: ["Updated and Signed Inmarsat SARF", "BTCL MMSI Outstanding Dues Clearance Certificate"],
+  imn: ["Properly Completed and Signed Inmarsat SARF", "BTCL MMSI Outstanding Dues Clearance Certificate"]
+};
+box.appendChild(el("h2", "Value Added Services (VAS) — Application fee: FREE"));
+VAS.forEach(function (key) {
+  const f = FEES[key] || { application: 0, allocation: 0, deposit: 0 };
+  const card = el("article", null, "svc");
+  card.appendChild(el("h3", VAS_LABEL[key]));
+  card.appendChild(el("p", DESCRIPTIONS[key] || ""));
+  card.appendChild(el("p", "Category: Value Added Service (VAS) · Application Fee: FREE", "small"));
+  const table = el("table", null, "tariff");
+  const tb = el("tbody");
+  [["Application Fee", "FREE"], ["Processing Fee", money(f.application)], ["Allocation Fee", money(f.allocation)], ["Security Deposit", money(f.deposit)], ["VAT 15%", money(vatOf(f))], ["Total Payable", money(totalOf(f))]]
+    .forEach(function (r) { const tr = el("tr"); tr.appendChild(el("th", r[0])); tr.appendChild(el("td", r[1])); tb.appendChild(tr); });
+  table.appendChild(tb); card.appendChild(table);
+  const det = el("details");
+  det.appendChild(el("summary", "Required documents"));
+  const ol = el("ol", null, "small");
+  VAS_DOCS[key].forEach(function (d) { ol.appendChild(el("li", d)); });
+  det.appendChild(ol); card.appendChild(det);
+  const p = el("p", null, "actions");
+  const a2 = el("a", "Apply Now", "apply"); a2.href = "application.html?service=" + key;
+  p.appendChild(a2); card.appendChild(p);
   box.appendChild(card);
 });
 
@@ -68,7 +100,6 @@ const rowsDef = [
   ["Application Processing Fee", function (k) { return money(FEES[k].application); }],
   ["MMSI Number Allocation Fee (MMSIAF)", function (k) { return money(FEES[k].allocation); }],
   ["Security Deposit (Per Terminal)", function (k) { return money(FEES[k].deposit); }],
-  ["Handling Charge", function (k) { return FEES[k].handling || "0 BDT"; }],
   ["VAT (15% on Application Processing Fee + MMSIAF only — not on security deposit)", function (k) { return money(vatOf(FEES[k])); }],
   ["Total Payable (Demand Note)", function (k) { return money(totalOf(FEES[k])); }]
 ];
