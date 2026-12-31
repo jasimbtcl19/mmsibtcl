@@ -413,3 +413,42 @@ details summary { cursor: pointer; color: var(--teal); font-weight: 600; margin:
 .cust-ini { font-weight: 700; color: var(--teal); font-size: .95rem; letter-spacing: .3px; }
 .cust-name b { display: block; color: var(--deep); font-size: 1rem; line-height: 1.3; }
 .cust-name small { color: var(--muted); font-size: .82rem; }
+
+/* ===== Header v3: logos left · links centre · actions right ===== */
+.top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 10px 24px; }
+.top .brand { display: flex; align-items: center; gap: 10px; padding: 0; margin: 0; background: transparent; }
+.top .brand img { height: 38px; width: auto; display: block; }
+.top nav.main-nav { display: flex; justify-content: center; align-items: center; gap: 4px; flex-wrap: wrap; background: transparent; border: 0; padding: 0; }
+.top .nav-actions { display: flex; align-items: center; gap: 8px; justify-self: end; }
+.top .nav-actions a { font-size: .85rem; font-weight: 500; padding: 7px 14px; border-radius: 999px; text-decoration: none; white-space: nowrap; }
+.top .nav-login { background: #1565a0; border: 1px solid #1565a0; color: #fff; }
+.top .nav-register { background: #fff; border: 1px solid #1565a0; color: #1565a0; }
+.top .nav-actions a:hover { filter: brightness(.96); }
+.top .menu-btn { display: none; justify-self: end; }
+.top nav .account { margin-left: 0; }
+body.home .hero2 { flex-direction: column; align-items: stretch; justify-content: flex-start; }
+body.home .hero2 > #site-header { width: 100%; }
+body.home .hero2 .wrap.hero-grid { flex: 1; align-content: center; }
+body.home .top { position: static; background: transparent; border: 0; box-shadow: none; color: #fff; }
+body.home .demo { background: transparent; color: #d4f1ea; }
+body.home .top nav a, body.home .top .drop > button { color: #fff; }
+body.home .top nav a:hover, body.home .top nav a[aria-current], body.home .top .drop:hover > button, body.home .top .drop.open > button { background: #ffffff26; border-color: #ffffff59; color: #fff; }
+body.home .top nav .sub a { background: #fff; color: var(--deep); }
+body.home .top nav .sub a:hover { background: var(--mint); color: var(--deep); }
+body.home .top .nav-login { background: #fff; border-color: #fff; color: var(--deep); }
+body.home .top .nav-register { background: #ffffff26; border-color: #ffffff88; color: #fff; }
+body.home .top .lang-switch button { background: #ffffff1f; border-color: #ffffff66; color: #fff; }
+body.home .top .lang-switch button[aria-pressed="true"] { background: #fff; color: var(--deep); border-color: #fff; }
+@media (max-width: 900px) {
+  .top { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 14px; gap: 8px; row-gap: 0; }
+  .top .brand img { height: 32px; }
+  .top .menu-btn { display: inline-block; position: static; }
+  .top nav.main-nav, .top .nav-actions { display: none; }
+  .top.open nav.main-nav { display: flex; flex-direction: column; align-items: stretch; grid-column: 1 / -1; gap: 2px; padding-top: 6px; }
+  .top.open .nav-actions { display: flex; flex-wrap: wrap; grid-column: 1 / -1; justify-self: start; padding: 8px 0 10px; }
+  .top nav.main-nav a, .top nav.main-nav .drop > button { width: 100%; text-align: left; }
+  .top .drop:hover .sub { display: none; }
+  .top .drop.open .sub { display: block; }
+  .top .sub { position: static; width: 100%; box-shadow: none; }
+  body.home .hero2 { min-height: 0; }
+}

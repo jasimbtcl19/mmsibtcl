@@ -52,9 +52,7 @@ window.mmsiLang = { lang: lang, T: T, setLang: setLang, apply: applyI18n };
 const menu = [
   ["Home", "index.html"],
   ["About", "about.html"],
-  ["Service & Fees", "services.html", [["Service", "services.html"], ["Application for Service", "application.html"], ["Deactivation", "deactivation.html"]]],
-  ["Billing & Payments", "applicant/demand-notes.html"],
-  ["Track Application", "track.html"]
+  ["Services & Fees", "services.html", [["Services", "services.html"], ["Deactivation and Port Termination", "deactivation.html"]]]
 ];
 
 const current = location.pathname.split("/").pop().replace(".html", "") || "index";
@@ -70,12 +68,18 @@ const items = menu.map(function (m) {
 const langNow = lang();
 document.getElementById("site-header").innerHTML =
   '<p class="demo">Demonstration website. Not an official BTCL service yet.</p>' +
-  '<header class="top"><a class="brand" href="index.html" aria-label="BTCL MMSI Service"><img src="assets/gov.png" alt="Government of Bangladesh"><img src="assets/btcl.png" alt="BTCL"></a>' +
-  '<button type="button" class="menu-btn" aria-expanded="false">Menu</button>' +
-  '<nav aria-label="Main">' + items + '<a href="login.html" class="nav-login">' + T("Login / My Dashboard") + "</a>" +
+  '<header class="top">' +
+  '<a class="brand" href="index.html" aria-label="BTCL MMSI Service"><img src="assets/gov.png" alt="Government of Bangladesh"><img src="assets/btcl.png" alt="BTCL"></a>' +
+  '<nav class="main-nav" aria-label="Main">' + items + "</nav>" +
+  '<div class="nav-actions">' +
+  '<a href="login.html" class="nav-login">' + T("Login") + "</a>" +
+  '<a href="login.html#register" class="nav-register">' + T("Register") + "</a>" +
   '<span class="lang-switch" role="group" aria-label="Language">' +
   '<button type="button" data-lang="en" aria-pressed="' + (langNow === "en") + '">EN</button>' +
-  '<button type="button" data-lang="bn" aria-pressed="' + (langNow === "bn") + '">বাংলা</button></span></nav></header>';
+  '<button type="button" data-lang="bn" aria-pressed="' + (langNow === "bn") + '">বাংলা</button></span>' +
+  "</div>" +
+  '<button type="button" class="menu-btn" aria-expanded="false">Menu</button>' +
+  "</header>";
 document.querySelectorAll(".lang-switch button").forEach(function (b) {
   b.onclick = function () { setLang(b.getAttribute("data-lang")); };
 });
@@ -122,7 +126,7 @@ if (search) {
 
     onAuthStateChanged(auth, async function (user) {
       if (user) document.querySelectorAll('main a[href="login.html"]').forEach(function (a) { a.href = "/dashboard.html"; });
-      const loginLink = document.querySelector('.top nav a[href="login.html"]');
+      const loginLink = document.querySelector('.top .nav-actions a[href="login.html"]');
       if (!user || !loginLink) return;
       const profile = await getProfile(user.uid).catch(function () { return null; });
       const name = (profile && profile.name) || user.displayName || user.email;
@@ -162,6 +166,8 @@ if (search) {
       };
 
       loginLink.replaceWith(menu);
+      const regLink = document.querySelector(".top .nav-actions a.nav-register");
+      if (regLink) regLink.remove();
       document.addEventListener("click", function (event) {
         if (!menu.contains(event.target)) menu.open = false;
       });

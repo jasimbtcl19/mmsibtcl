@@ -43,6 +43,7 @@ function show(name) {
 }
 $("tab-login").onclick = function () { show("login"); };
 $("tab-register").onclick = function () { show("register"); };
+if (location.hash === "#register") show("register");
 
 document.querySelectorAll(".show-pw").forEach(function (box) {
   box.onchange = function () {
