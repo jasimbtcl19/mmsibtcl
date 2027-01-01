@@ -24,11 +24,95 @@
   <link rel="canonical" href="https://mmsibtcl.web.app/contact">
 
 <link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/contact.css">
 </head>
-<body>
+<body class="contact-page">
   <div id="site-header"></div>
   <main>
-<section class="band"><div class="wrap"><h1>Contact</h1><p class="lead">Bangladesh Telecommunications Company Limited</p></div><form id="contact-form" class="box"><h2>Send a query</h2><p>This opens your email app with the message ready. Press Send there.</p><label>Name<input id="c-name" type="text" required maxlength="100"></label><label>Organization<input id="c-org" type="text" required maxlength="150"></label><label>Email Address<input id="c-email" type="email" required maxlength="150"></label><label>Mobile Number<input id="c-phone" type="tel" required maxlength="20"></label><label>Subject<input id="c-subject" type="text" required maxlength="150"></label><label>Message<input id="c-message" type="text" required maxlength="1000"></label><button class="primary">Submit</button></form></section><section class="wrap"><div class="grid"><article class="svc"><h3>Office</h3><p>37/E, Telejogajog Bhaban, Eskaton Garden, Dhaka-1000</p></article><article class="svc"><h3>Telephone</h3><p><a href="tel:02226669998">02226669998</a></p></article><article class="svc"><h3>WhatsApp</h3><p><a href="https://wa.me/8801550151862" target="_blank" rel="noopener">01550151862</a></p></article><article class="svc"><h3>Email</h3><p><a href="mailto:mngr.its2@btcl.gov.bd">mngr.its2@btcl.gov.bd</a></p><p><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=mngr.its2@btcl.gov.bd" target="_blank" rel="noopener">Write in Gmail</a></p></article><article class="svc"><h3>Website</h3><p><a href="https://btcl.gov.bd">btcl.gov.bd</a></p></article></div></section>
+<section class="band"><div class="wrap">
+  <p class="ct-eyebrow">24/7 Support</p>
+  <h1>Contact Us</h1>
+  <p class="lead">Get in touch with the BTCL MMSI Service team for support, service inquiries, or any questions about your application.</p>
+</div></section>
+
+<section class="wrap ct-sec">
+  <div class="ct-grid">
+    <div class="ct-card">
+      <span class="ct-kicker">Get in Touch</span>
+      <h2>Send us a Message</h2>
+      <p class="ct-sub">Fill out the form below and we will get back to you as soon as possible.</p>
+      <form id="contact-form" class="ct-form">
+        <div class="ct-row">
+          <label>Full Name <i>*</i><input id="c-name" type="text" required maxlength="100"></label>
+          <label>Organization<input id="c-org" type="text" required maxlength="150"></label>
+        </div>
+        <div class="ct-row">
+          <label>Email Address <i>*</i><input id="c-email" type="email" required maxlength="150"></label>
+          <label>Mobile Number <i>*</i><input id="c-phone" type="tel" required maxlength="20"></label>
+        </div>
+        <label>Subject <i>*</i>
+          <select id="c-subject" required>
+            <option value="">Select a subject</option>
+            <option value="General Inquiry">General Inquiry</option>
+            <option value="MMSI Allocation">MMSI Allocation</option>
+            <option value="Technical Support">Technical Support</option>
+            <option value="Billing Question">Billing Question</option>
+            <option value="Partnership">Partnership</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+        <label>Message <i>*</i><textarea id="c-message" rows="4" required maxlength="1000"></textarea></label>
+        <p class="ct-hint">This opens your email app with the message ready. Press Send there.</p>
+        <button class="primary ct-send" type="submit">Send Message</button>
+      </form>
+    </div>
+
+    <aside class="ct-side">
+      <span class="ct-kicker">Support Channels</span>
+      <h2>How to Reach Us</h2>
+      <div class="ct-chan">
+        <div class="ct-item"><span class="ct-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><div><h3>Email Support</h3><p>Get help by e-mail for written inquiries.</p><a href="mailto:mngr.its2@btcl.gov.bd">mngr.its2@btcl.gov.bd</a><span class="ct-note">Response within 24 hours</span></div></div>
+        <div class="ct-item"><span class="ct-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span><div><h3>Phone Support</h3><p>Speak directly with the MMSI service desk.</p><a href="tel:02226669998">02226669998</a><span class="ct-note">Sunday – Thursday: 9:00 AM – 5:00 PM</span></div></div>
+        <div class="ct-item"><span class="ct-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/></svg></span><div><h3>WhatsApp</h3><p>Send short questions or document photos.</p><a href="https://wa.me/8801550151862" target="_blank" rel="noopener">01550151862</a><span class="ct-note">Message any time</span></div></div>
+        <div class="ct-item"><span class="ct-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><div><h3>Website</h3><p>BTCL official website.</p><a href="https://btcl.gov.bd" target="_blank" rel="noopener">btcl.gov.bd</a></div></div>
+      </div>
+      <div class="ct-quick"><b>Quick links</b><a href="faq.html">FAQ</a><a href="forms.html">Forms &amp; Documents</a><a href="service-charter.html">Service Charter</a></div>
+    </aside>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="ct-lead"><span class="ct-kicker">Office Locations</span><h2>Visit Our Offices</h2><p>Find us at our offices in Dhaka. We are here to serve you better.</p></div>
+  <div class="ct-offices">
+    <article class="ct-office">
+      <h3>BTCL Head Office <span class="ct-badge">Primary</span></h3>
+      <dl>
+        <dt>Address</dt><dd>Telecommunications Building, 37/E, Eskaton Garden, Dhaka-1000</dd>
+        <dt>Email</dt><dd><a href="mailto:mngr.its2@btcl.gov.bd">mngr.its2@btcl.gov.bd</a></dd>
+        <dt>Office Hours</dt><dd>Sunday – Thursday: 9:00 AM – 5:00 PM</dd>
+      </dl>
+    </article>
+    <article class="ct-office">
+      <h3>MMSI Service Desk</h3>
+      <dl>
+        <dt>Address</dt><dd>BTCL Telephone Exchange, Sher-e-Bangla Nagar, Dhaka</dd>
+        <dt>Phone</dt><dd><a href="tel:02226669998">02226669998</a></dd>
+        <dt>WhatsApp</dt><dd><a href="https://wa.me/8801550151862" target="_blank" rel="noopener">01550151862</a></dd>
+        <dt>Office Hours</dt><dd>Sunday – Thursday: 9:00 AM – 5:00 PM</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="ct-lead"><span class="ct-kicker">Help Center</span><h2>Frequently Asked Questions</h2><p>Quick answers to common questions.</p></div>
+  <details class="ct-faq"><summary>Who can apply for an MMSI number?</summary><p>Organisations and companies operating vessels in Bangladesh can apply through this portal after registering their organisation and getting it verified.</p></details>
+  <details class="ct-faq"><summary>What documents are required?</summary><p>The list depends on the service you choose and is shown in the application form. <a href="forms.html">Open Forms &amp; Documents</a></p></details>
+  <details class="ct-faq"><summary>How do I pay the Demand Note?</summary><p>After your application is approved, a Demand Note is issued in your dashboard with the payable amount (including 15% VAT on the application processing and MMSI allocation fee).</p></details>
+  <details class="ct-faq"><summary>How long does an application take?</summary><p>Processing time depends on the service and on complete documents. <a href="service-charter.html">Read the Service Charter</a></p></details>
+  <details class="ct-faq"><summary>Where can I track my application?</summary><p>Sign in and open your dashboard. <a href="track.html">Track your application</a></p></details>
+  <p class="ct-more"><a href="faq.html">See all frequently asked questions &rarr;</a></p>
+</section>
   </main>
   <div id="site-footer"></div>
   <script src="js/shared/i18n-bn.js"></script>
