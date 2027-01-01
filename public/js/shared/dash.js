@@ -14,7 +14,7 @@ export function statCard(o) {
   top.appendChild(tx);
   c.appendChild(top);
   if (o.sub) c.appendChild(h("span", o.sub, "stat-sub"));
-  if (o.href) c.appendChild(h("span", "Open details \u2197", "stat-go"));
+  if (o.href) { const go = h("span", "\u2197", "stat-go"); go.setAttribute("aria-hidden", "true"); c.appendChild(go); }
   return c;
 }
 

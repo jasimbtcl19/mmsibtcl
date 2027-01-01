@@ -4,29 +4,29 @@
 .af-toolbar select { padding: 5px 8px; border: 1px solid #b9c6c9; border-radius: 6px; background: #fff; font: inherit; max-width: 240px; }
 .af-wrap { display: flex; justify-content: center; padding: 10px 0 30px; overflow-x: auto; }
 .paper { width: var(--pw, 210mm); max-width: 100%; background: #fff; color: #111; padding: 8mm 9mm; box-shadow: 0 2px 14px rgba(0, 0, 0, .18); border-radius: 4px;
-  font-family: "SolaimanLipi", "Noto Sans Bengali", "Nirmala UI", "Segoe UI", sans-serif; font-size: 9pt; line-height: 1.3; }
+  font-family: "SolaimanLipi", "Noto Sans Bengali", "Nirmala UI", "Segoe UI", sans-serif; font-size: 10pt; line-height: 1.2; }
 .paper * { box-sizing: border-box; }
 .fhead { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; margin: 0 0 4px; }
 .fhead img.btcl { height: 40px; justify-self: start; }
-.fhead img.gov { height: 52px; justify-self: center; }
-.paper h1.fco { font-size: 11.5pt; text-align: center; margin: 1px 0 0; font-weight: 700; }
-.paper .ftitle { font-size: 10.5pt; text-align: center; margin: 1px 0 5px; font-weight: 700; text-decoration: underline; }
-.part { font-weight: 700; font-size: 9.6pt; margin: 6px 0 2px; }
+.fhead img.gov { height: 50px; justify-self: center; }
+.paper h1.fco { font-size: 12pt; text-align: center; margin: 1px 0 0; font-weight: 700; }
+.paper .ftitle { font-size: 11pt; text-align: center; margin: 1px 0 5px; font-weight: 700; text-decoration: underline; }
+.part { font-weight: 700; font-size: 10.4pt; margin: 3px 0 1px; }
 table.af { width: 100%; border-collapse: collapse; table-layout: fixed; }
-table.af th, table.af td { border: 1px solid #444; padding: 1.5px 4px; vertical-align: middle; font-size: 8.5pt; text-align: left; font-weight: 400; }
+table.af th, table.af td { border: 1px solid #444; padding: 1px 4px; vertical-align: middle; font-size: 9.3pt; text-align: left; font-weight: 400; }
 table.af th { background: #eef2f3; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 600; }
 table.af td.opts { line-height: 1.5; }
 input.fill, textarea.fill { width: 100%; border: 0; border-bottom: 1px dotted #666; font: inherit; color: #111; background: transparent; padding: 0 2px; }
 input.fill:focus { outline: none; border-bottom: 1px solid #0a4650; background: #f3fbfb; }
 .chk { white-space: nowrap; margin-right: 10px; cursor: pointer; user-select: none; }
 .chk:hover { color: #0a4650; }
-.decl { text-align: justify; margin: 3px 0; font-size: 8.8pt; }
+.decl { text-align: justify; margin: 2px 0; font-size: 9.4pt; }
 .declb { font-weight: 600; }
 .signrow { display: grid; grid-template-columns: 1.1fr 1fr; gap: 12px; margin-top: 6px; }
-.signbox { border: 1px solid #444; min-height: 50px; display: flex; align-items: center; justify-content: center; padding: 4px; }
+.signbox { border: 1px solid #444; min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 4px; }
 .signbox img { max-height: 44px; max-width: 100%; object-fit: contain; }
-.signempty { font-size: 8.6pt; color: #666; }
-.sigline { text-align: center; font-size: 8.8pt; margin-top: 2px; }
+.signempty { font-size: 9.2pt; color: #666; }
+.sigline { text-align: center; font-size: 9.5pt; margin-top: 2px; }
 .officenote { font-size: 8.4pt; color: #444; margin: 3px 0 0; }
 /* on-screen signature panel */
 #sigpad { border: 1px dashed #7a8c90; border-radius: 6px; touch-action: none; background: #fff; display: block; max-width: 100%; }
@@ -44,4 +44,4 @@ input.fill:focus { outline: none; border-bottom: 1px solid #0a4650; background: 
   input.fill { border-bottom: 1px solid #555; }
 }
 
-.af-meta { text-align: center; font-size: 9pt; font-weight: 600; margin: 0 0 7px; padding: 3px 6px; border: 1px solid #888; border-radius: 4px; background: #f4f7f8; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.af-meta { text-align: center; font-size: 9.5pt; font-weight: 600; margin: 0 0 7px; padding: 3px 6px; border: 1px solid #888; border-radius: 4px; background: #f4f7f8; -webkit-print-color-adjust: exact; print-color-adjust: exact; }

@@ -33,7 +33,7 @@ function setChk(g, v) { if (!v) return; state[g] = new Set([v]); drawChks(g); }
 const SIZES = { A4: ["A4 portrait", "210mm"], Letter: ["letter portrait", "216mm"], Legal: ["legal portrait", "216mm"], A5: ["A5 portrait", "148mm"], A3: ["A3 portrait", "297mm"] };
 function applyPaper(key) {
   const s = SIZES[key] || SIZES.A4;
-  $("pageStyle").textContent = "@page { size: " + s[0] + "; margin: 8mm; }";
+  $("pageStyle").textContent = "@page { size: " + s[0] + "; margin: 5mm; }";
   $("paperSheet").style.setProperty("--pw", s[1]);
   try { localStorage.setItem("appform_paper", key); } catch (e) {}
 }

@@ -13,7 +13,7 @@
 
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/appform.css">
-  <style id="pageStyle">@page { size: A4 portrait; margin: 8mm; }</style>
+  <style id="pageStyle">@page { size: A4 portrait; margin: 5mm; }</style>
   <link rel="modulepreload" href="/js/vendor/firebase.js?v=3">
 </head>
 <body>
@@ -149,6 +149,20 @@
             </table>
           </div>
         </section>
+      </div>
+
+      <div class="box sigpanel no-print" id="sigpanel">
+        <h2>আবেদনকারীর স্বাক্ষর (Applicant signature)</h2>
+        <p class="small">স্বাক্ষর আঁকুন (মাউস/আঙুল) অথবা ছবি আপলোড করুন (PNG/JPG, সর্বোচ্চ ১০০ KB) — নিচের স্বাক্ষর বাক্সে বসে যাবে এবং PDF-এ ছাপা হবে। আবেদনকারী লগইন থাকলে আপনার অ্যাকাউন্টেও সংরক্ষিত হবে।</p>
+        <label>Upload signature image<input type="file" id="sigfile" accept="image/png,image/jpeg"></label>
+        <p class="small">অথবা এখানে সই করুন:</p>
+        <canvas id="sigpad" width="430" height="120"></canvas>
+        <div class="row">
+          <button type="button" id="sigclear">Clear pad</button>
+          <button type="button" id="siguse">Use this signature</button>
+          <button type="button" id="sigremove">Remove signature</button>
+        </div>
+        <p class="msg" id="sigmsg" role="status"></p>
       </div>
 
       <script src="js/shared/i18n-bn.js"></script>
