@@ -382,6 +382,20 @@ service cloud.firestore {
         && request.resource.data.response.size() <= 1000;
     }
 
+    // Vessel documents (base64 in Firestore — Spark plan has no Storage)
+    match /vesselDocuments/{docId} {
+      allow read: if isStaff() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['ownerUid', 'vesselId', 'name', 'contentType', 'size', 'data', 'createdAt'])
+        && request.resource.data.contentType in ['application/pdf', 'image/jpeg', 'image/png']
+        && request.resource.data.size <= 307200
+        && request.resource.data.data.size() <= 420000
+        && request.resource.data.name.size() <= 150
+        && request.resource.data.createdAt == request.time
+        && get(/databases/$(database)/documents/vessels/$(request.resource.data.vesselId)).data.ownerUid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
     match /documents/{docId} {
       allow read: if isStaff() || (signedIn() && isOwner(resource.data.ownerUid));
       allow create: if isOwner(request.resource.data.ownerUid)

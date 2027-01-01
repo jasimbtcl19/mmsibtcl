@@ -1,9 +1,9 @@
 // My Vessels (Phase C): vessel profile with IMO, Inmarsat-C serials (multiple), org link + verification status
 import { db, getProfile } from "../firebase/app.js";
-import { $, requireUser, button, showDocuments } from "./common.js";
+import { $, requireUser, button } from "./common.js";
 import { getMyOrg } from "../shared/org.js";
 import { notify } from "../shared/notify.js";
-import { collection, doc, addDoc, updateDoc, getDocs, query, where, serverTimestamp } from "../vendor/firebase.js?v=3";
+import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, query, where, serverTimestamp } from "../vendor/firebase.js?v=3";
 
 const FIELDS = ["vesselName", "orgName", "imo", "callSign", "registrationNo", "vesselType", "lengthM", "widthM"];
 const EDITABLE = ["Pending Verification", "Information Required", "Rejected"];
@@ -50,7 +50,7 @@ function open(vessel) {
   $("add-mes").hidden = !editable;
   $("form").hidden = false;
   $("vessel-docs").hidden = !vessel;
-  if (vessel) showDocuments(user.uid, vessel.id);
+  if (vessel) loadVDocs(vessel);
   if (!editable) fmsg("This vessel is " + vessel.status + " — editing is locked. Contact BTCL if a correction is needed.", false);
 }
 
@@ -101,3 +101,50 @@ $("form").onsubmit = async function (event) {
 };
 
 try { await load(); } catch (e) { $("msg").textContent = "Could not load (" + (e.code || e.message) + ")."; }
+
+// ---------- Vessel documents (vesselDocuments collection) ----------
+let currentDocs = [];
+function readFileF(f) { return new Promise(function (res, rej) { const r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsDataURL(f); }); }
+
+async function loadVDocs(vessel) {
+  const snap = await getDocs(query(collection(db, "vesselDocuments"), where("ownerUid", "==", user.uid), where("vesselId", "==", vessel.id))).catch(function () { return null; });
+  currentDocs = snap ? snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }) : [];
+  drawVDocs();
+}
+
+function drawVDocs() {
+  const ul = $("docs"); if (!ul) return;
+  ul.textContent = "";
+  if (!currentDocs.length) { const li = document.createElement("li"); li.textContent = "No vessel documents yet."; ul.appendChild(li); }
+  currentDocs.forEach(function (d) {
+    const li = document.createElement("li");
+    li.textContent = d.name + " (" + Math.round((d.size || 0) / 1024) + " KB) ";
+    const pv = document.createElement("button"); pv.type = "button"; pv.textContent = "Preview";
+    pv.onclick = async function () { const blob = await (await fetch(d.data)).blob(); window.open(URL.createObjectURL(blob), "_blank"); };
+    const dl = document.createElement("a"); dl.textContent = " Download"; dl.href = d.data; dl.download = d.name; dl.style.marginRight = "6px";
+    const rm = document.createElement("button"); rm.type = "button"; rm.textContent = "Remove";
+    rm.onclick = async function () {
+      if (!confirm("Remove " + d.name + "?")) return;
+      try { await deleteDoc(doc(db, "vesselDocuments", d.id)); if (current) await loadVDocs(current); }
+      catch (e) { $("msg").textContent = "Could not remove (" + (e.code || e.message) + ")."; }
+    };
+    li.appendChild(pv); li.appendChild(dl); li.appendChild(rm);
+    ul.appendChild(li);
+  });
+}
+
+if ($("upload")) $("upload").onclick = async function () {
+  if (!current) { $("msg").textContent = "Open a vessel first."; return; }
+  const f = $("file").files[0];
+  if (!f) { $("msg").textContent = "Choose a file first."; return; }
+  if (!["application/pdf", "image/jpeg", "image/png"].includes(f.type)) { $("msg").textContent = "Wrong file type. Use PDF, JPG or PNG."; return; }
+  if (f.size > 300 * 1024) { $("msg").textContent = "File is too large (" + Math.round(f.size / 1024) + " KB). Maximum is 300 KB."; return; }
+  try {
+    $("msg").textContent = "Uploading " + f.name + "…";
+    const data = await readFileF(f);
+    await addDoc(collection(db, "vesselDocuments"), { ownerUid: user.uid, vesselId: current.id, name: f.name.slice(0, 150), contentType: f.type, size: f.size, data: data, createdAt: serverTimestamp() });
+    $("file").value = "";
+    $("msg").textContent = "Vessel document uploaded.";
+    await loadVDocs(current);
+  } catch (e) { $("msg").textContent = "Upload failed (" + (e.code || e.message) + ")."; }
+};
