@@ -68,21 +68,6 @@ body.home #customers .wrap { padding: 30px 20px 26px; }
   body.home #our-services .wrap, body.home #customers .wrap { padding: 26px 16px 14px; }
 }
 
-/* ---------- Help and information: infographic support cards ---------- */
-body.home #help-info .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 16px 0 6px; align-items: stretch; }
-body.home #help-info .svc { position: relative; padding: 20px 16px 16px; border-radius: 16px; border: 1px solid #d5e7e9; background: linear-gradient(180deg, #ffffff 0%, #f3fbfa 165%); box-shadow: 0 16px 30px -24px rgba(10, 70, 80, .5); gap: 8px; }
-body.home #help-info .svc::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; border-radius: 16px 16px 0 0; background: linear-gradient(90deg, #0a4650, #16b3a6); }
-body.home #help-info .svc h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 16px; font-weight: 800; color: #0a4650; }
-body.home #help-info .svc h3::before { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; background: #e8f3f4; box-shadow: inset 0 0 0 1px #cfe3e5; }
-body.home #help-info .svc:nth-child(1) h3::before { content: "\1F4C4"; }
-body.home #help-info .svc:nth-child(2) h3::before { content: "\1F4DA"; }
-body.home #help-info .svc:nth-child(3) h3::before { content: "\1F4DE"; }
-body.home #help-info .svc p { font-size: 13px; color: #4f686d; margin: 0; line-height: 1.5; }
-body.home #help-info .svc a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: #0a4650; color: #fff !important; font-size: 12.5px; font-weight: 700; text-decoration: none; box-shadow: 0 8px 14px -8px rgba(10, 70, 80, .55); transition: transform .15s ease, background .15s ease; }
-body.home #help-info .svc a::after { content: "\2192"; }
-body.home #help-info .svc a:hover { background: #0d5f66; transform: translateY(-1px); }
-body.home #help-info .svc > a { align-self: flex-start; margin-top: auto; }
-
 /* ---------- Our Valued Customers: crest wall ---------- */
 body.home #customers .cust-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 14px 0 6px; }
 body.home #customers .cust { padding: 11px 13px; gap: 12px; border: 1px solid #d5e7e9; border-radius: 14px; background: #fff; box-shadow: 0 14px 26px -22px rgba(10, 70, 80, .45); transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
@@ -93,7 +78,7 @@ body.home #customers .cust-ini { font-size: 10px; font-weight: 800; color: #0a46
 body.home #customers .cust-name b { font-size: 13px; font-weight: 800; color: #0a4650; line-height: 1.25; }
 body.home #customers .cust-name small { font-size: 11px; color: #5a7277; }
 @media (max-width: 1000px) { body.home #customers .cust-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 760px) { body.home #help-info .grid { grid-template-columns: 1fr; } body.home #customers .cust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+@media (max-width: 760px) { body.home #customers .cust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
 @media (max-width: 480px) { body.home #customers .cust { padding: 10px; gap: 9px; } body.home #customers .cust-logo { flex-basis: 40px; width: 40px; height: 40px; } }
 
 /* ---------- How it works: Option A — Numbered Stepper (chosen) ---------- */
