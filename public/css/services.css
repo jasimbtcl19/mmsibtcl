@@ -1,0 +1,62 @@
+/* MMSI Services — shaded fee tables (Option A: Zebra Stripe) */
+#svc-cards .tariff,
+#tariff-box .tariff {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+#svc-cards .tariff th,
+#svc-cards .tariff td,
+#tariff-box .tariff th,
+#tariff-box .tariff td {
+  padding: 11px 14px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  vertical-align: top;
+}
+#svc-cards .tariff td,
+#tariff-box .tariff td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#tariff-box .tariff thead th {
+  background: var(--mint);
+  color: var(--deep);
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+#svc-cards .tariff thead th,
+#svc-cards .tariff thead td {
+  background: var(--mint);
+  color: var(--deep);
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+/* zebra rows */
+#svc-cards .tariff tbody tr:nth-child(odd),
+#tariff-box .tariff tbody tr:nth-child(odd) { background: #f6fbfb; }
+#svc-cards .tariff tbody tr:nth-child(even),
+#tariff-box .tariff tbody tr:nth-child(even) { background: #fff; }
+/* total (last) row: deep teal band, white text */
+#svc-cards .tariff tbody tr:last-child th,
+#svc-cards .tariff tbody tr:last-child td,
+#tariff-box .tariff tbody tr:last-child th,
+#tariff-box .tariff tbody tr:last-child td {
+  background: var(--deep);
+  color: #fff;
+  font-weight: 700;
+  padding: 13px 14px;
+}
+#svc-cards .tariff tbody tr:last-child td,
+#tariff-box .tariff tbody tr:last-child td { font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) {
+  #svc-cards .tariff th, #svc-cards .tariff td,
+  #tariff-box .tariff th, #tariff-box .tariff td { padding: 9px 10px; font-size: .88rem; }
+  #tariff-box .scroll { overflow-x: auto; }
+}

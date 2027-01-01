@@ -65,7 +65,7 @@ async function open(note) {
     [["Application Processing Fee", money(f.application)],
      ["MMSI Number Allocation Fee (MMSIAF)", money(f.allocation)],
      ["VAT (Application & MMSIAF)", money(vatOf(f))],
-     ["Security Deposit (no VAT)", money(f.deposit)]]
+     ["Security Deposit", money(f.deposit)]]
       .forEach(function (r) { add("p", r[0] + ": " + r[1]); });
   }
   add("p", "Total Payable: " + note.amount.toLocaleString("en-US") + " Taka").className = "total";

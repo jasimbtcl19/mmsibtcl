@@ -22,7 +22,7 @@ MMSI.forEach(function (key) {
     const table = el("table", null, "tariff");
     const body = el("tbody");
     [["Application Processing Fee", money(f.application)], ["MMSI Allocation Fee (MMSIAF)", money(f.allocation)],
-     ["VAT (Application & MMSIAF)", money(vatOf(f))], ["Security Deposit (Per Terminal) — no VAT", money(f.deposit)]]
+     ["VAT (Application & MMSIAF)", money(vatOf(f))], ["Security Deposit (Per Terminal)", money(f.deposit)]]
       .forEach(function (r) { const tr = el("tr"); tr.appendChild(el("th", r[0])); tr.appendChild(el("td", r[1])); body.appendChild(tr); });
     const tr = el("tr"); tr.appendChild(el("th", "Total payable in Demand Note")); const td = el("td"); td.appendChild(el("b", money(totalOf(f)))); tr.appendChild(td); body.appendChild(tr);
     table.appendChild(body);
