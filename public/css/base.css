@@ -760,3 +760,13 @@ footer a.footer-logo { display: inline-flex; align-items: center; padding: 7px 1
 footer a.footer-logo:hover { transform: translateY(-2px); box-shadow: 0 6px 14px -5px rgba(0, 0, 0, .45); text-decoration: none; }
 footer a.footer-logo img { display: block; height: 34px; width: auto; }
 footer a.footer-logo:focus-visible { outline: 3px solid #ffd27a; outline-offset: 2px; }
+
+/* Language pill — site teal palette, same height as Login/Register (38px) */
+.top .lang-switch, body.home .top .lang-switch, header .lang-switch { display: inline-flex; align-items: center; height: 38px; box-sizing: border-box; padding: 2px; gap: 2px; margin-left: 8px; border-radius: 999px; background: #e8f3f4; border: 1px solid #cfe3e5; box-shadow: none; }
+.top .lang-switch button, body.home .top .lang-switch button, header .lang-switch button { height: 32px; padding: 0 13px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 999px; color: #0a4650; font-size: .8rem; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: none; }
+.top .lang-switch button[aria-pressed="true"], body.home .top .lang-switch button[aria-pressed="true"], header .lang-switch button[aria-pressed="true"] { background: #0a4650; color: #fff; font-weight: 800; box-shadow: 0 2px 6px -2px rgba(10, 70, 80, .55); }
+.top .lang-switch button:hover:not([aria-pressed="true"]), body.home .top .lang-switch button:hover:not([aria-pressed="true"]) { background: #d9ebee; color: #1565a0; }
+.top .lang-switch button:focus-visible { outline: 2px solid #e08a00; outline-offset: 1px; }
+
+/* keep the inner buttons shorter than the 38px pill so the active pill sits inside it */
+header.top .nav-actions .lang-switch button, header.top .nav-actions .lang-switch button[aria-pressed="true"] { height: 32px; min-height: 0; max-height: 32px; }
