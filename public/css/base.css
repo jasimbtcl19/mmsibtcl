@@ -864,3 +864,13 @@ body.home .top .nav-contact { background: #ffffff26; border-color: #ffffff88; co
 .top .menu-btn, body.home .top .menu-btn { background: #fff; border-color: #cfe3e6; color: #0e7480; }
 @media (max-width: 900px) { .top.open nav.main-nav { border-top: 1px solid #cfe3e6; } .top.open .nav-actions { border-top: 1px dashed #d5e6e9; } }
 .top .nav-actions a.nav-contact, body.home .top .nav-actions a.nav-contact { background: #fff; border-color: #0e7480; color: #0e7480; }
+
+/* Mobile header: keep the Contact pill visible next to the Menu button at all times */
+@media (max-width: 900px) {
+  .top { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .top .nav-actions { display: flex; }
+  .top .nav-actions > *:not(.nav-contact) { display: none !important; }
+  .top .nav-actions .nav-contact { padding: 6px 12px; font-size: .8rem; min-height: 34px; display: inline-flex; align-items: center; }
+  .top.open .nav-actions > * { display: inline-flex !important; }
+  .top.open .nav-actions summary.nav-register { display: inline-flex !important; }
+}
