@@ -819,3 +819,10 @@ main table td.row-actions select, main table td.row-actions button { margin: 2px
 .top .nav-actions a.nav-contact { background: #fff; border: 1px solid #1565a0; color: #1565a0; }
 body.home .top .nav-contact { background: #ffffff26; border-color: #ffffff88; color: #fff; }
 .top .nav-actions a.nav-contact[aria-current="page"] { font-weight: 700; }
+
+/* Application page: 'Application progress' header as a teal page-hero band (matches Organization Profile banner) */
+.box.prog-card { padding: 0; overflow: hidden; border-radius: 18px; background: #fff; }
+.box.prog-card > h2 { position: relative; overflow: hidden; margin: 0; padding: 18px 24px; color: #fff; font-size: clamp(1.15rem, 2.2vw, 1.5rem); font-weight: 800; letter-spacing: -.01em; background: radial-gradient(120% 160% at 92% 10%, #16b3a6 0%, transparent 46%), linear-gradient(135deg, #0a3f48 0%, #0a4650 45%, #0d5f6b 100%); }
+.box.prog-card > h2::after { content: ""; position: absolute; right: -40px; bottom: -70px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .13) 0%, transparent 68%); pointer-events: none; }
+.box.prog-card > #history { padding: 16px 20px 6px; }
+@media (max-width: 640px) { .box.prog-card { border-radius: 14px; } .box.prog-card > h2 { padding: 14px 18px; } }
