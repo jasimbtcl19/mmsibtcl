@@ -80,7 +80,11 @@ function draw() {
     [a.referenceNo || "-", a.orgName || "-", a.vesselName || "-", SERVICES[a.serviceType] || a.serviceType || "-",
      statusLabel(a.status), a.assignedToName || "Unassigned", date(a.updatedAt)]
       .forEach(function (t) { row.insertCell().textContent = t; });
-    button(row.insertCell(), "Open", function () { open(a); });
+    const oc = row.insertCell();
+    button(oc, "Open", function () { open(a); });
+    const rv = document.createElement("button"); rv.type = "button"; rv.textContent = "Review \u2197"; rv.title = "Open in a new tab"; rv.style.marginLeft = "6px";
+    rv.onclick = function () { window.open("/admin/applications.html?open=" + encodeURIComponent(a.id), "_blank", "noopener"); };
+    oc.appendChild(rv);
   });
 }
 

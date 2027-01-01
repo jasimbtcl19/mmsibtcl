@@ -8,5 +8,9 @@ export const firebaseConfig = {
   appId: "1:161177477715:web:835395fe56f75c175e1ca6",
   // Paste the reCAPTCHA v3 site key here (Firebase Console > App Check > Apps > web app).
   // Leave it empty to keep App Check off.
-  appCheckSiteKey: "6Lfpo1QuAAAAADkptHvzgsM4A3fCk7K4vnFhl6__"
+  appCheckSiteKey: "6Lfpo1QuAAAAADkptHvzgsM4A3fCk7K4vnFhl6__",
+  // Site-wide demo notice. Set to "" to hide the top banner when the portal becomes official.
+  demoNotice: "Demonstration website. Not an official BTCL service yet.",
+  // Optional Google Analytics 4 measurement id (e.g. "G-XXXXXXX"). Leave empty to disable analytics.
+  gaMeasurementId: ""
 };

@@ -70,7 +70,7 @@ document.getElementById("site-header").innerHTML =
   '<p class="demo">Demonstration website. Not an official BTCL service yet.</p>' +
   '<header class="top">' +
   '<a class="brand" href="index.html" aria-label="BTCL MMSI Service"><img src="assets/gov.png" alt="Government of Bangladesh"><img src="assets/btcl.png" alt="BTCL"></a>' +
-  '<nav class="main-nav" aria-label="Main">' + items + "</nav>" +
+  '<nav class="main-nav" aria-label="Main">' + items + '<button type="button" class="nav-search" id="nav-search" aria-label="Search the website" title="Search">&#128269;</button>' + "</nav>" +
   '<div class="nav-actions">' +
   '<a href="login.html" class="nav-login">' + T("Login") + "</a>" +
   '<a href="login.html#register" class="nav-register">' + T("Register") + "</a>" +
@@ -101,7 +101,7 @@ document.querySelectorAll(".drop > button").forEach(function (button) {
 document.getElementById("site-footer").innerHTML =
   '<footer><div class="wrap cols"><div><h3>MMSI Service</h3><p>Bangladesh Telecommunications Company Limited</p></div>' +
   '<div><h3>Services</h3><a href="services.html">MMSI Services</a><a href="other-services.html">Other Vessel Services</a><a href="deactivation.html">Deactivation Services</a><a href="track.html">Track Application</a></div>' +
-  '<div><h3>Help</h3><a href="about.html">About</a><a href="faq.html">FAQ</a><a href="forms.html">Forms &amp; Documents</a><a href="fee-calculator.html">Fee Calculator</a><a href="contact.html">Contact</a></div>' +
+  '<div><h3>Help</h3><a href="about.html">About</a><a href="faq.html">FAQ</a><a href="forms.html">Forms &amp; Documents</a><a href="fee-calculator.html">Fee Calculator</a><a href="service-charter.html">Service Charter</a><a href="search.html">Search</a><a href="contact.html">Contact</a></div>' +
   '<div><h3>Legal</h3><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a><a href="refund.html">Refund &amp; Cancellation</a><a href="accessibility.html">Accessibility</a></div>' +
   '<div><h3>Get in touch</h3><p>37/E, Telejogajog Bhaban, Eskaton Garden, Dhaka-1000</p><a href="tel:02226669998">02226669998</a><a href="https://wa.me/8801550151862" target="_blank" rel="noopener">WhatsApp: 01550151862</a><a href="mailto:mngr.its2@btcl.gov.bd">mngr.its2@btcl.gov.bd</a><a href="https://btcl.gov.bd">btcl.gov.bd</a></div></div></footer>';
 
@@ -218,8 +218,24 @@ async function initBell(user) {
 // When someone is signed in, "Log in/Register" becomes a profile menu
 (async function () {
   try {
-    const { auth, getProfile } = await import("../firebase/app.js");
+    const { auth, getProfile, firebaseConfig } = await import("../firebase/app.js");
     const { onAuthStateChanged, signOut } = await import("../vendor/firebase.js?v=3");
+    // Site-wide banner text comes from firebase-config.js ("" hides it when the portal goes official)
+    const demoEl = document.querySelector("#site-header .demo");
+    if (demoEl) {
+      if (firebaseConfig.demoNotice === "") demoEl.hidden = true;
+      else if (typeof firebaseConfig.demoNotice === "string" && firebaseConfig.demoNotice) demoEl.textContent = firebaseConfig.demoNotice;
+    }
+    // Optional Google Analytics 4 (only loads when a measurement id is set in firebase-config.js)
+    if (firebaseConfig.gaMeasurementId && !document.getElementById("ga-script")) {
+      const gs = document.createElement("script"); gs.id = "ga-script"; gs.async = true;
+      gs.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(firebaseConfig.gaMeasurementId);
+      document.head.appendChild(gs);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag("js", new Date());
+      window.gtag("config", firebaseConfig.gaMeasurementId, { anonymize_ip: true });
+    }
 
     onAuthStateChanged(auth, async function (user) {
       if (user) document.querySelectorAll('main a[href="login.html"]').forEach(function (a) { a.href = "/dashboard.html"; });
@@ -314,3 +330,48 @@ document.querySelectorAll("[data-tab]").forEach(function (tab) {
     console.error(error);
   }
 })();
+
+// Skip-to-content link + main landmark for keyboard and screen-reader users
+(function () {
+  const mainEl = document.querySelector("main");
+  if (mainEl && !mainEl.id) mainEl.id = "main";
+  if (document.querySelector(".skip-link")) return;
+  const a = document.createElement("a");
+  a.className = "skip-link"; a.href = "#main"; a.textContent = "Skip to main content";
+  document.body.insertBefore(a, document.body.firstChild);
+})();
+
+// Header site-search overlay (uses the shared static index, no network)
+(function () {
+  const btn = document.getElementById("nav-search");
+  if (!btn) return;
+  let overlay = null;
+  function close() { if (overlay) { overlay.remove(); overlay = null; } }
+  btn.onclick = async function () {
+    if (overlay) { close(); return; }
+    let mod;
+    try { mod = await import("/js/shared/search-index.js"); } catch (e) { location.href = "/search.html"; return; }
+    overlay = document.createElement("div");
+    overlay.className = "search-overlay";
+    overlay.innerHTML = '<div class="search-card" role="dialog" aria-label="Search the website"><div class="search-row"><input type="search" id="site-search-input" placeholder="Search services, forms, FAQ, policies…" aria-label="Search the website" autocomplete="off"><button type="button" class="search-close" aria-label="Close search">\u00D7</button></div><div id="site-search-results" class="search-results"></div><p class="small" style="margin:6px 2px 0"><a href="/search.html">Open the full search page</a></p></div>';
+    document.body.appendChild(overlay);
+    const input = overlay.querySelector("#site-search-input"), results = overlay.querySelector("#site-search-results");
+    function draw() {
+      results.textContent = "";
+      const q = input.value;
+      if (!q.trim()) { const p2 = document.createElement("p"); p2.className = "small"; p2.textContent = "Type a word — e.g. fee, deactivation, deposit, FAQ"; results.appendChild(p2); return; }
+      const list = mod.searchSite(q);
+      if (!list.length) { const p3 = document.createElement("p"); p3.className = "small"; p3.textContent = "No results."; results.appendChild(p3); return; }
+      list.forEach(function (it) { const a = document.createElement("a"); a.className = "search-hit"; a.href = it.p; a.textContent = it.t; results.appendChild(a); });
+    }
+    input.oninput = draw; draw(); input.focus();
+    overlay.querySelector(".search-close").onclick = close;
+    overlay.addEventListener("click", function (ev) { if (ev.target === overlay) close(); });
+    document.addEventListener("keydown", function esc(ev) { if (ev.key === "Escape") { close(); document.removeEventListener("keydown", esc); } });
+  };
+})();
+
+// PWA: installable app + offline shell (service worker registered on https only)
+if ("serviceWorker" in navigator && location.protocol === "https:" && !/localhost|127\.0\.0\.1/.test(location.hostname)) {
+  window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+}

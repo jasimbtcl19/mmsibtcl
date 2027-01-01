@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Search | MMSI Service</title>
+  <link rel="stylesheet" href="css/base.css">
+  <style>.search-hit { display: block; padding: 12px 14px; border: 1px solid #dbe7e8; border-radius: 10px; margin-bottom: 8px; text-decoration: none; color: #0a4650; font-weight: 600; background: #fff; }
+  .search-hit:hover { background: #e8f6f4; text-decoration: none; }</style>
+  <link rel="manifest" href="/manifest.webmanifest">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <section class="band"><div class="wrap"><p class="tag">Search</p><h1>Search the portal</h1>
+      <p class="lead">Services, forms, FAQ, policies, fee calculator and more.</p></div></section>
+    <section class="wrap">
+      <div class="box">
+        <label for="q">What are you looking for?</label>
+        <input type="search" id="q" placeholder="e.g. fee, deactivation, deposit, privacy" autocomplete="off">
+        <p class="msg" id="msg" role="status"></p>
+      </div>
+      <div id="results"></div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="js/shared/i18n-bn.js"></script>
+  <script src="js/shared/layout.js"></script>
+  <script type="module" src="js/pages/search.js"></script>
+</body>
+</html>
