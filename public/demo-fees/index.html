@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Shaded Fee Table — Samples</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0e7480;--deep:#0a4650;--mint:#eaf5f7;--line:#d5e6e9;--muted:#526a70}
+*{box-sizing:border-box}body{margin:0;font-family:Jost,'Noto Sans Bengali',sans-serif;color:#173a40;background:#f3f9fa}
+.wrap{max-width:1280px;margin:0 auto;padding:18px 18px 40px}
+h1{margin:6px 0 4px;font-size:22px}
+.note{background:var(--mint);border:1px solid var(--line);color:var(--deep);padding:9px 12px;border-radius:10px;font-size:13px;margin:10px 0 16px}
+.opt{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:18px;box-shadow:0 12px 28px -22px rgba(10,70,80,.4)}
+.opt h2{margin:0 0 4px;font-size:18px}
+.opt ul{margin:0 0 10px;padding-left:18px;font-size:13px;color:#3c5a60;line-height:1.7}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--mint);color:var(--teal);border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:middle}
+.two{display:grid;grid-template-columns:1fr 290px;gap:14px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.desk{position:relative;height:420px;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:#fff}
+.desk iframe{width:900px;height:640px;border:0;transform:scale(.62);transform-origin:top left;display:block}
+.desk::after{content:"DESKTOP";position:absolute;left:8px;top:8px;background:rgba(10,70,80,.85);color:#fff;font-size:10px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:999px}
+.mob{position:relative;height:420px;overflow:hidden;border-radius:22px;border:8px solid #22393d;background:#fff}
+.mob iframe{width:374px;height:640px;border:0;display:block}
+.mob::after{content:"MOBILE 390px";position:absolute;left:8px;top:8px;background:rgba(10,70,80,.85);color:#fff;font-size:10px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:999px;z-index:2}
+a.full{font-size:12.5px;font-weight:700;color:var(--teal);text-decoration:none}
+</style></head><body><div class="wrap">
+<h1>MMSI Services — Shaded Fee Table (Samples)</h1>
+<p style="color:var(--muted);font-size:13.5px;margin:0 0 6px">একই ডেটা (International vessel — 5,000 / 30,000 / 5,250 / 100,000 → মোট 140,250 BDT), ৩টি ভিন্ন শেডেড (shaded) টেবিল স্টাইল — সাইটের রঙ ও Jost ফন্টেই।</p>
+<div class="note"><b>লাইভ সাইটে এখনো কিছু বদলানো হয়নি</b> — পছন্দের অক্ষর জানান (A / B / C)।</div>
+
+<div class="opt"><h2>Option A — Zebra Stripe <span class="tag">Classic shaded rows</span></h2>
+<ul><li>একটি গোল-কোণ বর্ডারে মোড়ানো টেবিল; এক-একটি সারি হালকা মিন্ট (#f6fbfb), পরেরটি সাদা — ক্লাসিক জেব্রা শেড</li><li>শেষের <b>Total payable in Demand Note</b> সারি গাঢ় টিল ব্যান্ডে সাদা লেখা — সবচেয়ে আলাদা করে চোখে পড়ে</li></ul>
+<div class="two"><div class="desk"><iframe src="option-a.html" loading="lazy"></iframe></div><div class="mob"><iframe src="option-a.html" loading="lazy"></iframe></div></div>
+<p><a class="full" href="option-a.html" target="_blank">পূর্ণ পেজ ↗</a></p></div>
+
+<div class="opt"><h2>Option B — Soft Mint Ledger <span class="tag">Mint labels · white amounts</span></h2>
+<ul><li>বাঁ-এর লেবেল কলাম হালকা মিন্ট, ডানের টাকার কলাম সাদা — প্রতিটি সারি সরু রেখায় আলাদা (খতিয়ান/লেজারের মতো)</li><li>Total সারিতে লেবেল গাঢ় টিলে সাদা, টাকাটা বড় করে ডানে; Security Deposit-এ ছোট <b>VAT exempt</b> পিল</li></ul>
+<div class="two"><div class="desk"><iframe src="option-b.html" loading="lazy"></iframe></div><div class="mob"><iframe src="option-b.html" loading="lazy"></iframe></div></div>
+<p><a class="full" href="option-b.html" target="_blank">পূর্ণ পেজ ↗</a></p></div>
+
+<div class="opt"><h2>Option C — Receipt Style <span class="tag">Dashed lines · inset total</span></h2>
+<ul><li>রসিদের মতো — প্রতিটি সারির নিচে ড্যাশ রেখা, জোড়-সারিতে হালকা শেড, টাকার অঙ্ক ডানে</li><li>Total সারিটি আলাদা নয় — ভেতরে গোল-কোণ মিন্ট বাক্সে (বাঁ-ডান আলাদা রেডিয়াস) বসানো, মাঝারি জোর</li></ul>
+<div class="two"><div class="desk"><iframe src="option-c.html" loading="lazy"></iframe></div><div class="mob"><iframe src="option-c.html" loading="lazy"></iframe></div></div>
+<p><a class="full" href="option-c.html" target="_blank">পূর্ণ পেজ ↗</a></p></div>
+
+<p style="font-size:12.5px;color:var(--muted)">পছন্দের অক্ষর বলুন (A / B / C) — বা মিশ্রণ (যেমন "A-এর জেব্রা + B-এর Total")।</p>
+</div></body></html>
