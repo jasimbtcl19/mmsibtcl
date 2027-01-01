@@ -111,7 +111,7 @@ document.getElementById("site-footer").innerHTML =
   '<div><h3>Services</h3><a href="services.html">MMSI Services</a><a href="other-services.html">Other Vessel Services</a><a href="deactivation.html">Deactivation Services</a><a href="track.html">Track Application</a></div>' +
   '<div><h3>Help</h3><a href="about.html">About</a><a href="faq.html">FAQ</a><a href="forms.html">Forms &amp; Documents</a><a href="contact.html">Contact</a></div>' +
   '<div><h3>Legal</h3><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a><a href="refund.html">Refund &amp; Cancellation</a><a href="accessibility.html">Accessibility</a></div>' +
-  '<div><h3>Get in touch</h3><p>Room No-333, 2nd Floor, International Wing, Telecommunications Building, 37/E, Eskaton Garden, Dhaka-1000</p><a href="tel:02226669998">02226669998</a><a href="https://wa.me/Jasim65" target="_blank" rel="noopener">WhatsApp: @Jasim65</a><a href="mailto:gm.intl@btcl.gov.bd">gm.intl@btcl.gov.bd</a><a href="contact.html">All contact details \u2192</a></div></div></footer>';
+  '<div><h3>Get in touch</h3><p>Room No-333, 2nd Floor, International Wing, Telecommunications Building, 37/E, Eskaton Garden, Dhaka-1000</p><a href="contact.html">Technical &amp; Revenue contacts \u2192</a></div></div></footer>';
 
 // Search box on the FAQ page
 const search = document.getElementById("faq-search");
