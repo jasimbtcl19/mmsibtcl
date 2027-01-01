@@ -10,7 +10,7 @@ export const firebaseConfig = {
   // Leave it empty to keep App Check off.
   appCheckSiteKey: "6Lfpo1QuAAAAADkptHvzgsM4A3fCk7K4vnFhl6__",
   // Site-wide demo notice. Set to "" to hide the top banner when the portal becomes official.
-  demoNotice: "Demonstration website. Not an official BTCL service yet.",
+  demoNotice: "",
   // Optional Google Analytics 4 measurement id (e.g. "G-XXXXXXX"). Leave empty to disable analytics.
   gaMeasurementId: "",
   // Optional email webhook (Google Apps Script web app URL) — see docs/apps-script-notify-email.gs
