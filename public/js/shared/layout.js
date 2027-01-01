@@ -126,51 +126,47 @@ if (search) {
 
     onAuthStateChanged(auth, async function (user) {
       if (user) document.querySelectorAll('main a[href="login.html"]').forEach(function (a) { a.href = "/dashboard.html"; });
-      const loginLink = document.querySelector('.top .nav-actions a[href="login.html"]');
+      const loginLink = document.querySelector(".top .nav-actions a.nav-login");
+      const regLink = document.querySelector(".top .nav-actions a.nav-register");
       if (!user || !loginLink) return;
       const profile = await getProfile(user.uid).catch(function () { return null; });
       const name = (profile && profile.name) || user.displayName || user.email;
-      const picture = (profile && profile.photoURL) || user.photoURL;
 
-      const menu = document.createElement("details");
-      menu.className = "account";
-      const summary = menu.appendChild(document.createElement("summary"));
-      summary.className = "avatar";
-      summary.setAttribute("aria-label", "My account, signed in as " + name);
-      if (picture) {
-        const img = summary.appendChild(document.createElement("img"));
-        img.referrerPolicy = "no-referrer";
-        img.alt = "";
-        img.src = picture;
-      } else {
-        summary.textContent = name.charAt(0).toUpperCase();
+      // Keep the header exactly the same size as when signed out: same two pills (fixed width), same height.
+      loginLink.href = "/dashboard.html";
+      loginLink.textContent = T("Dashboard");
+      loginLink.setAttribute("aria-label", "Go to my dashboard");
+
+      if (regLink) {
+        const menu = document.createElement("details");
+        menu.className = "account";
+        const summary = menu.appendChild(document.createElement("summary"));
+        summary.className = "nav-register";
+        summary.textContent = T("Account");
+        summary.setAttribute("aria-label", "My account, signed in as " + name);
+        const box = menu.appendChild(document.createElement("div"));
+        box.className = "account-box";
+        [["strong", name], ["small", user.email], ["small", T("Signed in")]].forEach(function (item) {
+          box.appendChild(document.createElement(item[0])).textContent = item[1];
+        });
+        [["dashboard.html", "Dashboard"], ["applicant/settings.html", "Edit name, picture, email, password"], ["applicant/profile.html", "Edit mobile and address"]].forEach(function (item) {
+          const a = box.appendChild(document.createElement("a"));
+          a.href = "/" + item[0];
+          a.textContent = T(item[1]) || item[1];
+        });
+        const logout = box.appendChild(document.createElement("button"));
+        logout.type = "button";
+        logout.textContent = T("Logout");
+        logout.onclick = async function () {
+          await signOut(auth);
+          try { localStorage.removeItem("draft"); localStorage.removeItem("application"); } catch (e) {}
+          location.href = "/login.html";
+        };
+        regLink.replaceWith(menu);
+        document.addEventListener("click", function (event) {
+          if (!menu.contains(event.target)) menu.open = false;
+        });
       }
-
-      const box = menu.appendChild(document.createElement("div"));
-      box.className = "account-box";
-      [["strong", name], ["small", user.email], ["small", "Signed in"]].forEach(function (item) {
-        box.appendChild(document.createElement(item[0])).textContent = item[1];
-      });
-      [["dashboard.html", "Dashboard"], ["applicant/settings.html", "Edit name, picture, email, password"], ["applicant/profile.html", "Edit mobile and address"]].forEach(function (item) {
-        const a = box.appendChild(document.createElement("a"));
-        a.href = item[0];
-        a.textContent = item[1];
-      });
-      const logout = box.appendChild(document.createElement("button"));
-      logout.type = "button";
-      logout.textContent = "Logout";
-      logout.onclick = async function () {
-        await signOut(auth);
-        try { localStorage.removeItem("draft"); localStorage.removeItem("application"); } catch (e) {}
-        location.href = "/login.html";
-      };
-
-      loginLink.replaceWith(menu);
-      const regLink = document.querySelector(".top .nav-actions a.nav-register");
-      if (regLink) regLink.remove();
-      document.addEventListener("click", function (event) {
-        if (!menu.contains(event.target)) menu.open = false;
-      });
     });
   } catch (error) {
     console.error(error);

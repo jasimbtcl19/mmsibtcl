@@ -441,6 +441,18 @@ details summary { cursor: pointer; color: var(--teal); font-weight: 600; margin:
 .top .nav-login { background: #1565a0; border: 1px solid #1565a0; color: #fff; }
 .top .nav-register { background: #fff; border: 1px solid #1565a0; color: #1565a0; }
 .top .nav-actions a:hover { filter: brightness(.96); }
+/* Signed-in header must look and measure exactly like the signed-out header:
+   two pills of fixed width (Login/Register -> Dashboard/Account) + language switch */
+.top .nav-actions a.nav-login, .top .nav-actions a.nav-register, .top .nav-actions summary.nav-register {
+  width: 104px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  text-align: center; padding: 7px 10px; font-size: .85rem; font-weight: 500; border-radius: 999px;
+  white-space: nowrap; text-decoration: none; cursor: pointer;
+}
+.top .nav-actions details.account { position: relative; display: inline-flex; }
+.top .nav-actions summary.nav-register { margin: 0; display: inline-flex; align-items: center; justify-content: center; background: #fff; border: 1px solid #1565a0; color: #1565a0; list-style: none; }
+.top .nav-actions summary.nav-register::-webkit-details-marker { display: none; }
+.top .nav-actions details.account[open] summary.nav-register { filter: brightness(.96); }
+.top .nav-actions details.account .account-box { top: calc(100% + 6px); right: 0; }
 .top .menu-btn { display: none; justify-self: end; }
 .top nav .account { margin-left: 0; }
 body.home #site-header { background: #0a4650; }
