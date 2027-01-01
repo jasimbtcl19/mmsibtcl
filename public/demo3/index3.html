@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Samples — site colours (teal/mint)</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0a4650;--ink:#0b2f35;--muted:#5d7478;--line:#dbe8ea}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,'Noto Sans Bengali',system-ui,sans-serif;color:var(--ink);background:#f2f8f8}
+.wrap{max-width:1280px;margin:0 auto;padding:18px 18px 40px}
+h1{margin:6px 0 4px;font-size:23px}
+.note{background:#e8f3f4;border:1px solid #cfe3e5;color:#0a4650;padding:9px 12px;border-radius:10px;font-size:13px;margin:10px 0 16px}
+.opt{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:18px;box-shadow:0 12px 28px -22px rgba(10,70,80,.4)}
+.opt h2{margin:0 0 4px;font-size:18px}
+.opt ul{margin:0 0 10px;padding-left:18px;font-size:13px;color:#34525a;line-height:1.7}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#e8f3f4;color:#0a4650;border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:middle}
+.two{display:grid;grid-template-columns:1fr 290px;gap:14px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.desk{position:relative;height:490px;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:#fff}
+.desk iframe{width:1200px;height:900px;border:0;transform:scale(.55);transform-origin:top left;display:block}
+.desk::after{content:"DESKTOP 1200px";position:absolute;left:8px;top:8px;background:rgba(10,70,80,.85);color:#fff;font-size:10px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:999px}
+.mob{position:relative;height:490px;overflow:hidden;border-radius:22px;border:8px solid #22393d;background:#fff}
+.mob iframe{width:374px;height:1150px;border:0;display:block}
+.mob::after{content:"MOBILE 390px";position:absolute;left:8px;top:8px;background:rgba(10,70,80,.85);color:#fff;font-size:10px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:999px;z-index:2}
+a.full{font-size:12.5px;font-weight:700;color:#1565a0;text-decoration:none}
+</style></head><body><div class="wrap">
+<h1>"How it works" + "Help and information" — সাইটের রঙে (teal · mint · Inter)</h1>
+<p style="color:var(--muted);font-size:13.5px;margin:0 0 6px">আগের Elegant স্যাম্পলগুলোতে আইভরি/সোনালি/সেরিফ ছিল — পেজের সাথে মেলেনি। এবার হুবহু সাইটের টোকেন: <b>#0a4650 টিল · #e8f3f4 মিন্ট · #dbe8ea রেখা · Inter</b>, গোল কোণ ১৬px, একই শ্যাডো।</p>
+<div class="note"><b>লাইভ সাইটে এখনো কিছু বদলানো হয়নি</b> — পছন্দের অক্ষর জানান (I / J / K)।</div>
+
+<div class="opt"><h2>Option I — Mint Band + White Tiles <span class="tag">Site card style</span></h2>
+<ul><li>পুরো "How it works" হালকা মিন্ট গ্র্যাডিয়েন্ট ব্যান্ডে (#eefaf7→#e6f4f2, radius 20px) — সাইটের `.soft` সেকশনের মতোই</li><li>ভেতরে সাদা ১৬px কার্ড, মিন্ট গ্র্যাডিয়েন্ট নম্বর-টাইল (৪০px, টিল সংখ্যা) — ড্যাশবোর্ডের stat আইকনের ধাঁচে; Help কার্ডে শুধু ছোট টিল ডট + লেবেল</li></ul>
+<div class="two"><div class="desk"><iframe src="option-i.html" loading="lazy"></iframe></div><div class="mob"><iframe src="option-i.html" loading="lazy"></iframe></div></div>
+<p><a class="full" href="option-i.html" target="_blank">পূর্ণ পেজ ↗</a></p></div>
+
+<div class="opt"><h2>Option J — Flat Numbered Columns <span class="tag">Clean · no boxes</span></h2>
+<ul><li>কার্ড/ছায়া নেই — প্রতিটি ধাপের ওপরে ৩px রঙিন রেখা (টিল/নীল/সবুজ/অ্যাম্বার), ছোট "01–04" লেবেল, বড় বোল্ড শিরোনাম</li><li>Help: তিন কলাম, বাঁয়ে সরু রেখা; বাটন টিল আউটলাইন — সাইটের ফি টেবিলের মতোই শান্ত</li></ul>
+<div class="two"><div class="desk"><iframe src="option-j.html" loading="lazy"></iframe></div><div class="mob"><iframe src="option-j.html" loading="lazy"></iframe></div></div>
+<p><a class="full" href="option-j.html" target="_blank">পূর্ণ পেজ ↗</a></p></div>
+
+<div class="opt"><h2>Option K — Teal Header Tiles <span class="tag">Like the plan cards</span></h2>
+<ul><li>কার্ডের ওপরের অংশে সাইটের প্ল্যান কার্ডের মতো গাঢ় টিল→নীল গ্র্যাডিয়েন্ট স্ট্রিপে সাদা নম্বর + শিরোনাম, নিচে সাদা অংশে বর্ণনা</li><li>Help কার্ডেও একই টিল হেডার স্ট্রিপ; ভেতরে লিংক ও পিল বাটন — পুরো পেজের সাথে একই পরিবার</li></ul>
+<div class="two"><div class="desk"><iframe src="option-k.html" loading="lazy"></iframe></div><div class="mob"><iframe src="option-k.html" loading="lazy"></iframe></div></div>
+<p><a class="full" href="option-k.html" target="_blank">পূর্ণ পেজ ↗</a></p></div>
+
+<p style="font-size:12.5px;color:var(--muted)">পছন্দের অক্ষর বলুন (I / J / K) — বা মিশ্রণ (যেমন "I-এর ব্যান্ড + K-এর হেডার")।</p>
+</div></body></html>
