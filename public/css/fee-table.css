@@ -61,3 +61,4 @@
 /* #fees sits in a .scroll (overflow-x:auto) wrapper — that reserved extra space below the table
    (a white strip under the deep-teal total row). The table fits, so let the wrapper show it fully. */
 #fees { overflow-x: visible; }
+#fees .tariff, #sheet table.tariff { margin-bottom: 0; }
