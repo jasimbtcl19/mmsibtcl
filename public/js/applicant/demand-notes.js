@@ -43,6 +43,7 @@ async function pay(note, method, success) {
 }
 
 async function open(note) {
+  document.body.classList.add("sheet-open");
   $("sheet").textContent = "";
   $("sheet").hidden = false;
   add("h2", note.status === "Paid" ? "Simulated Payment Receipt" : "Demand Note");

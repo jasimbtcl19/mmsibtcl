@@ -707,3 +707,12 @@ body.home .nav-search, .top .nav-search { color: #0a4650; }
 .search-results { margin-top: 10px; max-height: 46vh; overflow: auto; }
 .search-hit { display: block; padding: 10px 12px; border-radius: 8px; text-decoration: none; color: #0a4650; font-weight: 600; }
 .search-hit:hover { background: #e8f6f4; text-decoration: none; }
+
+/* Print only the opened receipt / invoice sheet (demand note, invoice) */
+@media print {
+  body.sheet-open main h1, body.sheet-open main .msg, body.sheet-open main .noprint, body.sheet-open #side, body.sheet-open .tabbar { display: none !important; }
+  body.sheet-open #panel > *:not(#sheet):not(#preview-list) { display: none !important; }
+  body.sheet-open #sheet, body.sheet-open #sheet .invoice, body.sheet-open #preview-list .invoice { box-shadow: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; }
+  #sheet, #sheet .invoice, #preview-list .invoice { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #sheet { max-width: 100%; }
+}

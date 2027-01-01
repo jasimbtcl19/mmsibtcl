@@ -2,6 +2,7 @@
 import { auth, db, getProfile } from "../firebase/app.js";
 import { $, SERVICES, FEES, vatOf } from "../applicant/common.js";
 import { collection, doc, getDoc, getDocs, query, where, setDoc, addDoc, serverTimestamp } from "../vendor/firebase.js?v=3";
+import { statCard } from "../shared/dash.js";
 
 const STATUSES = ["Submitted", "Under Review", "Information Required", "Resubmitted", "Approved", "Rejected", "Completed"];
 const CAT = { intl: "MMSI", local1: "MMSI", local2: "MMSI", inmarsat: "Other", ownership: "Other", namechange: "Other", imn: "Other", otherinfo: "Other", mmsideact: "Deactivation", termdeact: "Deactivation" };
@@ -96,8 +97,9 @@ function tableBlock(parent, title, cols, rows, name) {
   parent.appendChild(box);
 }
 function tiles(parent, items) {
-  const g = el("div", null, "grid");
-  items.forEach(function (it) { const c = el("article", null, "svc"); c.appendChild(el("h3", it[0])); c.appendChild(el("p", it[1], "total")); g.appendChild(c); });
+  const tones = ["blue", "green", "purple", "orange", "red", "grey"];
+  const g = el("div", null, "stat-grid");
+  items.forEach(function (it, i) { g.appendChild(statCard({ label: it[0], value: String(it[1]), tone: tones[i % tones.length] })); });
   parent.appendChild(g);
 }
 

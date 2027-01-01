@@ -17,6 +17,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 
 <link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/dash.css">
   <link rel="modulepreload" href="/js/vendor/firebase.js?v=3">
 </head>
 <body>
@@ -28,6 +29,7 @@
         <h1>Billing and Payments</h1>
         <p class="msg" id="msg" role="status">Loading…</p>
         <div id="panel" hidden>
+<div id="tiles" class="stat-grid"></div>
 <div style="overflow-x:auto"><table><thead><tr><th>Demand Note</th><th>Organisation</th><th>Amount</th><th>Status</th><th>Transaction (simulated)</th></tr></thead><tbody id="rows"></tbody></table></div>
         </div>
       </section>

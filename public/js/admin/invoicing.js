@@ -264,7 +264,7 @@ function drawInvoices() {
     const actions = row.insertCell();
     button(actions, "View / Print", function () {
       $("sheet").textContent = "";
-      button(sheet($("sheet"), i), "Print / Save as PDF", function () { window.print(); });
+      button(sheet($("sheet"), i), "Print / Save as PDF", function () { document.body.classList.add("sheet-open"); window.print(); setTimeout(function () { document.body.classList.remove("sheet-open"); }, 800); });
       $("sheet").scrollIntoView();
     });
     (NEXT[i.status] || []).forEach(function (s) {
