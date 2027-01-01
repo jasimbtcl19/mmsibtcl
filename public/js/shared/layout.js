@@ -77,7 +77,7 @@ const langNow = lang();
 document.getElementById("site-header").innerHTML =
   '<p class="demo">Demonstration website. Not an official BTCL service yet.</p>' +
   '<header class="top">' +
-  '<a class="brand" href="index.html" aria-label="BTCL MMSI Service"><img src="assets/btcl.png" alt="BTCL — Bangladesh Telecommunications Company Limited"></a>' +
+  '<a class="brand" href="index.html" aria-label="BTCL MMSI Service"><img src="assets/btcl.png" alt="BTCL — Bangladesh Telecommunications Company Limited"><img src="assets/gov.png" alt="Government of Bangladesh"></a>' +
   '<nav class="main-nav" aria-label="Main">' + items + '<button type="button" class="nav-search" id="nav-search" aria-label="Search the website" title="Search">&#128269;</button>' + "</nav>" +
   '<div class="nav-actions">' +
   '<a href="login.html" class="nav-login">' + T("Login") + "</a>" +
