@@ -92,10 +92,12 @@ $("form").onsubmit = async function (event) {
       await notify(db, user.uid, "Vessel registration submitted", "Vessel " + data.vesselName + " was submitted for BTCL verification.", "/applicant/vessels.html", newV.id);
     }
     $("msg").textContent = "Vessel saved. Waiting for BTCL verification.";
+    if (window.mmsiToast) window.mmsiToast("Vessel saved — waiting for BTCL verification", "ok");
     $("close").click();
     await load();
   } catch (error) {
     fmsg("Could not save (" + (error.code || error.message) + ").", false);
+    if (window.mmsiToast) window.mmsiToast("Could not save (" + (error.code || error.message) + ")", "err");
   }
   if (submit) submit.disabled = false;
 };

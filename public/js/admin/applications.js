@@ -112,10 +112,12 @@ async function move(a, status) {
     await batch.commit();
     await notify(db, a.ownerUid, "Application status", "Your application " + a.referenceNo + " is now " + status + (msg ? ": " + msg : "."), "/application.html?id=" + a.id, a.id);
     $("msg").textContent = a.referenceNo + " is now " + status + ".";
+    if (window.mmsiToast) window.mmsiToast(a.referenceNo + " → " + status, "ok");
     await load();
     await open(items.find(function (x) { return x.id === a.id; }));
   } catch (error) {
     $("msg").textContent = "Not allowed or failed (" + error.code + ").";
+    if (window.mmsiToast) window.mmsiToast("Update failed (" + error.code + ")", "err");
   }
 }
 

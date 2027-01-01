@@ -74,6 +74,7 @@ document.getElementById("site-header").innerHTML =
   '<div class="nav-actions">' +
   '<a href="login.html" class="nav-login">' + T("Login") + "</a>" +
   '<a href="login.html#register" class="nav-register">' + T("Register") + "</a>" +
+  '<span class="bell-wrap"><button type="button" class="nav-bell" id="nav-bell" aria-label="' + T("Notifications") + '" aria-expanded="false" hidden>&#128276;<i class="bell-badge" id="bell-badge" hidden></i></button></span>' +
   '<span class="lang-switch" role="group" aria-label="Language">' +
   '<button type="button" data-lang="en" aria-pressed="' + (langNow === "en") + '">EN</button>' +
   '<button type="button" data-lang="bn" aria-pressed="' + (langNow === "bn") + '">বাংলা</button></span>' +
@@ -117,6 +118,101 @@ if (search) {
     });
     document.getElementById("no-result").hidden = found > 0;
   });
+}
+
+// Toast stack + skeleton placeholders, available on every page that loads this script
+(function () {
+  if (window.mmsiToast) return;
+  const stack = document.createElement("div");
+  stack.className = "toast-stack"; stack.id = "toast-stack"; stack.setAttribute("aria-live", "polite");
+  document.body.appendChild(stack);
+  window.mmsiToast = function (text, kind) {
+    const t = document.createElement("div");
+    t.className = "toast" + (kind === "ok" ? " ok" : kind === "err" ? " err" : kind === "info" ? " info" : "");
+    const s2 = document.createElement("span"); s2.textContent = text; t.appendChild(s2);
+    const x = document.createElement("button"); x.type = "button"; x.textContent = "\u00D7"; x.setAttribute("aria-label", "Dismiss");
+    x.onclick = function () { t.remove(); };
+    t.appendChild(x);
+    stack.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.remove(); }, 4200);
+  };
+  window.mmsiSkeleton = function (parent, cards) {
+    if (!parent) return;
+    parent.textContent = "";
+    const wrap = document.createElement("div");
+    const grid = document.createElement("div"); grid.className = "skel-grid";
+    for (let i = 0; i < (cards || 4); i++) { const c2 = document.createElement("div"); c2.className = "skel skel-card"; grid.appendChild(c2); }
+    wrap.appendChild(grid);
+    for (let i = 0; i < 3; i++) { const l = document.createElement("div"); l.className = "skel skel-line"; l.style.width = (82 - i * 14) + "%"; wrap.appendChild(l); }
+    parent.appendChild(wrap);
+  };
+})();
+
+// Header notification bell with unread badge (dropdown list, mark read, view all)
+let bellWired = false;
+async function initBell(user) {
+  const bell = document.getElementById("nav-bell"), badge = document.getElementById("bell-badge");
+  if (!bell || bellWired) return;
+  bellWired = true;
+  try {
+    const fs = await import("/js/vendor/firebase.js?v=3");
+    const { db } = await import("/js/firebase/app.js");
+    let items = [], panel = null;
+    const load = async function () {
+      const snap = await fs.getDocs(fs.query(fs.collection(db, "notifications"), fs.where("ownerUid", "==", user.uid)));
+      items = snap.docs.map(function (d2) { return Object.assign({ id: d2.id }, d2.data()); })
+        .sort(function (x, y) { return ((y.createdAt && y.createdAt.seconds) || 0) - ((x.createdAt && x.createdAt.seconds) || 0); });
+    };
+    function closePanel() { if (panel) { panel.remove(); panel = null; bell.setAttribute("aria-expanded", "false"); } }
+    async function refresh() {
+      await load();
+      const unread = items.filter(function (n) { return !n.read; }).length;
+      bell.hidden = false;
+      if (unread) { badge.hidden = false; badge.textContent = unread > 9 ? "9+" : String(unread); }
+      else badge.hidden = true;
+    }
+    function drawPanel() {
+      panel = document.createElement("div"); panel.className = "bell-panel";
+      const head = document.createElement("h4");
+      head.appendChild(document.createTextNode("Notifications"));
+      const all = document.createElement("button"); all.type = "button"; all.textContent = "Mark all read";
+      all.onclick = async function () {
+        for (const n of items.filter(function (x) { return !x.read; })) { try { await fs.updateDoc(fs.doc(db, "notifications", n.id), { read: true }); } catch (e) {} }
+        await refresh(); closePanel();
+        if (window.mmsiToast) window.mmsiToast("All notifications marked as read", "ok");
+      };
+      head.appendChild(all); panel.appendChild(head);
+      if (!items.length) { const p2 = document.createElement("p"); p2.className = "small"; p2.textContent = "No notifications yet."; panel.appendChild(p2); }
+      items.slice(0, 8).forEach(function (n) {
+        const a = document.createElement("a");
+        a.className = "bell-item" + (n.read ? "" : " unread");
+        const link = n.link && /^[a-zA-Z0-9_\-./?=&]+$/.test(n.link) && n.link.slice(0, 2) !== "//" ? n.link.replace(/^\//, "") : "applicant/notifications.html";
+        a.href = link; a.target = "_blank"; a.rel = "noopener";
+        const tb = document.createElement("b"); tb.textContent = n.title || "Notification"; a.appendChild(tb);
+        const tx = document.createElement("span"); tx.textContent = n.text || ""; a.appendChild(tx);
+        const dt = document.createElement("small"); dt.textContent = n.createdAt && n.createdAt.toDate ? n.createdAt.toDate().toLocaleString("en-GB") : ""; a.appendChild(dt);
+        a.onclick = async function () { if (!n.read) { try { await fs.updateDoc(fs.doc(db, "notifications", n.id), { read: true }); await refresh(); } catch (e) {} } };
+        panel.appendChild(a);
+      });
+      const foot = document.createElement("div"); foot.className = "bell-foot";
+      const v = document.createElement("a"); v.href = "applicant/notifications.html"; v.target = "_blank"; v.rel = "noopener"; v.textContent = "View all notifications \u2197";
+      foot.appendChild(v); panel.appendChild(foot);
+      const r = bell.getBoundingClientRect();
+      const pw = Math.min(360, window.innerWidth - 24);
+      panel.style.top = (r.bottom + 8) + "px";
+      panel.style.left = Math.max(8, Math.min(r.right - pw, window.innerWidth - pw - 8)) + "px";
+      document.body.appendChild(panel);
+      bell.setAttribute("aria-expanded", "true");
+    }
+    bell.onclick = function (ev) {
+      ev.stopPropagation();
+      if (panel) { closePanel(); return; }
+      refresh().then(drawPanel).catch(function () {});
+    };
+    document.addEventListener("click", function (ev) { if (panel && !panel.contains(ev.target) && ev.target !== bell) closePanel(); });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closePanel(); });
+    await refresh();
+  } catch (e) { /* the bell is optional */ }
 }
 
 // When someone is signed in, "Log in/Register" becomes a profile menu
@@ -168,6 +264,7 @@ if (search) {
           if (!menu.contains(event.target)) menu.open = false;
         });
       }
+      initBell(user);
     });
   } catch (error) {
     console.error(error);

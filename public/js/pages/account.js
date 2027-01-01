@@ -94,6 +94,7 @@ if (!user) {
   try {
     await loadRegistry(db);
     const uid = user.uid;
+    if (window.mmsiSkeleton) { dash.hidden = false; window.mmsiSkeleton(dash, 4); }
     const q = function (name) { return getDocs(query(collection(db, name), where("ownerUid", "==", uid))); };
     const res = await Promise.all([q("applications"), q("vessels"), q("demandNotes"), q("payments"), q("mmsiAllocations"), q("documents")]);
     const list = function (snap) { return snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }); };

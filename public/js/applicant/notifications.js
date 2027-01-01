@@ -51,8 +51,10 @@ $("markall").onclick = async function () {
   try {
     for (const n of notes.filter(function (x) { return !x.read; })) await updateDoc(doc(db, "notifications", n.id), { read: true });
     await load();
+    if (window.mmsiToast) window.mmsiToast("All notifications marked as read", "ok");
   } catch (e) { $("msg").textContent = "Could not update (" + e.code + ")."; }
   $("markall").disabled = false;
 };
 
+if (window.mmsiSkeleton) { $("panel").hidden = false; window.mmsiSkeleton($("list"), 2); $("markall").hidden = true; }
 try { await load(); } catch (e) { $("msg").textContent = "Could not load (" + (e.code || e.message) + ")."; }

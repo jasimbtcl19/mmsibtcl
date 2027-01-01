@@ -258,6 +258,7 @@ async function write(status) {
     if (!current || current.status !== status) batch.set(doc(collection(ref, "history")), { status: status, actorUid: user.uid, at: serverTimestamp() });
     await batch.commit();
     if (status === "Submitted" || status === "Resubmitted") notify(db, user.uid, "Application submitted", "Your application " + ((current && current.referenceNo) || data.referenceNo || "") + " was " + status.toLowerCase() + " successfully.", "applicant/applications.html", ref.id);
+    if (window.mmsiToast) window.mmsiToast(status === "Draft" ? "Draft saved" : "Application " + status.toLowerCase() + " successfully", "ok");
     changed = false;
     history.replaceState(null, "", "/application.html?id=" + ref.id);
     await refresh();
@@ -265,6 +266,7 @@ async function write(status) {
     return true;
   } catch (error) {
     $("msg").textContent = "Could not save (" + error.code + ").";
+    if (window.mmsiToast) window.mmsiToast("Could not save (" + error.code + ")", "err");
     return false;
   }
 }
