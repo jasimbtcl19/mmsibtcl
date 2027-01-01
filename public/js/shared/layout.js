@@ -303,7 +303,7 @@ if (contactForm) {
     const value = function (id) { return document.getElementById("c-" + id).value.trim(); };
     const body = "Name: " + value("name") + "\nOrganization: " + value("org") + "\nEmail: " + value("email") +
       "\nMobile: " + value("phone") + "\n\n" + value("message");
-    location.href = "mailto:mngr.its2@btcl.gov.bd?subject=" + encodeURIComponent(value("subject")) + "&body=" + encodeURIComponent(body);
+    location.href = "mailto:gm.intl@btcl.gov.bd?cc=mngr.its2@btcl.gov.bd&subject=" + encodeURIComponent(value("subject")) + "&body=" + encodeURIComponent(body);
   };
 }
 
