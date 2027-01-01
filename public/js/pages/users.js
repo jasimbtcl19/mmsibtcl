@@ -60,8 +60,9 @@ function draw() {
     return (!role || u.role === role) && ((u.name || "") + " " + u.email).toLowerCase().includes(word);
   }).forEach(function (u) {
     const row = document.createElement("tr");
-    [u.id, u.name || "-", u.email, u.role, u.status, dateText(u.createdAt), dateText(u.lastLoginAt)].forEach(function (t) { cell(row, t); });
-    const actions = cell(row, "");
+    const idCell = cell(row, String(u.id).slice(0, 10) + "\u2026"); idCell.title = u.id;
+    [u.name || "-", u.email, u.role, u.status, dateText(u.createdAt), dateText(u.lastLoginAt)].forEach(function (t) { cell(row, t); });
+    const actions = cell(row, ""); actions.className = "row-actions";
     if (u.role !== "superadmin") {
       const select = document.createElement("select");
       ["applicant", "officer", "admin", "revenue"].forEach(function (r) { select.add(new Option(r, r, false, r === u.role)); });

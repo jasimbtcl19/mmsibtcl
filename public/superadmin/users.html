@@ -17,6 +17,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 
 <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/dash.css">
   <link rel="modulepreload" href="/js/vendor/firebase.js?v=3">
 </head>
 <body>
@@ -24,7 +25,7 @@
   <main>
     <section class="wrap">
       <p class="crumb"><a href="dashboard.html">Dashboard</a> &gt; User Management</p>
-      <h1>User Management</h1>
+      <div class="page-hero"><h1>User Management</h1></div>
       <p class="msg" id="msg" role="status">Checking your login…</p>
       <div id="panel" hidden>
         <form id="create" class="box">
@@ -32,11 +33,11 @@
           <label>Name<input id="name" required maxlength="200"></label>
           <label>Email<input type="email" id="email" required autocomplete="off"></label>
           <label>Initial password (8 characters or more)<input type="password" id="password" minlength="8" required autocomplete="new-password"></label>
-          <label>Role<select id="role"><option value="officer">BTCL Officer</option><option value="admin">Admin</option><option value="revenue">Revenue Admin</option><option value="applicant">Applicant</option></select></label>
+          <label>Role<select id="role"><option value="officer">BTCL Officer</option><option value="admin">Admin</option><option value="revenue">Revenue Admin</option><option value="applicant">Applicant</option></select></label></div>
           <button class="primary">Create User</button>
         </form>
         <h2>User List</h2>
-        <label>Search name or email<input type="search" id="search"></label>
+        <div class="grid2"><label>Search name or email<input type="search" id="search"></label>
         <label>Filter by role<select id="filter"><option value="">All roles</option><option value="superadmin">Super Admin</option><option value="admin">Admin</option><option value="officer">BTCL Officer</option><option value="revenue">Revenue Admin</option><option value="applicant">Applicant</option></select></label>
         <div style="overflow-x:auto">
           <table>
