@@ -12,5 +12,7 @@ export const firebaseConfig = {
   // Site-wide demo notice. Set to "" to hide the top banner when the portal becomes official.
   demoNotice: "Demonstration website. Not an official BTCL service yet.",
   // Optional Google Analytics 4 measurement id (e.g. "G-XXXXXXX"). Leave empty to disable analytics.
-  gaMeasurementId: ""
+  gaMeasurementId: "",
+  // Optional email webhook (Google Apps Script web app URL) — see docs/apps-script-notify-email.gs
+  notifyWebhookUrl: ""
 };
