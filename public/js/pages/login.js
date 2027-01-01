@@ -1,3 +1,4 @@
+import { qrBox } from "../shared/qr.js";
 import { auth, ensureProfile } from "../firebase/app.js";
 import { GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   updateProfile, sendEmailVerification, sendPasswordResetEmail, setPersistence,
@@ -116,3 +117,10 @@ applyRemember();
 auth.authStateReady().then(function () {
   if (auth.currentUser) location.href = "dashboard.html";
 });
+
+// QR login: a phone scanning the code opens the same login page there
+(function () {
+  const slot = document.getElementById("qr-slot");
+  if (!slot) return;
+  try { qrBox(slot, location.origin + "/login.html", "Scan with your phone camera — opens the login page on your phone", 132); } catch (e) {}
+})();

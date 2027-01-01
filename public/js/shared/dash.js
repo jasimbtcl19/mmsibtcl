@@ -5,12 +5,16 @@ function h(tag, text, cls) { const n = document.createElement(tag); if (text != 
 export function statCard(o) {
   const c = h(o.href ? "a" : "article", null, "stat-card" + (o.tone ? " tone-" + o.tone : ""));
   if (o.href) { c.href = o.href; c.target = "_blank"; c.rel = "noopener"; }
-  const ic = h("span", o.icon || "•", "stat-ico"); ic.setAttribute("aria-hidden", "true");
-  c.appendChild(ic);
-  c.appendChild(h("span", o.label, "stat-label"));
-  c.appendChild(h("strong", o.value, "stat-value"));
+  const top = h("div", null, "stat-top");
+  const ic = h("span", o.icon || "\u2022", "stat-ico"); ic.setAttribute("aria-hidden", "true");
+  top.appendChild(ic);
+  const tx = h("div", null, "stat-tx");
+  tx.appendChild(h("span", o.label, "stat-label"));
+  tx.appendChild(h("strong", o.value, "stat-value" + (String(o.value).length > 10 ? " small" : "")));
+  top.appendChild(tx);
+  c.appendChild(top);
   if (o.sub) c.appendChild(h("span", o.sub, "stat-sub"));
-  if (o.href) c.appendChild(h("span", "Open details ↗", "stat-go"));
+  if (o.href) c.appendChild(h("span", "Open details \u2197", "stat-go"));
   return c;
 }
 
