@@ -89,6 +89,10 @@ h2{font-size:clamp(24px,2.6vw,34px);letter-spacing:-.025em}
 .cust div{border-color:#e7f0f1;border-radius:10px}
 @media(max-width:900px){.hero-in{grid-template-columns:1fr}}
 
+
+/* Headline: justified, exactly two lines on desktop */
+.hero h1{max-width:21ch;text-align:justify;text-align-last:justify;text-justify:inter-word}
+@media(max-width:900px){.hero h1{max-width:none}}
 </style>
 </head>
 <body>
