@@ -107,7 +107,7 @@ document.querySelectorAll(".drop > button").forEach(function (button) {
 });
 
 document.getElementById("site-footer").innerHTML =
-  '<footer><div class="wrap cols"><div><a class="footer-logo" href="index.html" aria-label="BTCL \u2014 Home page" title="BTCL \u2014 Home"><img src="assets/btcl-transparent.png" alt="BTCL"></a><p><a class="footer-org" href="https://btcl.gov.bd" target="_blank" rel="noopener" title="BTCL official website">Bangladesh Telecommunications Company Limited</a></p></div>' +
+  '<footer><div class="wrap cols"><div><a class="footer-logo" href="index.html" aria-label="BTCL \u2014 Home page" title="BTCL \u2014 Home"><img src="assets/btcl.png" alt="BTCL"></a><p><a class="footer-org" href="https://btcl.gov.bd" target="_blank" rel="noopener" title="BTCL official website">Bangladesh Telecommunications Company Limited</a></p></div>' +
   '<div><h3>Services</h3><a href="services.html">MMSI Services</a><a href="other-services.html">Other Vessel Services</a><a href="deactivation.html">Deactivation Services</a><a href="track.html">Track Application</a></div>' +
   '<div><h3>Help</h3><a href="about.html">About</a><a href="faq.html">FAQ</a><a href="forms.html">Forms &amp; Documents</a><a href="fee-calculator.html">Fee Calculator</a><a href="service-charter.html">Service Charter</a><a href="search.html">Search</a><a href="contact.html">Contact</a></div>' +
   '<div><h3>Legal</h3><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a><a href="refund.html">Refund &amp; Cancellation</a><a href="accessibility.html">Accessibility</a></div>' +
