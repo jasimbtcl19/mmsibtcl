@@ -7,6 +7,14 @@ if (!document.getElementById("font-loader")) {
   fl.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&display=swap";
   document.head.appendChild(fl);
 }
+// Speed: warm up connections used by every page (Firestore API + web fonts)
+if (!document.getElementById("preconnect-hints")) {
+  [["https://firestore.googleapis.com", true], ["https://fonts.gstatic.com", true]].forEach(function (x) {
+    const l = document.createElement("link"); l.rel = "preconnect"; l.href = x[0]; if (x[1]) l.crossOrigin = ""; document.head.appendChild(l);
+  });
+  const d = document.createElement("link"); d.rel = "dns-prefetch"; d.href = "https://fonts.googleapis.com"; document.head.appendChild(d);
+  const mark = document.createElement("meta"); mark.id = "preconnect-hints"; document.head.appendChild(mark);
+}
 // Language switch (English / Bangla). Translations live in js/shared/i18n-bn.js (window.BN_MAP_BASE).
 function lang() { try { return localStorage.getItem("lang") === "bn" ? "bn" : "en"; } catch (e) { return "en"; } }
 function dict() { return window.BN_MAP_BASE || {}; }
@@ -69,7 +77,7 @@ const langNow = lang();
 document.getElementById("site-header").innerHTML =
   '<p class="demo">Demonstration website. Not an official BTCL service yet.</p>' +
   '<header class="top">' +
-  '<a class="brand" href="index.html" aria-label="BTCL MMSI Service"><img src="assets/gov.png" alt="Government of Bangladesh"><img src="assets/btcl.png" alt="BTCL"></a>' +
+  '<a class="brand" href="index.html" aria-label="BTCL MMSI Service"><img src="assets/btcl.png" alt="BTCL — Bangladesh Telecommunications Company Limited"></a>' +
   '<nav class="main-nav" aria-label="Main">' + items + '<button type="button" class="nav-search" id="nav-search" aria-label="Search the website" title="Search">&#128269;</button>' + "</nav>" +
   '<div class="nav-actions">' +
   '<a href="login.html" class="nav-login">' + T("Login") + "</a>" +
@@ -77,7 +85,7 @@ document.getElementById("site-header").innerHTML =
   '<span class="bell-wrap"><button type="button" class="nav-bell" id="nav-bell" aria-label="' + T("Notifications") + '" aria-expanded="false" hidden>&#128276;<i class="bell-badge" id="bell-badge" hidden></i></button></span>' +
   '<span class="lang-switch" role="group" aria-label="Language">' +
   '<button type="button" data-lang="en" aria-pressed="' + (langNow === "en") + '">EN</button>' +
-  '<button type="button" data-lang="bn" aria-pressed="' + (langNow === "bn") + '">বাংলা</button></span>' +
+  '<button type="button" data-lang="bn" aria-pressed="' + (langNow === "bn") + '">বাং</button></span>' +
   "</div>" +
   '<button type="button" class="menu-btn" aria-expanded="false">Menu</button>' +
   "</header>";
@@ -375,3 +383,47 @@ document.querySelectorAll("[data-tab]").forEach(function (tab) {
 if ("serviceWorker" in navigator && location.protocol === "https:" && !/localhost|127\.0\.0\.1/.test(location.hostname)) {
   window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
 }
+
+// ---------- Today's visitor counter + floating support button ----------
+(function () {
+  const foot = document.querySelector("#site-footer footer");
+  if (foot) {
+    const p = document.createElement("p"); p.className = "visit-line";
+    p.innerHTML = T("Today\u2019s visitors") + ': <b id="visit-today">\u2026</b> \u00B7 ' + T("Total visits") + ': <b id="visit-total">\u2026</b>';
+    foot.appendChild(p);
+  }
+  const setV = function (id, v) { const n = document.getElementById(id); if (n) n.textContent = Number(v || 0).toLocaleString("en-US"); };
+  const todayKey = new Date().toISOString().slice(0, 10);
+  try { const last = JSON.parse(localStorage.getItem("mmsi_visit_last") || "null"); if (last && last.day === todayKey) { setV("visit-today", last.today); setV("visit-total", last.total); } } catch (e) {}
+  (async function () {
+    try {
+      const { db } = await import("../firebase/app.js");
+      const { doc, setDoc, updateDoc, increment, getDoc } = await import("../vendor/firebase.js?v=3");
+      const ref = doc(db, "stats", "visits");
+      const day = new Date().toISOString().slice(0, 10);
+      const key = "mmsi_visit_" + day;
+      let counted = false; try { counted = !!sessionStorage.getItem(key); } catch (e) {}
+      if (!counted) {
+        try { sessionStorage.setItem(key, "1"); } catch (e) {}
+        const inc = { total: increment(1), updatedAt: new Date().toISOString() }; inc["days." + day] = increment(1);
+        const first = await getDoc(ref);
+        if (!first.exists()) await setDoc(ref, { total: 1, days: { [day]: 1 }, updatedAt: new Date().toISOString() });
+        else await updateDoc(ref, inc);
+      }
+      const snap = await getDoc(ref);
+      const d = snap.exists() ? snap.data() : {};
+      const tv = (d.days && d.days[day]) || 0, tt = d.total || 0;
+      setV("visit-today", tv); setV("visit-total", tt);
+      try { localStorage.setItem("mmsi_visit_last", JSON.stringify({ day: day, today: tv, total: tt })); } catch (e) {}
+    } catch (e) {}
+  })();
+  if (!document.getElementById("help-fab")) {
+    const wrap = document.createElement("div"); wrap.id = "help-fab"; wrap.className = "help-fab";
+    const panel = document.createElement("div"); panel.className = "help-panel"; panel.hidden = true;
+    panel.innerHTML = '<a href="faq.html">' + T("FAQ") + '</a><a href="contact.html">' + T("Contact us") + '</a><a href="service-charter.html">' + T("Service Charter") + '</a><a href="track.html">' + T("Track an application") + '</a><a href="applicant/complaints.html">' + T("Complaint / feedback") + '</a><a href="https://wa.me/8801550151862" target="_blank" rel="noopener">WhatsApp 01550151862</a>';
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "help-btn"; btn.setAttribute("aria-expanded", "false");
+    btn.innerHTML = '<span aria-hidden="true">\uD83D\uDCAC</span> ' + T("Need help?");
+    btn.onclick = function () { panel.hidden = !panel.hidden; btn.setAttribute("aria-expanded", String(!panel.hidden)); };
+    wrap.appendChild(panel); wrap.appendChild(btn); document.body.appendChild(wrap);
+  }
+})();
