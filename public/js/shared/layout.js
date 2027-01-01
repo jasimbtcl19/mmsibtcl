@@ -81,6 +81,7 @@ document.getElementById("site-header").innerHTML =
   '<a class="brand" href="index.html" aria-label="BTCL MMSI Service"><img src="assets/btcl.png" alt="BTCL — Bangladesh Telecommunications Company Limited"><img src="assets/gov.png" alt="Government of Bangladesh"></a>' +
   '<nav class="main-nav" aria-label="Main">' + items + '<button type="button" class="nav-search" id="nav-search" aria-label="Search the website" title="Search">&#128269;</button>' + "</nav>" +
   '<div class="nav-actions">' +
+  '<a href="contact.html" class="nav-contact">' + T("Contact") + "</a>" +
   '<a href="login.html" class="nav-login">' + T("Login") + "</a>" +
   '<a href="login.html#register" class="nav-register">' + T("Register") + "</a>" +
   '<span class="bell-wrap"><button type="button" class="nav-bell" id="nav-bell" aria-label="' + T("Notifications") + '" aria-expanded="false" hidden>&#128276;<i class="bell-badge" id="bell-badge" hidden></i></button></span>' +

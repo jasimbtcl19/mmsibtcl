@@ -814,3 +814,8 @@ main table td.row-actions select, main table td.row-actions button { margin: 2px
   main table.rtable td.row-actions::before { flex: 0 0 100%; text-align: left; margin-bottom: 2px; }
   main table.rtable td[colspan]::before { display: none; }
 }
+
+/* Header: Contact button beside Login */
+.top .nav-actions a.nav-contact { background: #fff; border: 1px solid #1565a0; color: #1565a0; }
+body.home .top .nav-contact { background: #ffffff26; border-color: #ffffff88; color: #fff; }
+.top .nav-actions a.nav-contact[aria-current="page"] { font-weight: 700; }
