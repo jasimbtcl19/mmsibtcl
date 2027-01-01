@@ -121,16 +121,28 @@ if (!user) {
     let orgRec = null;
     try { const gate = await import("../shared/org.js"); orgRec = await gate.getMyOrg(uid, profile); } catch (e) { orgRec = null; }
 
-    const head = el("div", null, "dash-head");
-    head.appendChild(el("h2", "Welcome, " + ((profile && profile.name) || user.displayName || user.email || "")));
+    // ---- Dashboard template: greeting hero with highlights ----
+    const hero = el("div", null, "dash-hero");
+    const hleft = el("div", null, "dash-hero-left");
+    hleft.appendChild(el("span", "My Dashboard", "dash-hero-tag"));
+    hleft.appendChild(el("h2", "Welcome back, " + ((profile && profile.name) || user.displayName || user.email || "")));
+    hleft.appendChild(el("p", "A quick summary of your MMSI applications, vessels and payments.", "dash-hero-sub"));
+    hero.appendChild(hleft);
     const badges = el("div", null, "dash-badges");
     badges.appendChild(el("span", "Role: " + (role === "applicant" ? "Applicant" : role), "dash-badge"));
     if (orgRec) badges.appendChild(el("span", (orgRec.status === "Verified - Account Active" ? "\u2713 " : "\u25CF ") + orgRec.status, "dash-badge " + (orgRec.status === "Verified - Account Active" ? "ok" : "warn")));
     badges.appendChild(el("span", (user.emailVerified ? "\u2713 " : "\u25CF ") + (user.emailVerified ? "Email verified" : "Email not verified"), "dash-badge " + (user.emailVerified ? "ok" : "warn")));
-    head.appendChild(badges);
-    dash.appendChild(head);
+    hero.appendChild(badges);
+    const hl = el("div", null, "dash-hero-stats");
+    [["Apply for a service \u2192", "services.html"], ["My Bills & Payment \u2192", "applicant/demand-notes.html"], ["Track an application \u2192", "track.html"], ["My vessels \u2192", "applicant/vessels.html"]].forEach(function (x) {
+      const a3 = el("a", x[0], "dash-hero-stat dash-hero-link"); a3.href = x[1]; a3.target = "_blank"; a3.rel = "noopener"; hl.appendChild(a3);
+    });
+    hero.appendChild(hl);
+    dash.appendChild(hero);
+    const pageH1 = document.querySelector("main h1"); if (pageH1) pageH1.hidden = true;
     dash.hidden = false;
 
+    dash.appendChild(el("h3", "Overview", "dash-sec-title"));
     const grid = el("div", null, "stat-grid");
     dash.appendChild(grid);
     [
@@ -143,6 +155,7 @@ if (!user) {
       { icon: "\uD83D\uDD14", label: "Notifications", value: String(unreadN), sub: unreadN ? "unread" : "all read", href: "applicant/notifications.html", tone: unreadN ? "orange" : "grey" }
     ].forEach(function (c) { grid.appendChild(statCard(c)); });
 
+    dash.appendChild(el("h3", "Insights", "dash-sec-title"));
     const charts = el("div", null, "dash-charts");
     dash.appendChild(charts);
     const c1 = el("div", null, "chart-card"); c1.appendChild(el("h3", "Applications by status"));
@@ -158,6 +171,7 @@ if (!user) {
     barList(c3, [{ label: "Submitted", count: submitted }, { label: "Active", count: active.length }, { label: "Completed", count: completed }, { label: "Draft", count: Math.max(0, apps.length - submitted) }]);
     charts.appendChild(c3);
 
+    dash.appendChild(el("h3", "Verification status", "dash-sec-title"));
     const chips = el("div", null, "chip-row");
     dash.appendChild(chips);
     const v1 = el("a", null, "vchip " + (orgRec && orgRec.status === "Verified - Account Active" ? "" : "warn"));
@@ -171,8 +185,8 @@ if (!user) {
     v2.appendChild(document.createTextNode("Vessels: " + verifiedVessels + " verified of " + vessels.length + " \u2197"));
     chips.appendChild(v2);
 
+    dash.appendChild(el("h3", "Quick actions", "dash-sec-title"));
     const det = el("div", null, "box");
-    det.appendChild(el("h2", "Details"));
     const qg = el("div", null, "quick-grid");
     det.appendChild(qg);
     [["\uD83D\uDCC4", "My applications", "applicant/applications.html"], ["\uD83D\uDEA2", "My vessels", "applicant/vessels.html"],
@@ -185,6 +199,24 @@ if (!user) {
       qg.appendChild(a2);
     });
     dash.appendChild(det);
+
+    // ---- Recent notifications (compact) ----
+    const rec = el("div", null, "box dash-recent");
+    const rh = el("div", null, "dash-recent-head");
+    rh.appendChild(el("h2", "Recent notifications"));
+    const allA = el("a", "View all \u2197"); allA.href = "applicant/notifications.html"; allA.target = "_blank"; allA.rel = "noopener"; rh.appendChild(allA);
+    rec.appendChild(rh);
+    const recNotes = notes.slice(0, 3);
+    if (!recNotes.length) rec.appendChild(el("p", "No notifications yet.", "small"));
+    recNotes.forEach(function (n) {
+      const row = el("a", null, "dash-recent-item" + (n.read ? "" : " unread"));
+      row.href = n.link && /^[a-zA-Z0-9_\-./?=&]+$/.test(n.link) && n.link.slice(0, 2) !== "//" ? n.link.replace(/^\//, "") : "applicant/notifications.html";
+      row.target = "_blank"; row.rel = "noopener";
+      row.appendChild(el("b", (n.read ? "" : "\u25CF ") + (n.title || "Notification")));
+      row.appendChild(el("span", n.text || "", "small"));
+      rec.appendChild(row);
+    });
+    dash.appendChild(rec);
   } catch (error) {
     dash.hidden = false;
     dash.appendChild(el("p", "Could not load your dashboard (" + (error.code || error.message) + ").", "msg"));
