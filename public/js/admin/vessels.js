@@ -50,7 +50,7 @@ function draw() {
   list.forEach(function (v) {
     const tr = el("tr");
     [v.vesselName, v.imo || "-", v.callSign || "-", v.orgName || "-", (v.mesIds || []).join(", ") || "-", v.status].forEach(function (x) { tr.appendChild(el("td", x)); });
-    const act = el("td"); const b = el("button", "View"); b.type = "button"; b.onclick = function () { openVessel(v.id); };
+    const act = el("td"); const b = el("button", "View ↗"); b.type = "button"; b.title = "Open in a new tab"; b.onclick = function () { window.open(location.pathname + "?open=" + encodeURIComponent(v.id), "_blank", "noopener"); };
     act.appendChild(b); tr.appendChild(act); tb.appendChild(tr);
   });
 }
@@ -58,6 +58,9 @@ function draw() {
 async function openVessel(id) {
   const v = rows.find(function (x) { return x.id === id; }); if (!v) return;
   const box = $("detail"); box.hidden = false; box.textContent = "";
+  const back = el("button", "← Back to Review Vessels"); back.type = "button";
+  back.onclick = function () { if (window.opener) window.close(); else location.href = "/admin/vessels.html"; };
+  box.appendChild(back);
   box.appendChild(el("h2", v.vesselName));
   box.appendChild(el("p", "Vessel ID: " + v.id + (v.orgId ? " · Organization ID: " + v.orgId : ""), "small"));
   const tbl = el("table", null, "tariff svc-admin"); const tb = el("tbody");
@@ -116,4 +119,8 @@ async function decide(v, status, remark, internalRemark, noteText) {
 let t = null;
 $("q").oninput = function () { clearTimeout(t); t = setTimeout(draw, 200); };
 
-try { await load(); } catch (e) { msg("Could not load (" + (e.code || e.message) + ")."); }
+try {
+  await load();
+  const openQ = new URLSearchParams(location.search).get("open");
+  if (openQ) { await openVessel(openQ); $("detail").scrollIntoView(); }
+} catch (e) { msg("Could not load (" + (e.code || e.message) + ")."); }

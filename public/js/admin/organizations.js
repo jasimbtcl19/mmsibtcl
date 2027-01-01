@@ -98,7 +98,7 @@ function draw() {
     const st = el("td", o.status || "-");
     tr.appendChild(st);
     const act = el("td");
-    const v = el("button", "View"); v.type = "button"; v.onclick = function () { openOrg(o.id); };
+    const v = el("button", "View ↗"); v.type = "button"; v.title = "Open in a new tab"; v.onclick = function () { window.open(location.pathname + "?open=" + encodeURIComponent(o.id), "_blank", "noopener"); };
     act.appendChild(v); tr.appendChild(act);
     tb.appendChild(tr);
   });
@@ -114,6 +114,9 @@ async function openOrg(id) {
   if (!o) return;
   openId = id;
   const box = $("detail"); box.hidden = false; box.textContent = "";
+  const back = el("button", "← Back to Review Organizations"); back.type = "button";
+  back.onclick = function () { if (window.opener) window.close(); else location.href = "/admin/organizations.html"; };
+  box.appendChild(back);
   box.appendChild(el("h2", o.name + ""));
   box.appendChild(el("p", "Organization ID: " + o.id + " · Owner UID: " + o.ownerUid, "small"));
   const tbl = el("table", null, "tariff svc-admin");
@@ -191,4 +194,8 @@ async function decide(o, status, remark, internalRemark, noteText) {
 let t = null;
 $("q").oninput = function () { clearTimeout(t); t = setTimeout(draw, 200); };
 
-try { await load(); } catch (e) { msg("Could not load (" + (e.code || e.message) + ")."); }
+try {
+  await load();
+  const openQ = new URLSearchParams(location.search).get("open");
+  if (openQ) { await openOrg(openQ); $("detail").scrollIntoView(); }
+} catch (e) { msg("Could not load (" + (e.code || e.message) + ")."); }

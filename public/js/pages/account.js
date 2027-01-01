@@ -4,6 +4,7 @@ import { collection, getDocs, query, where, doc, getDoc, updateDoc } from "../ve
 import { signOut, sendEmailVerification } from "../vendor/firebase.js?v=3";
 import { SERVICES, FEES, loadRegistry } from "../shared/services.js";
 import { statusLabel } from "../shared/timeline.js";
+import { statCard, barList, donut } from "../shared/dash.js";
 
 const box = document.getElementById("account");
 const dash = document.getElementById("dash");
@@ -106,157 +107,83 @@ if (!user) {
     const outstandingTotal = outstanding.reduce(function (s, d) { return s + (Number(d.amount) || 0); }, 0);
     const active = apps.filter(function (a) { return !["Draft", "Completed", "Rejected", "Cancelled"].includes(a.status); });
 
-    // Summary tiles
+    // ---------- Infographic dashboard: summary + statistics only; each card opens its details page in a new tab ----------
     dash.textContent = "";
-    const tiles = el("div", null, "grid");
-    dash.appendChild(tiles);
-    [["Applications", apps.length + " (active: " + active.length + ")"], ["Vessels", String(vessels.length)],
-     ["MMSI numbers", String(allocs.length)], ["Outstanding", money(outstandingTotal)],
-     ["Uploaded documents", String(docs.length)]]
-      .forEach(function (t) {
-        const c = el("article", null, "svc");
-        c.appendChild(el("h3", t[0]));
-        c.appendChild(el("p", t[1], "total"));
-        tiles.appendChild(c);
-      });
-    dash.hidden = false;
-
-    // Organization verification status (Phase E)
+    const nSnap = await getDocs(query(collection(db, "notifications"), where("ownerUid", "==", uid))).catch(function () { return null; });
+    const notes = nSnap ? nSnap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }) : [];
+    const unreadN = notes.filter(function (n) { return !n.read; }).length;
+    const paid = dns.filter(function (d) { return d.status === "Paid"; });
+    const paidTotal = pays.reduce(function (s2, p2) { return s2 + (Number(p2.amount) || 0); }, 0);
+    const verifiedVessels = vessels.filter(function (v) { return v.status === "Verified"; }).length;
+    const submitted = apps.filter(function (a2) { return a2.status !== "Draft"; }).length;
+    const completed = apps.filter(function (a2) { return a2.status === "Completed"; }).length;
     let orgRec = null;
     try { const gate = await import("../shared/org.js"); orgRec = await gate.getMyOrg(uid, profile); } catch (e) { orgRec = null; }
-    const so = section(dash, "Organization Verification Status");
-    if (orgRec) {
-      const otb = table(so, ["Organization", "Organization ID", "Status", ""]);
-      const olink = el("a", "Profile & documents"); olink.href = "applicant/organization.html";
-      row(otb, [orgRec.name || "-", orgRec.id, orgRec.status || "-", olink]);
-      link(so, "applicant/organization.html", "Organization profile, change requests & documents");
-    } else {
-      const op = el("p", "No organization linked yet. "); link(op, "register-organization.html", "Register your organization"); so.appendChild(op);
-    }
 
-    // Vessel verification status
-    const sv = section(dash, "Vessel Verification Status");
-    if (!vessels.length) { const vp = el("p", "No vessels yet. "); link(vp, "applicant/vessels.html", "Add New Vessel"); sv.appendChild(vp); }
-    else {
-      const vtb = table(sv, ["Vessel", "IMO", "Inmarsat-C / MES ID", "Status", ""]);
-      vessels.forEach(function (v) {
-        const vopen = el("a", "Open"); vopen.href = "applicant/vessels.html";
-        row(vtb, [v.vesselName || "-", v.imo || "-", (v.mesIds || []).join(", ") || "-", v.status || "-", vopen]);
-      });
-    }
+    const head = el("div", null, "dash-head");
+    head.appendChild(el("h2", "Welcome, " + ((profile && profile.name) || user.displayName || user.email || "")));
+    const badges = el("div", null, "dash-badges");
+    badges.appendChild(el("span", "Role: " + (role === "applicant" ? "Applicant" : role), "dash-badge"));
+    if (orgRec) badges.appendChild(el("span", (orgRec.status === "Verified - Account Active" ? "\u2713 " : "\u25CF ") + orgRec.status, "dash-badge " + (orgRec.status === "Verified - Account Active" ? "ok" : "warn")));
+    badges.appendChild(el("span", (user.emailVerified ? "\u2713 " : "\u25CF ") + (user.emailVerified ? "Email verified" : "Email not verified"), "dash-badge " + (user.emailVerified ? "ok" : "warn")));
+    head.appendChild(badges);
+    dash.appendChild(head);
+    dash.hidden = false;
 
-    // My Applications
-    const sa = section(dash, "My Applications");
-    if (!apps.length) { const p = el("p", "No applications yet. "); link(p, "services.html", "Apply for a service"); sa.appendChild(p); }
-    else {
-      const tb = table(sa, ["Reference", "Service", "Vessel", "Status", "Updated", ""]);
-      apps.forEach(function (a) {
-        const open = el("a", "Open"); open.href = "application.html?id=" + a.id;
-        row(tb, [a.referenceNo || "-", SERVICES[a.serviceType] || a.serviceType || "-", a.vesselName || "-",
-          statusLabel(a.status), date(a.updatedAt), open]);
-      });
-    }
+    const grid = el("div", null, "stat-grid");
+    dash.appendChild(grid);
+    [
+      { icon: "\uD83D\uDCC4", label: "Applications", value: String(apps.length), sub: active.length + " active \u00B7 " + completed + " completed", href: "applicant/applications.html", tone: "blue" },
+      { icon: "\uD83D\uDEA2", label: "Vessels", value: String(vessels.length), sub: verifiedVessels + " verified", href: "applicant/vessels.html", tone: "green" },
+      { icon: "\uD83D\uDCE1", label: "MMSI numbers", value: String(allocs.length), sub: allocs.length ? "Allocated to your vessels" : "No allocation yet", href: "applicant/applications.html", tone: "purple" },
+      { icon: "\uD83D\uDCB0", label: "Outstanding", value: money(outstandingTotal), sub: outstanding.length + " demand note(s) awaiting payment", href: "applicant/demand-notes.html", tone: outstandingTotal ? "orange" : "grey" },
+      { icon: "\uD83E\uDDFE", label: "Payments made", value: money(paidTotal), sub: pays.length + " payment record(s)", href: "applicant/demand-notes.html", tone: "green" },
+      { icon: "\uD83D\uDCCE", label: "Uploaded documents", value: String(docs.length), sub: "Across applications", href: "applicant/organization.html", tone: "grey" },
+      { icon: "\uD83D\uDD14", label: "Notifications", value: String(unreadN), sub: unreadN ? "unread" : "all read", href: "applicant/notifications.html", tone: unreadN ? "orange" : "grey" }
+    ].forEach(function (c) { grid.appendChild(statCard(c)); });
 
-    // My MMSI Numbers
-    const sm = section(dash, "My MMSI Numbers");
-    if (!allocs.length) sm.appendChild(el("p", "No MMSI number allocated yet."));
-    else {
-      const tb = table(sm, ["MMSI Number", "Vessel", "Allocated on"]);
-      allocs.forEach(function (x) { row(tb, [x.id, x.vesselName || "-", date(x.allocatedAt)]); });
-    }
+    const charts = el("div", null, "dash-charts");
+    dash.appendChild(charts);
+    const c1 = el("div", null, "chart-card"); c1.appendChild(el("h3", "Applications by status"));
+    const counts = {};
+    apps.forEach(function (a2) { counts[a2.status || "Unknown"] = (counts[a2.status || "Unknown"] || 0) + 1; });
+    const rows2 = Object.keys(counts).map(function (k) { return { label: statusLabel(k), count: counts[k] }; });
+    if (rows2.length) barList(c1, rows2); else c1.appendChild(el("p", "No applications yet.", "small"));
+    charts.appendChild(c1);
+    const c2 = el("div", null, "chart-card"); c2.appendChild(el("h3", "Demand notes paid"));
+    donut(c2, { pct: dns.length ? Math.round(paid.length * 100 / dns.length) : (paidTotal ? 100 : 0), value: money(paidTotal), label: paid.length + " of " + dns.length + " notes paid", sub: active.length + " active application(s)" });
+    charts.appendChild(c2);
+    const c3 = el("div", null, "chart-card"); c3.appendChild(el("h3", "Submission progress"));
+    barList(c3, [{ label: "Submitted", count: submitted }, { label: "Active", count: active.length }, { label: "Completed", count: completed }, { label: "Draft", count: Math.max(0, apps.length - submitted) }]);
+    charts.appendChild(c3);
 
-    // Demand Notes / outstanding
-    const sd = section(dash, "Demand Notes & Outstanding Payments");
-    if (!dns.length) sd.appendChild(el("p", "No demand note issued yet."));
-    else {
-      const tb = table(sd, ["Demand Note", "Service", "Amount", "Status", "Due date", ""]);
-      dns.forEach(function (d) {
-        const pay = el("a", d.status === "Awaiting Payment" ? "Pay now" : "View"); pay.href = "applicant/demand-notes.html";
-        row(tb, [d.dnNo || "-", SERVICES[d.serviceType] || d.serviceType || "-", money(d.amount), d.status, date(d.dueAt), pay]);
-      });
-    }
+    const chips = el("div", null, "chip-row");
+    dash.appendChild(chips);
+    const v1 = el("a", null, "vchip " + (orgRec && orgRec.status === "Verified - Account Active" ? "" : "warn"));
+    v1.href = orgRec ? "applicant/organization.html" : "register-organization.html"; v1.target = "_blank"; v1.rel = "noopener";
+    v1.appendChild(el("span", null, "dot"));
+    v1.appendChild(document.createTextNode("Organization: " + (orgRec ? orgRec.status : "not registered") + " \u2197"));
+    chips.appendChild(v1);
+    const v2 = el("a", null, "vchip " + (vessels.length && verifiedVessels === vessels.length ? "" : "warn"));
+    v2.href = "applicant/vessels.html"; v2.target = "_blank"; v2.rel = "noopener";
+    v2.appendChild(el("span", null, "dot"));
+    v2.appendChild(document.createTextNode("Vessels: " + verifiedVessels + " verified of " + vessels.length + " \u2197"));
+    chips.appendChild(v2);
 
-    // Payment history
-    const sp = section(dash, "Payment History");
-    if (!pays.length) sp.appendChild(el("p", "No payment recorded yet."));
-    else {
-      const tb = table(sp, ["Date", "Method", "Amount", "Result"]);
-      pays.forEach(function (p) { row(tb, [date(p.createdAt), p.method || "-", money(p.amount), p.result || "-"]); });
-    }
-
-    // Security deposit information
-    const ss = section(dash, "Security Deposit Information");
-    const dep = apps.filter(function (a) { return FEES[a.serviceType] && FEES[a.serviceType].deposit > 0; });
-    if (!dep.length) ss.appendChild(el("p", "No security deposit is applicable for your applications."));
-    else {
-      const tb = table(ss, ["Vessel", "Service", "Security deposit (no VAT)", "Status"]);
-      dep.forEach(function (a) { row(tb, [a.vesselName || "-", SERVICES[a.serviceType], money(FEES[a.serviceType].deposit), statusLabel(a.status)]); });
-      ss.appendChild(el("p", "Security deposit is not part of BTCL service revenue and does not carry VAT.", "small"));
-    }
-
-    // Uploaded documents
-    const sdoc = section(dash, "Uploaded Documents");
-    sdoc.appendChild(el("p", docs.length + " file(s) uploaded."));
-    const dp = el("p"); sdoc.appendChild(dp);
-    link(dp, "applicant/profile.html", "Profile documents");
-    dp.appendChild(document.createTextNode(" · "));
-    link(dp, "applicant/vessels.html", "Vessel documents");
-
-    // Company information
-    const sc = section(dash, "Profile & Company Information");
-    const cSnap = await getDoc(doc(db, "applicants", uid)).catch(function () { return null; });
-    if (cSnap && cSnap.exists()) {
-      const c = cSnap.data();
-      [["Organisation", c.organisationName || "-"], ["Type", c.applicantType || "-"], ["Contact", c.contactName || "-"],
-       ["Phone", c.phone || "-"], ["Address", c.address || "-"], ["Trade licence", c.tradeLicenceNo || "-"]]
-        .forEach(function (r) { sc.appendChild(el("p", r[0] + ": " + r[1])); });
-    } else sc.appendChild(el("p", "Company profile is not filled yet."));
-    const cp = el("p"); sc.appendChild(cp);
-    link(cp, "applicant/profile.html", "Edit profile");
-    cp.appendChild(document.createTextNode(" · "));
-    link(cp, "applicant/settings.html", "Account settings");
-
-    // Notifications (in-portal)
-    const sn = section(dash, "Notifications");
-    const nSnap = await getDocs(query(collection(db, "notifications"), where("ownerUid", "==", uid))).catch(function () { return null; });
-    const notes = nSnap ? nSnap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); })
-      .sort(function (a, b) { return ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0); }) : [];
-    if (!notes.length) sn.appendChild(el("p", "No notifications yet."));
-    else {
-      const unread = notes.filter(function (n) { return !n.read; });
-      notes.slice(0, 15).forEach(function (n) {
-        const p = el("p");
-        p.appendChild(el("b", (n.read ? "" : "● ") + (n.title || "Notification") + " — "));
-        p.appendChild(document.createTextNode((n.text || "") + " "));
-        if (n.link && /^[a-zA-Z0-9_\-./?=&]+$/.test(n.link) && n.link.slice(0, 2) !== "//") {
-          const a = document.createElement("a");
-          a.href = n.link.replace(/^\//, "");
-          a.textContent = "Open";
-          p.appendChild(a);
-          p.appendChild(document.createTextNode(" "));
-        }
-        p.appendChild(el("span", date(n.createdAt), "small"));
-        sn.appendChild(p);
-      });
-      if (unread.length) {
-        const b = el("button", "Mark all as read");
-        b.onclick = async function () {
-          b.disabled = true;
-          try {
-            for (const n of unread) await updateDoc(doc(db, "notifications", n.id), { read: true });
-            location.reload();
-          } catch (error) { b.textContent = "Could not update."; b.disabled = false; }
-        };
-        sn.appendChild(b);
-      }
-    }
-
-    // Support
-    const su = section(dash, "Support & Queries");
-    const sup = el("p"); su.appendChild(sup);
-    link(sup, "applicant/complaints.html", "My complaints & queries");
-    sup.appendChild(document.createTextNode(" · "));
-    link(sup, "contact.html", "Contact BTCL");
+    const det = el("div", null, "box");
+    det.appendChild(el("h2", "Details"));
+    const qg = el("div", null, "quick-grid");
+    det.appendChild(qg);
+    [["\uD83D\uDCC4", "My applications", "applicant/applications.html"], ["\uD83D\uDEA2", "My vessels", "applicant/vessels.html"],
+     ["\uD83D\uDCB0", "My Bills & Payment", "applicant/demand-notes.html"], ["\uD83C\uDFE2", "Organization profile", "applicant/organization.html"],
+     ["\uD83D\uDD14", "Notifications", "applicant/notifications.html"], ["\uD83D\uDC64", "Profile", "applicant/profile.html"],
+     ["\u2699\uFE0F", "Account settings", "applicant/settings.html"], ["\uD83D\uDCAC", "Complaints & queries", "applicant/complaints.html"],
+     ["\uD83D\uDCDE", "Contact BTCL", "contact.html"]].forEach(function (q2) {
+      const a2 = el("a", null, "quick-link"); a2.href = q2[2]; a2.target = "_blank"; a2.rel = "noopener";
+      a2.appendChild(el("span", q2[0], "i")); a2.appendChild(document.createTextNode(q2[1] + " \u2197"));
+      qg.appendChild(a2);
+    });
+    dash.appendChild(det);
   } catch (error) {
     dash.hidden = false;
     dash.appendChild(el("p", "Could not load your dashboard (" + (error.code || error.message) + ").", "msg"));
