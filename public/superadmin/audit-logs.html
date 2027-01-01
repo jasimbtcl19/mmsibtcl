@@ -17,6 +17,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 
 <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/dash.css">
   <link rel="modulepreload" href="/js/vendor/firebase.js?v=3">
 </head>
 <body>
@@ -25,10 +26,11 @@
     <div class="wrap side-layout">
       <nav id="side" class="side" aria-label="My account"></nav>
       <section>
-        <h1>Audit Logs</h1>
+        <div class="page-hero"><h1>Audit Logs</h1></div>
         <p class="msg" id="msg" role="status">Loading…</p>
         <div id="panel" hidden>
-<label>Search action or user<input type="search" id="search"></label><div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Record ID</th></tr></thead><tbody id="rows"></tbody></table></div>
+<label>Search action or user<input type="search" id="search"></label><div style="overflow-x:auto"><table class="rtable"><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Record ID</th></tr></thead><tbody id="rows"></tbody></table></div>
+        <div id="pager" class="pager"></div>
         </div>
       </section>
     </div>

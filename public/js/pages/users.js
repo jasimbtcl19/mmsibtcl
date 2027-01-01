@@ -24,9 +24,10 @@ function dateText(value) {
   return value ? value.toDate().toLocaleDateString("en-GB") : "-";
 }
 
-function cell(row, text) {
+function cell(row, text, label) {
   const td = document.createElement("td");
   td.textContent = text;
+  if (label) td.dataset.label = label;
   row.appendChild(td);
   return td;
 }
@@ -52,17 +53,35 @@ async function change(user, values, action) {
   await loadUsers();
 }
 
+let page = 0;
+const PER = 20;
+const T = function (s) { return (window.mmsiLang && window.mmsiLang.T) ? window.mmsiLang.T(s) : s; };
+
 function draw() {
   const word = $("search").value.trim().toLowerCase();
   const role = $("filter").value;
   $("rows").textContent = "";
-  users.filter(function (u) {
+  const list = users.filter(function (u) {
     return (!role || u.role === role) && ((u.name || "") + " " + u.email).toLowerCase().includes(word);
-  }).forEach(function (u) {
+  });
+  const pages = Math.max(1, Math.ceil(list.length / PER));
+  if (page >= pages) page = pages - 1;
+  const slice = list.slice(page * PER, page * PER + PER);
+  if (!slice.length) {
     const row = document.createElement("tr");
-    const idCell = cell(row, String(u.id).slice(0, 10) + "\u2026"); idCell.title = u.id;
-    [u.name || "-", u.email, u.role, u.status, dateText(u.createdAt), dateText(u.lastLoginAt)].forEach(function (t) { cell(row, t); });
-    const actions = cell(row, ""); actions.className = "row-actions";
+    const td = cell(row, "No users found.");
+    td.colSpan = 8; $("rows").appendChild(row);
+  }
+  slice.forEach(function (u) {
+    const row = document.createElement("tr");
+    const idCell = cell(row, String(u.id).slice(0, 10) + "\u2026", "User ID"); idCell.title = u.id;
+    cell(row, u.name || "-", "Name");
+    cell(row, u.email, "Email");
+    cell(row, u.role, "Role");
+    cell(row, u.status, "Status");
+    cell(row, dateText(u.createdAt), "Registered");
+    cell(row, dateText(u.lastLoginAt), "Last login");
+    const actions = cell(row, "", "Actions"); actions.className = "row-actions";
     if (u.role !== "superadmin") {
       const select = document.createElement("select");
       ["applicant", "officer", "admin", "revenue"].forEach(function (r) { select.add(new Option(r, r, false, r === u.role)); });
@@ -84,7 +103,21 @@ function draw() {
     }
     $("rows").appendChild(row);
   });
+  renderPager(list.length, pages);
 }
+function renderPager(total, pages) {
+  const box = $("pager"); if (!box) return;
+  box.textContent = "";
+  const info = document.createElement("span");
+  info.textContent = T("Page") + " " + (page + 1) + " " + T("of") + " " + pages + " \u00B7 " + total + " " + T("user(s)");
+  const prev = document.createElement("button"); prev.type = "button"; prev.textContent = "\u2190 " + T("Previous"); prev.disabled = page === 0;
+  prev.onclick = function () { page--; draw(); };
+  const next = document.createElement("button"); next.type = "button"; next.textContent = T("Next") + " \u2192"; next.disabled = page >= pages - 1;
+  next.onclick = function () { page++; draw(); };
+  box.appendChild(prev); box.appendChild(info); box.appendChild(next);
+}
+$("search").addEventListener("input", function () { page = 0; });
+$("filter").addEventListener("change", function () { page = 0; });
 
 async function loadUsers() {
   const snap = await getDocs(collection(db, "users"));

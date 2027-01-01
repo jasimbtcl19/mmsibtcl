@@ -40,11 +40,12 @@
         <div class="grid2"><label>Search name or email<input type="search" id="search"></label>
         <label>Filter by role<select id="filter"><option value="">All roles</option><option value="superadmin">Super Admin</option><option value="admin">Admin</option><option value="officer">BTCL Officer</option><option value="revenue">Revenue Admin</option><option value="applicant">Applicant</option></select></label>
         <div style="overflow-x:auto">
-          <table>
+          <table class="rtable">
             <thead><tr><th>User ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Registered</th><th>Last login</th><th>Actions</th></tr></thead>
             <tbody id="rows"></tbody>
           </table>
         </div>
+        <div id="pager" class="pager"></div>
       </div>
     </section>
   </main>
