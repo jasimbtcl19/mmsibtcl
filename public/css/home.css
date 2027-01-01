@@ -122,5 +122,5 @@ body.home #customers .cust-logo.wide img { width: 100%; height: auto; max-height
 
 /* MJL card: wide wordmark stacked above the name so it is readable */
 body.home #customers .cust.stack { flex-direction: column; align-items: flex-start; gap: 8px; }
-body.home #customers .cust.stack .cust-logo.wide { flex: 0 0 auto; width: 100%; height: 36px; border-radius: 8px; padding: 3px 6px; justify-content: flex-start; }
+body.home #customers .cust.stack .cust-logo.wide { flex: 0 0 auto; width: 100%; height: 44px; border-radius: 8px; padding: 3px 6px; justify-content: flex-start; }
 body.home #customers .cust.stack .cust-logo.wide img { width: auto; height: 100%; max-width: 100%; object-fit: contain; object-position: left center; }
