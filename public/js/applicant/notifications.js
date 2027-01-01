@@ -14,9 +14,15 @@ async function load() {
   const snap = await getDocs(query(collection(db, "notifications"), where("ownerUid", "==", user.uid)));
   notes = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); })
     .sort(function (a, b) { return ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0); });
+  render();
+}
+
+function render() {
   const list = $("list"); list.textContent = "";
-  if (!notes.length) { const p = document.createElement("p"); p.textContent = "No notifications yet."; list.appendChild(p); }
-  notes.forEach(function (n) {
+  const f = $("nfilter") ? $("nfilter").value : "";
+  const shown = notes.filter(function (n) { return !f || (f === "unread" ? !n.read : n.read); });
+  if (!shown.length) { const p = document.createElement("p"); p.textContent = notes.length ? "No " + f + " notifications." : "No notifications yet."; list.appendChild(p); }
+  shown.forEach(function (n) {
     const card = document.createElement("div");
     card.className = "box";
     card.style.borderLeft = "5px solid " + (n.read ? "#cfd8da" : "#e08a00");
@@ -56,5 +62,6 @@ $("markall").onclick = async function () {
   $("markall").disabled = false;
 };
 
+$("nfilter").onchange = render;
 if (window.mmsiSkeleton) { $("panel").hidden = false; window.mmsiSkeleton($("list"), 2); $("markall").hidden = true; }
 try { await load(); } catch (e) { $("msg").textContent = "Could not load (" + (e.code || e.message) + ")."; }

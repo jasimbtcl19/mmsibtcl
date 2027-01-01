@@ -23,7 +23,8 @@
         <h1>Notifications</h1>
         <p class="msg" id="msg" role="status">Loading…</p>
         <div id="panel" hidden>
-          <div class="actions"><button type="button" id="markall">Mark all as read</button></div>
+          <div class="actions"><label>Show <select id="nfilter"><option value="">All</option><option value="unread">Unread</option><option value="read">Read</option></select></label>
+      <button type="button" id="markall">Mark all as read</button></div>
           <div id="list"></div>
         </div>
       </section>
