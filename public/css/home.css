@@ -1,0 +1,69 @@
+/* Homepage visual refresh — Option F (confirmed): photo-split teal hero + compact sections.
+   Scoped to body.home so no other page is affected. Content, navigation and scripts unchanged. */
+
+/* ---------- HERO (photo split, straight bottom edge, no chips) ---------- */
+body.home #hero, body.home .hero-wrap { background: transparent; }
+body.home .band.hero2 {
+  min-height: 0; display: block; padding: 0;
+  background: radial-gradient(110% 130% at 88% 8%, #16b3a6 0%, transparent 44%), linear-gradient(135deg, #073b44 0%, #0a4650 48%, #0f6a70 100%);
+}
+body.home .band.hero2 .wrap.hero-grid {
+  width: 100%; max-width: 1180px; margin: 0 auto;
+  display: grid; grid-template-columns: 1.08fr .92fr; gap: 38px; align-items: center;
+  padding: 46px 22px 48px;
+}
+body.home .band.hero2 .tag {
+  display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 800;
+  letter-spacing: .14em; padding: 5px 12px; border-radius: 999px; margin: 0 0 14px;
+  background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .28); color: #c9f3ec;
+}
+body.home .band.hero2 h1 {
+  font-size: clamp(32px, 4.3vw, 56px); font-weight: 900; line-height: 1.04; letter-spacing: -.025em;
+  color: #fff; margin: 0 0 12px; max-width: 21ch; text-align: left; text-align-last: auto;
+}
+body.home .band.hero2 .lead {
+  font-size: clamp(15px, 1.4vw, 17px); font-weight: 700; color: #e8fbf8; margin: 0 0 8px; line-height: 1.35;
+}
+body.home .band.hero2 .small {
+  font-size: clamp(14px, 1.3vw, 16px); font-weight: 400; color: #c4e6e3; max-width: 52ch; margin: 0 0 20px; line-height: 1.55;
+}
+body.home .band.hero2 .apply {
+  background: #ffb648; border-color: #ffb648; color: #3a2500; font-weight: 800; font-size: 14px;
+  border-radius: 12px; padding: 12px 22px; box-shadow: 0 10px 22px -10px rgba(255, 182, 72, .8);
+}
+body.home .band.hero2 .apply.ghost.light {
+  background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .4); color: #fff; box-shadow: none;
+}
+body.home .band.hero2 img {
+  width: 100%; height: auto; max-height: none; object-fit: cover; aspect-ratio: 16 / 10.5;
+  padding: 0; background: #0a4650; border: 1px solid rgba(255, 255, 255, .22); border-radius: 24px;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .6);
+}
+@media (max-width: 900px) {
+  body.home .band.hero2 .wrap.hero-grid { grid-template-columns: 1fr; gap: 22px; padding: 34px 18px 40px; }
+  body.home .band.hero2 img { aspect-ratio: 16 / 10; border-radius: 18px; max-width: 560px; }
+}
+@media (max-width: 560px) { body.home .band.hero2 h1 { font-size: 31px; } }
+
+/* ---------- SECTIONS: compact rhythm (Option A spacing) ---------- */
+body.home main > section.wrap { padding: 30px 20px 6px; }
+body.home .head { margin: 6px 0 12px; }
+body.home .eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 4px; }
+body.home .head h2 { font-size: clamp(21px, 2.4vw, 29px); font-weight: 900; letter-spacing: -.02em; margin: 0 0 4px; }
+body.home .head p { font-size: 14px; margin: 0; }
+body.home #our-services .wrap { padding: 32px 20px 12px; }
+body.home .tabbar { margin-bottom: 14px; gap: 8px; }
+body.home .tabbar button { padding: 7px 14px; font-size: 12.5px; font-weight: 700; border-radius: 999px; }
+body.home .grid { gap: 14px; margin-bottom: 10px; }
+body.home .svc { padding: 16px; border-radius: 16px; gap: 8px; }
+body.home .svc h3 { font-size: 16px; }
+body.home .svc li { padding: 6px 0; font-size: 13px; }
+body.home .svc li.total { font-size: 1rem; }
+body.home .flow { gap: 12px; }
+body.home .flow li { padding-top: 10px; }
+body.home .flow b { font-size: 1.05rem; }
+body.home #customers .wrap { padding: 30px 20px 26px; }
+@media (max-width: 560px) {
+  body.home main > section.wrap { padding: 24px 16px 4px; }
+  body.home #our-services .wrap, body.home #customers .wrap { padding: 26px 16px 14px; }
+}
