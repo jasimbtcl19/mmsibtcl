@@ -10,7 +10,7 @@ export const $ = function (id) { return document.getElementById(id); };
 (/^\/(super)?admin\//.test(location.pathname)
   ? [["dashboard.html", "Dashboard"], ["admin/officer.html", "Officer Dashboard"], ["admin/applications.html", "Review Applications"], ["admin/complaints.html", "Complaints"], ["admin/reports.html", "Reports"], ["admin/mis.html", "MIS & Reports"], ["admin/services.html", "Service Management"], ["admin/organizations.html", "Organizations"], ["admin/vessels.html", "Vessels"], ["admin/search.html", "Global Search"]]
   : [["dashboard.html", "Dashboard"], ["applicant/organization.html", "Organization"], ["applicant/profile.html", "My Profile"], ["applicant/vessels.html", "My Vessels"],
- ["applicant/applications.html", "My Applications"], ["applicant/demand-notes.html", "My Bills & Payment"], ["applicant/complaints.html", "Complaints"], ["services.html", "New Application"]]).forEach(function (item) {
+ ["applicant/applications.html", "My Applications"], ["applicant/demand-notes.html", "My Bills & Payment"], ["appform.html", "Application Form (Appendix-1)"], ["applicant/complaints.html", "Complaints"], ["services.html", "New Application"]]).forEach(function (item) {
   const a = document.createElement("a");
   a.href = item[0];
   a.textContent = item[1];

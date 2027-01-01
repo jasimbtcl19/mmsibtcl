@@ -382,6 +382,17 @@ service cloud.firestore {
         && request.resource.data.response.size() <= 1000;
     }
 
+    // Applicant signature image for the Appendix-1 application form (base64, small)
+    match /signatures/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['data', 'contentType', 'updatedAt'])
+        && request.resource.data.contentType in ['image/png', 'image/jpeg']
+        && request.resource.data.data is string && request.resource.data.data.size() <= 300000
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
     // Vessel documents (base64 in Firestore — Spark plan has no Storage)
     match /vesselDocuments/{docId} {
       allow read: if isStaff() || (signedIn() && resource.data.ownerUid == request.auth.uid);
