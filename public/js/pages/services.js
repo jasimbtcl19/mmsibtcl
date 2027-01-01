@@ -3,7 +3,7 @@ import { db } from "../firebase/app.js";
 import { FEES, DESCRIPTIONS, loadRegistry, vatOf, totalOf, docsFor } from "../shared/services.js";
 
 const MMSI = ["intl", "local1", "local2"];
-const LABEL = { intl: "International Communication (MMSI & AA)", local1: "Local Communication-1", local2: "Local Communication-2" };
+const LABEL = { intl: "International Communication (MMSI & AA)", local1: "Local Communication-1 (MMSI)", local2: "Local Communication-2 (MMSI)" };
 const CATEG = { intl: "International vessel", local1: "Local vessel (Category 1)", local2: "Local vessel (Category 2)" };
 
 function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
