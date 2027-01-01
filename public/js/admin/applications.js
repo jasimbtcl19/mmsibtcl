@@ -123,7 +123,14 @@ async function open(a) {
   $("title").textContent = a.referenceNo + " - " + a.status;
   $("note").value = "";
   $("info").textContent = "";
-  [["Service", SERVICES[a.serviceType]], ["Organisation", a.orgName + " (" + a.orgType + ")"], ["Vessel", a.vesselName], ["Remarks", a.notes || "-"], ["Last message", a.reviewNote || "-"], ["MMSI", a.mmsiNumber || "-"]]
+  [["Service", SERVICES[a.serviceType]], ["Organisation", a.orgName + " (" + a.orgType + ")"],
+   ["Organization address", a.addr || "-"], ["Contact person", (a.contactName || "-") + (a.designation ? " (" + a.designation + ")" : "")],
+   ["Phone / Mobile", (a.phone || "-") + " / " + (a.mobile || "-")], ["E-mail", a.email || "-"],
+   ["Vessel", a.vesselName], ["Station type", a.stationType || "-"], ["Sub-class / GRT", (a.subclass || "-") + " / " + (a.grt || "-")],
+   ["Call sign / IMO", (a.callSign || "-") + " / " + (a.imo || "-")], ["PSA activation", a.psa || "-"], ["IMN count", a.imnCount || "-"],
+   ["Purpose of use", (a.purpose || []).join(", ") || "-"], ["Terminal / MES serial", a.terminalInfo || "-"],
+   ["Declaration", a.decl ? "Accepted by " + (a.declName || "-") + " (" + (a.declDesig || "-") + ") on " + (a.declDate || "-") : "Not accepted"],
+   ["Remarks", a.notes || "-"], ["Last message", a.reviewNote || "-"], ["MMSI", a.mmsiNumber || "-"]]
     .forEach(function (f) { line($("info"), "p", f[0] + ": " + f[1]); });
   // Applicant's remarks on documents (e.g. "Not applicable")
   Object.keys(a.docRemarks || {}).forEach(function (sl) {
