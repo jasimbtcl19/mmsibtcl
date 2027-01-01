@@ -54,7 +54,11 @@ document.querySelectorAll(".show-pw").forEach(function (box) {
 });
 
 function applyRemember() {
-  return setPersistence(auth, $("remember").checked ? browserLocalPersistence : browserSessionPersistence);
+  // Always keep the login in the browser (local persistence), so pages opened in a new tab
+  // from the dashboard / admin panel (details, review, PDF) stay signed in.
+  const box = $("remember");
+  if (box) box.checked = true;
+  return setPersistence(auth, browserLocalPersistence);
 }
 
 async function finish(user, organisationName) {
