@@ -754,3 +754,9 @@ footer > .cols h3 { white-space: nowrap; }
 @media (max-width: 1023px) { footer > .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { footer > .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; } footer > .cols h3 { white-space: normal; } }
 #site-footer .visit-line { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .14); }
+
+/* Footer BTCL logo (links to home) */
+footer a.footer-logo { display: inline-flex; align-items: center; padding: 7px 11px; margin: 0 0 10px; background: #fff; border-radius: 10px; box-shadow: 0 2px 8px -3px rgba(0, 0, 0, .35); transition: transform .15s ease, box-shadow .15s ease; }
+footer a.footer-logo:hover { transform: translateY(-2px); box-shadow: 0 6px 14px -5px rgba(0, 0, 0, .45); text-decoration: none; }
+footer a.footer-logo img { display: block; height: 34px; width: auto; }
+footer a.footer-logo:focus-visible { outline: 3px solid #ffd27a; outline-offset: 2px; }
