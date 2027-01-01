@@ -39,7 +39,7 @@ if (!user) {
     try {
       if (profile && profile.status === "pending") orgOk = false;
       else { const gate = await import("../shared/org.js"); orgOk = await gate.orgAllowsAccess(user.uid, profile); }
-    } catch (error) { orgOk = true; }
+  } catch (error) { orgOk = true; }
     if (!orgOk) { location.replace("/pending.html"); await new Promise(function () {}); }
   }
   // Legacy white welcome card removed — the colored dashboard hero carries the greeting and links.
@@ -84,7 +84,7 @@ if (!user) {
     const pOrg = (orgRec && orgRec.name) || (profile && (profile.orgName || profile.organization)) || "";
     const pLine = [pDesig, pOrg].filter(Boolean).join(" \u00B7 ");
     hleft.appendChild(el("h2", pName));
-    hleft.appendChild(el("p", pLine || "A quick summary of your MMSI applications, vessels and payments.", "dash-hero-sub"));
+    hleft.appendChild(el("p", pLine || (["officer", "admin", "revenue", "superadmin"].includes(role) ? "Staff workspace \u2014 pending work and shortcuts." : "A quick summary of your MMSI applications, vessels and payments."), "dash-hero-sub"));
     hero.appendChild(hleft);
     const badges = el("div", null, "dash-badges");
     badges.appendChild(el("span", "Role: " + (role === "applicant" ? "Applicant" : role), "dash-badge"));
@@ -120,6 +120,39 @@ if (!user) {
     const pageH1 = document.querySelector("main h1"); if (pageH1) pageH1.hidden = true;
     dash.hidden = false;
 
+    if (staffRoles) {
+      // ---- Staff workspace: pending work + admin shortcuts (not the applicant view) ----
+      dash.appendChild(el("h3", "Staff overview", "dash-sec-title"));
+      const sg = el("div", null, "stat-grid"); dash.appendChild(sg);
+      async function countBy(name, fn) {
+        try { const snap = await getDocs(collection(db, name)); return snap.docs.map(function (dc) { return dc.data(); }).filter(fn || function () { return true; }).length; }
+        catch (e) { return null; }
+      }
+      const pendOrg = await countBy("organizations", function (o) { return o.status === "Pending Admin Approval"; });
+      const pendVes = await countBy("vessels", function (v) { return v.status === "Pending Verification" || v.status === "Under Review"; });
+      const pendApp = await countBy("applications", function (a) { return ["Submitted", "Under Review", "Resubmitted"].indexOf(a.status) !== -1; });
+      const pendDn = await countBy("demandNotes", function (n) { return n.status !== "Paid"; });
+      const pendCom = await countBy("complaints", function (c) { return c.status !== "Closed" && c.status !== "Resolved"; });
+      const paidPay = await countBy("payments", function (p) { return p.result === "Success"; });
+      const v = function (n) { return n == null ? "\u2014" : String(n); };
+      [
+        { icon: "\uD83C\uDFE2", label: "Organizations pending", value: v(pendOrg), sub: "Awaiting admin approval", href: "admin/organizations.html", tone: "blue" },
+        { icon: "\uD83D\uDEA2", label: "Vessels to verify", value: v(pendVes), sub: "Pending Verification / Under Review", href: "admin/vessels.html", tone: "green" },
+        { icon: "\uD83D\uDCC4", label: "Applications to review", value: v(pendApp), sub: "Submitted / Under Review / Resubmitted", href: "admin/applications.html", tone: "purple" },
+        { icon: "\uD83E\uDDFE", label: "Demand notes unpaid", value: v(pendDn), sub: "Awaiting payment or verification", href: "admin/billing.html", tone: "orange" },
+        { icon: "\uD83D\uDCAC", label: "Open complaints", value: v(pendCom), sub: "Not closed/resolved", href: "admin/complaints.html", tone: "red" },
+        { icon: "\u2705", label: "Successful payments", value: v(paidPay), sub: "All time", href: "admin/billing.html", tone: "grey" }
+      ].forEach(function (c) { sg.appendChild(statCard(c)); });
+      dash.appendChild(el("h3", "Admin shortcuts", "dash-sec-title"));
+      const qd = el("div", null, "box");
+      const qg2 = el("div", null, "quick-grid"); qd.appendChild(qg2);
+      heroChips.forEach(function (x) {
+        const a2 = el("a", null, "quick-link"); a2.href = x[1]; a2.target = "_blank"; a2.rel = "noopener";
+        a2.appendChild(document.createTextNode(x[0].replace(" \u2192", " \u2197")));
+        qg2.appendChild(a2);
+      });
+      dash.appendChild(qd);
+    } else {
     dash.appendChild(el("h3", "Overview", "dash-sec-title"));
     const grid = el("div", null, "stat-grid");
     dash.appendChild(grid);
@@ -195,6 +228,7 @@ if (!user) {
       rec.appendChild(row);
     });
     dash.appendChild(rec);
+    }
   } catch (error) {
     dash.hidden = false;
     dash.appendChild(el("p", "Could not load your dashboard (" + (error.code || error.message) + ").", "msg"));
