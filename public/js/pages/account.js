@@ -83,7 +83,7 @@ if (!user) {
     const pDesig = (orgRec && (orgRec.contactDesignation || orgRec.designation)) || (profile && profile.designation) || "";
     const pOrg = (orgRec && orgRec.name) || (profile && (profile.orgName || profile.organization)) || "";
     const pLine = [pDesig, pOrg].filter(Boolean).join(" \u00B7 ");
-    hleft.appendChild(el("h2", "Welcome back, " + pName));
+    hleft.appendChild(el("h2", pName));
     hleft.appendChild(el("p", pLine || "A quick summary of your MMSI applications, vessels and payments.", "dash-hero-sub"));
     hero.appendChild(hleft);
     const badges = el("div", null, "dash-badges");
