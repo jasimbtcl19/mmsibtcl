@@ -3,9 +3,9 @@
 // 15% VAT applies ONLY to the application processing fee and the MMSI number allocation
 // fee (MMSIAF) — never to the security deposit.
 export const SERVICES = {
-  intl: "MMSI - International Communication",
-  local1: "MMSI - Local Communication-1",
-  local2: "MMSI - Local Communication-2",
+  intl: "International Communication (MMSI & AA)",
+  local1: "Local Communication-1 (MMSI)",
+  local2: "Local Communication-2 (MMSI)",
   inmarsat: "Inmarsat Number Allocation",
   ownership: "Vessel Ownership Change",
   namechange: "Vessel Name Change",

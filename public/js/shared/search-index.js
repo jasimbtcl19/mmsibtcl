@@ -1,8 +1,8 @@
 // Static search index for the public portal (used by the header search overlay and /search.html)
 export const SEARCH_INDEX = [
   { t: "MMSI International service", p: "/services.html", k: "international deep sea mmsi apply fee 5000 30000 100000 vat documents" },
-  { t: "MMSI Local Communication-1", p: "/services.html", k: "local-1 coastal domestic apply fee 4000 20000 documents" },
-  { t: "MMSI Local Communication-2", p: "/services.html", k: "local-2 domestic apply fee 2000 5000" },
+  { t: "Local Communication-1 (MMSI)", p: "/services.html", k: "local-1 coastal domestic apply fee 4000 20000 documents" },
+  { t: "Local Communication-2 (MMSI)", p: "/services.html", k: "local-2 domestic apply fee 2000 5000" },
   { t: "Services & Fees tariff table", p: "/services.html", k: "tariff price fee vat security deposit mmsiaf" },
   { t: "Fee Calculator", p: "/fee-calculator.html", k: "calculate total demand note vat deposit terminals" },
   { t: "Vessel Ownership Change", p: "/other-services.html", k: "ownership transfer vas apply" },

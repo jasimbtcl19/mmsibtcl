@@ -1,8 +1,8 @@
 // Temporary storage in this browser. Firebase will replace it later.
 const SERVICES = {
-  intl: { name: "MMSI - International Communication", fees: [["Application Fee", 5000], ["Number Allocation Fee", 30000], ["Security Deposit", 100000]] },
-  local1: { name: "MMSI - Local Communication-1", fees: [["Application Fee", 4000], ["Number Allocation Fee", 20000]] },
-  local2: { name: "MMSI - Local Communication-2", fees: [["Application Fee", 2000], ["Number Allocation Fee", 5000]] },
+  intl: { name: "International Communication (MMSI & AA)", fees: [["Application Fee", 5000], ["Number Allocation Fee", 30000], ["Security Deposit", 100000]] },
+  local1: { name: "Local Communication-1 (MMSI)", fees: [["Application Fee", 4000], ["Number Allocation Fee", 20000]] },
+  local2: { name: "Local Communication-2 (MMSI)", fees: [["Application Fee", 2000], ["Number Allocation Fee", 5000]] },
   inmarsat: { name: "Inmarsat Number Allocation", fees: [["Security Deposit", 100000]] }
 };
 
