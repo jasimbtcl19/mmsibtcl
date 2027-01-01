@@ -1,0 +1,67 @@
+/* Elegant options for "How it works" + "Help and information" (preview only) */
+:root{
+  --ink:#14343b; --teal:#0f5b63; --deep:#0b3f47; --gold:#b08a3e; --ivory:#fbf9f4; --line:#e8e2d5; --muted:#6b787c;
+  --sans:Inter,'Noto Sans Bengali',system-ui,sans-serif; --serif:'Playfair Display',Georgia,'Noto Serif Bengali',serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:#fff;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:34px 24px 44px}
+.head{text-align:center;margin:0 0 26px}
+.eyebrow{font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin:0 0 6px}
+.head h2{font-family:var(--serif);font-size:clamp(28px,3.2vw,38px);font-weight:600;letter-spacing:-.01em;margin:0 0 6px;color:var(--ink)}
+.head p{color:var(--muted);font-size:14px;margin:0}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}
+.step .num{display:block}
+.step b{display:block;font-size:17px;font-weight:700;letter-spacing:-.005em;margin:0 0 4px;color:var(--ink)}
+.step span.t{display:block;font-size:13.2px;color:var(--muted);line-height:1.55}
+.help{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:6px}
+.hcard h3{margin:0 0 6px;font-size:15.5px;font-weight:700;color:var(--ink)}
+.hcard p{margin:0 0 8px;font-size:13.2px;color:var(--muted);line-height:1.55}
+.hcard a{color:var(--teal);font-weight:600;font-size:13px;text-decoration:none;border-bottom:1px solid rgba(176,138,62,.4);padding-bottom:1px}
+.hcard a:hover{color:var(--gold);border-bottom-color:var(--gold)}
+.hcard a.btn{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:6px 14px;font-size:12px;letter-spacing:.04em;margin-top:4px}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.help{grid-template-columns:1fr}}
+@media(max-width:480px){.steps{grid-template-columns:1fr}}
+
+/* ===== E — Ivory & Gold editorial ===== */
+.opt-e{background:var(--ivory)}
+.opt-e section.soft{margin-top:34px;padding-top:28px;border-top:1px solid var(--line)}
+.opt-e .step{padding-top:14px;border-top:1px solid var(--line)}
+.opt-e .step .num{font-family:var(--serif);font-size:30px;font-weight:600;color:var(--gold);line-height:1;margin-bottom:10px}
+.opt-e .help{margin-top:4px}
+.opt-e .hcard{padding-right:18px}
+.opt-e .hcard:nth-child(2){border-left:1px solid var(--line);border-right:1px solid var(--line);padding-left:26px;padding-right:26px}
+
+/* ===== F — Soft glass cards ===== */
+.opt-f{background:linear-gradient(180deg,#f4faf9 0%,#ffffff 60%)}
+.opt-f .step,.opt-f .hcard{background:rgba(255,255,255,.72);backdrop-filter:blur(6px);border:1px solid rgba(15,91,99,.12);border-radius:18px;padding:20px 20px 18px;box-shadow:0 24px 50px -34px rgba(11,63,71,.45);transition:transform .18s ease,box-shadow .18s ease}
+.opt-f .step:hover,.opt-f .hcard:hover{transform:translateY(-3px);box-shadow:0 30px 56px -34px rgba(11,63,71,.5)}
+.opt-f .step .num{width:30px;height:30px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;letter-spacing:.04em}
+.opt-f section.soft{margin-top:30px;background:transparent}
+
+/* ===== G — Centred numerals ===== */
+.opt-g .head h2{font-weight:600}
+.opt-g .steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;position:relative}
+.opt-g .step{text-align:center;padding:0 8px}
+.opt-g .step .num{font-family:var(--serif);font-size:54px;font-weight:600;line-height:1;letter-spacing:-.02em;color:transparent;background:linear-gradient(180deg,#0f5b63 0%,#b08a3e 120%);-webkit-background-clip:text;background-clip:text;margin-bottom:8px}
+.opt-g .step b{font-size:16px}
+.opt-g .step span.t{font-size:12.8px}
+.opt-g .help{margin-top:10px;gap:22px}
+.opt-g .hcard{text-align:center;padding:0 12px;border-top:1px solid var(--line);padding-top:16px}
+.opt-g .hcard a.btn{margin-top:6px}
+
+/* ===== H — Deep teal & gold band ===== */
+.opt-h{background:#fff}
+.opt-h .band{background:radial-gradient(90% 130% at 85% 0%,#16666c 0%,transparent 55%),linear-gradient(160deg,#0a343c 0%,#0b3f47 50%,#0f525a 100%);color:#f2efe6;padding:38px 0 42px;margin-top:0}
+.opt-h .band .wrap{padding-bottom:0;padding-top:0}
+.opt-h .band .eyebrow{color:#d9b873}
+.opt-h .band h2,.opt-h .band .step b{color:#fbf7ee}
+.opt-h .band .head p,.opt-h .band .step span.t{color:#b9d6d3}
+.opt-h .band .step{padding-top:14px;border-top:1px solid rgba(217,184,115,.35)}
+.opt-h .band .step .num{font-family:var(--serif);font-size:28px;color:#d9b873;margin-bottom:8px}
+.opt-h .help{margin-top:8px}
+.opt-h .hcard{padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.opt-h .hcard h3{color:var(--ink)}
+.banner{background:#fff8e6;border:1px solid #f0dfb5;color:#6a4b00;font-size:12.5px;padding:8px 12px;border-radius:10px;margin:0 0 14px}
+@media(max-width:900px){.opt-h .band .steps,.opt-h .steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.opt-h .steps,.opt-g .steps{grid-template-columns:1fr}}
