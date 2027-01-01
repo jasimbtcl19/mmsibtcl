@@ -60,8 +60,7 @@ window.mmsiLang = { lang: lang, T: T, setLang: setLang, apply: applyI18n };
 const menu = [
   ["Home", "index.html"],
   ["About", "about.html"],
-  ["Services & Fees", "services.html", [["Services", "services.html"], ["Termination", "deactivation.html"], ["Fee Calculator", "fee-calculator.html"]]],
-  ["Contact", "contact.html"]
+  ["Services & Fees", "services.html", [["Services", "services.html"], ["Termination", "deactivation.html"], ["Fee Calculator", "fee-calculator.html"]]]
 ];
 
 const current = location.pathname.split("/").pop().replace(".html", "") || "index";
