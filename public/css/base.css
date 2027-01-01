@@ -417,7 +417,7 @@ details summary { cursor: pointer; color: var(--teal); font-weight: 600; margin:
 /* ===== Header v3: logos left · links centre · actions right ===== */
 .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 10px 24px; }
 .top .brand { display: flex; align-items: center; gap: 10px; padding: 0; margin: 0; background: transparent; }
-.top .brand img { height: 38px; width: auto; display: block; }
+.top .brand img { height: 32px; width: auto; display: block; }
 .top nav.main-nav { display: flex; justify-content: center; align-items: center; gap: 4px; flex-wrap: wrap; background: transparent; border: 0; padding: 0; }
 .top .nav-actions { display: flex; align-items: center; gap: 8px; justify-self: end; }
 .top .nav-actions a { font-size: .85rem; font-weight: 500; padding: 7px 14px; border-radius: 999px; text-decoration: none; white-space: nowrap; }
@@ -440,7 +440,7 @@ body.home .top .lang-switch button { background: #ffffff1f; border-color: #fffff
 body.home .top .lang-switch button[aria-pressed="true"] { background: #fff; color: var(--deep); border-color: #fff; }
 @media (max-width: 900px) {
   .top { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 14px; gap: 8px; row-gap: 0; }
-  .top .brand img { height: 32px; }
+  .top .brand img { height: 28px; }
   .top .menu-btn { display: inline-block; position: static; }
   .top nav.main-nav, .top .nav-actions { display: none; }
   .top.open nav.main-nav { display: flex; flex-direction: column; align-items: stretch; grid-column: 1 / -1; gap: 2px; padding-top: 6px; }
