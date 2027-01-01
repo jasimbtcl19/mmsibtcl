@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://www.google.com">
+  <link rel="preconnect" href="https://firestore.googleapis.com">
+  <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
+  <base href="/">
+  <title>Fee Calculator | MMSI Service</title>
+  <meta name="description" content="Calculate the exact Demand Note amount — application processing fee, MMSI allocation fee, 15% VAT and the security deposit per terminal.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BTCL MMSI Service">
+  <meta property="og:title" content="Fee Calculator | MMSI Service">
+  <meta property="og:description" content="Calculate the exact Demand Note amount — application processing fee, MMSI allocation fee, 15% VAT and the security deposit per terminal.">
+  <meta property="og:url" content="https://mmsibtcl.web.app/fee-calculator">
+  <meta property="og:image" content="https://mmsibtcl.web.app/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0a4650">
+  <link rel="icon" type="image/png" href="/assets/favicon-64.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="canonical" href="https://mmsibtcl.web.app/fee-calculator">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="modulepreload" href="/js/vendor/firebase.js?v=3">
+  <style>
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 16px; }
+    .fee-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px dashed #cfd8da; }
+    .fee-row.total { border-bottom: 0; border-top: 2px solid #0a4650; margin-top: 4px; font-weight: 800; font-size: 1.1rem; color: #0a4650; }
+    .fee-row span:last-child { font-weight: 700; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <section class="band"><div class="wrap"><p class="tag">Services &amp; Fees</p><h1>Fee Calculator</h1>
+      <p class="lead">Choose a service and the number of terminals to see exactly what your Demand Note will contain.</p></div></section>
+    <section class="wrap">
+      <div class="box">
+        <div class="grid2">
+          <label>Service<select id="svc"></select></label>
+          <label>Number of terminals (security deposit units)<input id="term" type="number" min="1" max="10" value="1"></label>
+        </div>
+        <p class="small">VAT is 15% on the Application Processing Fee and the MMSI Number Allocation Fee (MMSIAF) only — the Security Deposit has no VAT. Amounts are taken from the live service catalogue.</p>
+      </div>
+      <div class="box">
+        <h2 id="fee-title">Fee breakdown</h2>
+        <div id="rows" aria-live="polite"></div>
+        <div class="actions">
+          <a id="apply" class="next-link" href="services.html">Apply for this service →</a>
+          <a href="services.html" style="margin-left:10px">Back to Services &amp; Fees</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="js/shared/i18n-bn.js"></script>
+  <script src="js/shared/layout.js"></script>
+  <script type="module" src="js/pages/fee-calc.js"></script>
+</body>
+</html>

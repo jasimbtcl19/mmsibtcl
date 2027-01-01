@@ -52,7 +52,7 @@ window.mmsiLang = { lang: lang, T: T, setLang: setLang, apply: applyI18n };
 const menu = [
   ["Home", "index.html"],
   ["About", "about.html"],
-  ["Services & Fees", "services.html", [["Services", "services.html"], ["Termination", "deactivation.html"]]]
+  ["Services & Fees", "services.html", [["Services", "services.html"], ["Termination", "deactivation.html"], ["Fee Calculator", "fee-calculator.html"]]]
 ];
 
 const current = location.pathname.split("/").pop().replace(".html", "") || "index";
@@ -100,7 +100,8 @@ document.querySelectorAll(".drop > button").forEach(function (button) {
 document.getElementById("site-footer").innerHTML =
   '<footer><div class="wrap cols"><div><h3>MMSI Service</h3><p>Bangladesh Telecommunications Company Limited</p></div>' +
   '<div><h3>Services</h3><a href="services.html">MMSI Services</a><a href="other-services.html">Other Vessel Services</a><a href="deactivation.html">Deactivation Services</a><a href="track.html">Track Application</a></div>' +
-  '<div><h3>Help</h3><a href="about.html">About</a><a href="faq.html">FAQ</a><a href="forms.html">Forms &amp; Documents</a><a href="contact.html">Contact</a></div>' +
+  '<div><h3>Help</h3><a href="about.html">About</a><a href="faq.html">FAQ</a><a href="forms.html">Forms &amp; Documents</a><a href="fee-calculator.html">Fee Calculator</a><a href="contact.html">Contact</a></div>' +
+  '<div><h3>Legal</h3><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a><a href="refund.html">Refund &amp; Cancellation</a><a href="accessibility.html">Accessibility</a></div>' +
   '<div><h3>Get in touch</h3><p>37/E, Telejogajog Bhaban, Eskaton Garden, Dhaka-1000</p><a href="tel:02226669998">02226669998</a><a href="https://wa.me/8801550151862" target="_blank" rel="noopener">WhatsApp: 01550151862</a><a href="mailto:mngr.its2@btcl.gov.bd">mngr.its2@btcl.gov.bd</a><a href="https://btcl.gov.bd">btcl.gov.bd</a></div></div></footer>';
 
 // Search box on the FAQ page

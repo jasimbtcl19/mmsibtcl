@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /applicant/
+Disallow: /superadmin/
+Disallow: /dashboard
+Disallow: /application
+Disallow: /appdoc
+Disallow: /pending
+Disallow: /login
+Disallow: /register-organization
+Disallow: /payment
+Disallow: /demand-note
+
+Sitemap: https://mmsibtcl.web.app/sitemap.xml
