@@ -79,6 +79,16 @@ if (!user) {
       link(p, "superadmin/audit-logs.html", "Audit Logs");
     }
   }
+  if (!staff) {
+    const p = el("p"); box.appendChild(p);
+    link(p, "services.html", "Apply for a service");
+    p.appendChild(document.createTextNode(" · "));
+    link(p, "applicant/demand-notes.html", "My Bills & Payment (Demand Notes)");
+    p.appendChild(document.createTextNode(" · "));
+    link(p, "applicant/vessels.html", "My Vessels");
+    p.appendChild(document.createTextNode(" · "));
+    link(p, "applicant/organization.html", "Organization Profile");
+  }
 
   try {
     await loadRegistry(db);
