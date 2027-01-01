@@ -43,3 +43,21 @@
 - Real email/SMS notifications are not connected (in-portal only).
 - App Check enforcement: add the reCAPTCHA site key is done; enforcement should be switched on in the console once verified healthy (see SECURITY-FIXES.md).
 - No Firestore composite indexes are required by current queries.
+
+
+## Manual checklist — organization → vessel → application (Phases A–E)
+- [ ] `/register-organization`: all 9 fields validated, each document checks type (PDF/JPG/PNG) and 300 KB limit, Preview/Remove works, submit shows "Registration submitted"
+- [ ] Logging in before approval → `/pending` (dashboard blocked); `/admin/organizations` shows the pending row
+- [ ] Reject with remark → customer sees the remark and can "Update and resubmit"; Request additional information behaves the same
+- [ ] Approve → customer login → verification email arrives → link → "I have verified" → status "Verified - Account Active" → dashboard opens
+- [ ] `/applicant/organization`: change request appears under "Pending change request", old values still used; admin "Approve change" updates the profile; history + notification
+- [ ] `/applicant/vessels`: add a vessel with 2 Inmarsat-C serials (+ Add Another), see status Pending Verification; edit allowed; admin `/admin/vessels` Verify → form locks
+- [ ] `/application.html`: only Verified vessels listed for an organization account; auto-fill panel shows org + vessel; terminal prefilled with MES IDs; "Reuse" copies a previous upload
+- [ ] Admin Review Applications: Approve → Issue Demand Note; applicant My Bills & Payment → Open → Pay Now; admin Allocate MMSI → Completed
+- [ ] Global Search finds the organization, vessel and application
+
+## Known limitations (Spark/free plan)
+- No Firebase Storage (Blaze required) — organization/vessel documents are base64 in Firestore (300 KB each).
+- No Cloud Functions — approval e-mails are sent by the Firebase client SDK on the /pending page or next login (Firebase Email Verification); never a password.
+- App Check: the code is wired with the reCAPTCHA v3 site key but registration/enforcement in the console was skipped (reCAPTCHA Classic deprecation pushes Cloud Fraud Defense, which needs billing). Firestore rules, CSP/security headers and the API key restriction provide the protection.
+- Legacy accounts (no organization record) keep working without the organization/vessel gates.

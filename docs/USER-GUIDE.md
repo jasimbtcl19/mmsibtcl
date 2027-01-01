@@ -40,3 +40,19 @@ One box searches applications, demand notes, payments, MMSI allocations and vess
 
 ## Notifications
 Generated automatically: application submitted, status change (review/return/approve/reject), demand note issued, MMSI allocated, simulated payment recorded. Customers see them on the Dashboard with **Mark all as read**.
+
+
+## Organization accounts (Phases A–E)
+
+Customer:
+- Register once at `/register-organization` (organization + contact details + 7 documents). Status starts as *Pending Admin Approval*; the dashboard is blocked until BTCL approves and the email is verified.
+- `/pending` shows the status, remarks and the verification history; "Send verification email" / "I have verified — activate account"; when rejected or information is requested use "Update and resubmit" (`register-organization?update=1`).
+- `/applicant/organization` — verified profile, change requests (admin re-verification), organization documents (preview/download/replace/remove).
+- `/applicant/vessels` — add vessels (organization name prefilled, IMO, call sign, multiple Inmarsat-C serials), see verification status, documents.
+- `/application.html` — choose a Verified vessel → organization + vessel details are filled automatically; reuse previously uploaded documents.
+- `My Bills & Payment` (side menu / dashboard link) — open a demand note → Pay Now (simulated).
+
+Admin (admin / superadmin):
+- `/admin/organizations` — pending registrations, approve / reject / request information, internal remarks, documents preview, profile update requests.
+- `/admin/vessels` — vessel registration & verification (status tabs, search, verify / reject / request information, history).
+- `/admin/search` — one search across organizations, applications, demand notes, payments, MMSI allocations and vessels.
