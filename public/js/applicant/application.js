@@ -233,6 +233,8 @@ async function refresh() {
     if (al && al.exists()) alloc = al.data();
   }
   renderTimeline($("history"), buildTimeline(current, dn, alloc, history));
+  $("pdfrow").hidden = !current || current.status === "Draft";
+  $("apppdf").href = "appdoc.html?id=" + encodeURIComponent(ref.id);
 }
 
 async function write(status) {

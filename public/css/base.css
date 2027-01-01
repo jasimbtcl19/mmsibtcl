@@ -643,3 +643,9 @@ section[id] { scroll-margin-top: 96px; }
   .svc-admin { font-size: .68rem; }
   .svc-admin td:last-child button { padding: 2px 4px; font-size: .64rem; }
 }
+
+.next-link { display: inline-block; margin: 6px 8px 0 0; padding: 8px 14px; border-radius: 8px; background: #1565a0; color: #fff; font-weight: 600; text-decoration: none; }
+#nextstep { margin-top: 8px; padding-top: 6px; border-top: 1px dashed #cfd8da; }
+#nextstep h3 { margin: 8px 0 4px; color: #0a4650; }
+#reviewbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+#reviewbar a { font-weight: 600; }

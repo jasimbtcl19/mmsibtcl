@@ -2,6 +2,7 @@
 import { auth, db, getProfile } from "../firebase/app.js";
 import { $, button, showDocuments, SERVICES, FEES, vatOf, totalOf } from "../applicant/common.js";
 import { notify } from "../shared/notify.js";
+import { buildTimeline, renderTimeline } from "../shared/timeline.js";
 import { collection, doc, getDoc, addDoc, getDocs, query, where, writeBatch, serverTimestamp } from "../vendor/firebase.js?v=3";
 
 const STATUSES = ["Submitted", "Under Review", "Information Required", "Resubmitted", "Approved", "Rejected", "Completed"];
@@ -151,6 +152,64 @@ async function open(a) {
   };
   await showDocuments(a.ownerUid, a.id, true);
   await showRemarks(a.id);
+  $("pdf-link").href = "/appdoc.html?id=" + encodeURIComponent(a.id);
+  await renderProgress(a);
+}
+
+// Workflow guidance: stepper + what has been done, what is pending and the next action
+async function renderProgress(a) {
+  const ref = doc(db, "applications", a.id);
+  const histSnap = await getDocs(collection(ref, "history")).catch(function () { return null; });
+  const hist = histSnap ? histSnap.docs.map(function (d) { return d.data(); }) : [];
+  const dnSnap = await getDoc(doc(db, "demandNotes", a.id)).catch(function () { return null; });
+  const dn = dnSnap && dnSnap.exists() ? dnSnap.data() : null;
+  let alloc = null;
+  if (a.mmsiNumber) {
+    const al = await getDoc(doc(db, "mmsiAllocations", a.mmsiNumber)).catch(function () { return null; });
+    if (al && al.exists()) alloc = al.data();
+  }
+  renderTimeline($("prog"), buildTimeline(a, dn, alloc, hist));
+  const box = $("nextstep"); box.textContent = "";
+  const nx = nextStepInfo(a, dn);
+  line(box, "h3", "Next step");
+  line(box, "p", nx.text);
+  if (nx.act) { button(box, (nx.label || "Proceed to Next Step") + " →", nx.act); const bs = box.querySelectorAll("button"); bs[bs.length - 1].className = "primary"; }
+  if (nx.link) { const l = document.createElement("a"); l.className = "next-link"; l.href = nx.link.startsWith("/") ? nx.link : "/" + nx.link; l.target = "_blank"; l.rel = "noopener"; l.textContent = (nx.linkLabel || "Open next page") + " ↗"; box.appendChild(l); }
+}
+
+function actionButton(prefix) {
+  return function () {
+    const b = Array.from($("actions").querySelectorAll("button")).find(function (x) { return x.textContent.trim().indexOf(prefix) === 0; });
+    if (b) b.click();
+  };
+}
+function focusAllocation() {
+  const inp = $("actions").querySelector('input[aria-label="MMSI number"]');
+  if (inp) { inp.scrollIntoView({ block: "center" }); inp.focus(); }
+}
+
+function nextStepInfo(a, dn) {
+  if (a.status === "Draft") return { text: "The applicant has not submitted this draft yet — nothing to review." };
+  if (a.status === "Submitted" || a.status === "Resubmitted") {
+    return { text: "Step 1 — Verify the documents and the details below, then start the review. After starting, the next step is Approve / Request information / Reject.", label: "Start review", act: function () { move(a, "Under Review"); } };
+  }
+  if (a.status === "Under Review") {
+    return { text: "Step 2 — Review is in progress. Approve to continue to the Demand Note step (or request information / reject with a message).", label: "Approve and proceed", act: function () { move(a, "Approved"); } };
+  }
+  if (a.status === "Information Required") return { text: "Waiting for the applicant to correct the application and resubmit. You will see it again as “Resubmitted”.", link: "admin/search.html", linkLabel: "Global search" };
+  if (a.status === "Rejected") return { text: "This application was rejected — the workflow ends here. You can still download the PDF for the record." };
+  if (a.status === "Completed") return { text: "All steps completed" + (a.mmsiNumber ? " — MMSI " + a.mmsiNumber + " allocated." : "."), link: "admin/mis.html", linkLabel: "Open MIS & Reports" };
+  if (a.status === "Approved") {
+    const f = FEES[a.serviceType];
+    if (!dn) {
+      if (f && totalOf(f) === 0) return { text: "Approved (FREE service) — no Demand Note is needed. Mark the application completed to finish.", label: "Mark Completed (FREE)", act: actionButton("Mark Completed (FREE)") };
+      return { text: "Step 3 — Approval done. Issue the Demand Note so the applicant can pay; the next step is payment verification.", label: "Issue Demand Note", act: actionButton("Issue Demand Note") };
+    }
+    if (dn.status !== "Paid") return { text: "Step 4 — Demand Note " + dn.dnNo + " issued (" + dn.status + "). Waiting for the applicant's payment; the billing officer records the payment in Billing & Payments.", link: "admin/billing.html", linkLabel: "Billing & Payments" };
+    if (a.serviceType !== "inmarsat") return { text: "Step 5 — Payment received. Allocate an MMSI number (405XXXXXX) in the actions below to complete the application.", label: "Allocate MMSI now", act: focusAllocation };
+    return { text: "Step 5 — Payment received. This terminal service has no MMSI number; complete the application from the actions below." };
+  }
+  return { text: "No further action for status “" + a.status + "”." };
 }
 
 function draw() {
@@ -161,7 +220,7 @@ function draw() {
   }).forEach(function (a) {
     const row = $("rows").insertRow();
     [a.referenceNo, a.orgName, a.vesselName, a.status].forEach(function (t) { row.insertCell().textContent = t; });
-    button(row.insertCell(), "Open", function () { open(a); });
+    button(row.insertCell(), "Open ↗", function () { window.open(location.pathname + "?open=" + encodeURIComponent(a.id), "_blank", "noopener"); });
   });
 }
 
@@ -182,10 +241,17 @@ if (!staff) {
 } else {
   isAdmin = token.claims.role === "superadmin" || profile.role === "admin";
   $("filter").onchange = $("search").oninput = draw;
+  $("backpanel").onclick = function () { if (window.opener) window.close(); else location.href = "/admin/applications.html"; };
   try {
     await load();
     $("panel").hidden = false;
     $("msg").textContent = "";
+    const openId = new URLSearchParams(location.search).get("open");
+    if (openId) {
+      const target = items.find(function (x) { return x.id === openId; });
+      if (target) { await open(target); $("detail").scrollIntoView(); document.title = target.referenceNo + " — Review | MMSI Service"; }
+      else $("msg").textContent = "Application not found in the review list (it may be a draft or outside your queue).";
+    }
   } catch (error) {
     $("msg").textContent = "Could not load. Check the Firestore rules.";
   }

@@ -25,7 +25,10 @@
 <label>Status<select id="filter"><option value="">All</option><option>Submitted</option><option>Under Review</option><option>Information Required</option><option>Resubmitted</option><option>Approved</option><option>Rejected</option><option>Completed</option></select></label>
 <label>Search reference, organisation or vessel<input type="search" id="search"></label>
 <div style="overflow-x:auto"><table><thead><tr><th>Reference</th><th>Organisation</th><th>Vessel</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
-<div id="detail" hidden><div class="box"><h2 id="title"></h2><div id="info"></div><h2>Documents</h2><ul id="docs"></ul></div>
+<div id="detail" hidden>
+<p class="actions" id="reviewbar"><button type="button" id="backpanel">← Back to Review Applications</button> <a id="pdf-link" target="_blank" rel="noopener">Download Application PDF</a></p>
+<div class="box"><h2>Workflow steps</h2><div id="prog"></div><div id="nextstep"></div></div>
+<div class="box"><h2 id="title"></h2><div id="info"></div><h2>Documents</h2><ul id="docs"></ul></div>
 <div class="box"><h2>Internal remarks (staff only)</h2><ul id="remarks"></ul><label>New remark<input id="remark" maxlength="1000"></label><button type="button" id="add-remark">Add remark</button></div>
 <div class="box"><label>Message to applicant (required to request information or reject)<input id="note" maxlength="500"></label><div class="actions" id="actions"></div></div></div>
         </div>

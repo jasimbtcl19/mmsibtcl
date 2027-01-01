@@ -43,3 +43,5 @@ input.fill:focus { outline: none; border-bottom: 1px solid #0a4650; background: 
   tr { page-break-inside: avoid; }
   input.fill { border-bottom: 1px solid #555; }
 }
+
+.af-meta { text-align: center; font-size: 9pt; font-weight: 600; margin: 0 0 7px; padding: 3px 6px; border: 1px solid #888; border-radius: 4px; background: #f4f7f8; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
