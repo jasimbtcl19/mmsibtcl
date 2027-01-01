@@ -13,7 +13,7 @@ const TARIFF = {
   local1: ["4,000 BDT", "20,000 BDT", "0 BDT", "0 BDT"],
   local2: ["2,000 BDT", "5,000 BDT", "0 BDT", "0 BDT"]
 };
-const FIELDS = ["serviceType", "orgName", "orgType", "vesselId", "terminalInfo", "notes"];
+const FIELDS = ["serviceType", "orgName", "orgType", "addr", "contactName", "designation", "phone", "mobile", "email", "vesselId", "terminalInfo", "notes", "stationType", "subclass", "callSign", "imo", "grt", "psa", "imnCount", "declName", "declDesig", "declDate"];
 let orgRec = null, priorDocs = [], labelByKey = {}, vesselCache = null;
 const params = new URLSearchParams(location.search);
 const user = await requireUser();
@@ -37,10 +37,16 @@ function editable() { return !current || current.status === "Draft" || current.s
 function drawService() {
   const type = $("serviceType").value;
   const deact = type.endsWith("deact");
-  $("terminal-label").hidden = !deact && type !== "imn";
-  $("terminalInfo").required = deact;
-  $("notes").required = deact;
-  $("notes-label").textContent = deact ? "Reason for deactivation" : "Remarks (optional)";
+  const kind = deact ? "deact" : ["ownership", "namechange", "otherinfo", "imn"].includes(type) ? "vas" : "mmsi";
+  const mmsi = kind === "mmsi", vas = kind === "vas";
+  function need(id, on, req) { const n = $(id); if (!n) return; n.hidden = !on; const inp = n.tagName === "LABEL" ? n.querySelector("input,select") : n; if (inp) inp.required = !!(on && req); }
+  need("stationType-label", mmsi, true); need("subclass-label", mmsi, false); need("grt-label", mmsi, false);
+  need("psa-label", mmsi, true); need("imnCount-label", mmsi, true); need("purpose-wrap", mmsi, false);
+  need("terminal-label", deact || mmsi || type === "imn", deact);
+  $("notes").required = deact || vas;
+  $("notes-label").textContent = deact ? "Reason for deactivation *" : vas ? "Details of the requested change *" : "Remarks (optional)";
+  $("contactType").value = type === "intl" ? "International" : type === "local1" ? "Domestic-1" : type === "local2" ? "Domestic-2" : type === "inmarsat" ? "Inmarsat terminal" : "Not applicable";
+  if (!$("declDate").value) $("declDate").value = todayStr();
   $("fees").textContent = "";
   const table = el($("fees"), "table");
   table.className = "tariff";
@@ -206,6 +212,9 @@ async function refresh() {
   current = (await getDoc(ref)).data();
   remarks = Object.assign({}, current.docRemarks || {});
   FIELDS.forEach(function (f) { $(f).value = current[f] || ""; $(f).disabled = !editable(); });
+  $("decl").checked = !!current.decl; $("decl").disabled = !editable();
+  const curPurpose = current.purpose || [];
+  document.querySelectorAll('input[name="purpose"]').forEach(function (c) { c.checked = curPurpose.includes(c.value); c.disabled = !editable(); });
   // The service is fixed once documents belong to it
   $("serviceType").disabled = true;
   $("save").hidden = $("review").hidden = !editable();
@@ -233,6 +242,8 @@ async function write(status) {
   const data = { status: status, vesselName: vessel.selectedOptions[0].textContent, updatedAt: serverTimestamp() };
   FIELDS.forEach(function (f) { data[f] = $(f).value.trim(); });
   data.docRemarks = remarks;
+  data.decl = $("decl").checked;
+  data.purpose = Array.from(document.querySelectorAll('input[name="purpose"]:checked')).map(function (c) { return c.value; });
   data.orgId = orgRec ? orgRec.id : "";
   data.auto = autoSnapshot();
   if (status === "Submitted") data.submittedAt = serverTimestamp();
@@ -260,13 +271,19 @@ async function write(status) {
 // Shows everything once more before the final submission
 function review() {
   if (!$("form").reportValidity()) return;
+  const tNow = $("serviceType").value;
+  const kindNow = tNow.endsWith("deact") ? "deact" : ["ownership", "namechange", "otherinfo", "imn"].includes(tNow) ? "vas" : "mmsi";
+  if (kindNow === "mmsi" && !document.querySelector('input[name="purpose"]:checked')) { $("msg").textContent = "Select at least one Purpose of use."; scrollTo(0, 0); return; }
   const missing = list().map(function (d, i) { return d[1] && !files[i + 1] && !(remarks[i + 1] && remarks[i + 1].trim()) ? i + 1 : null; }).filter(Boolean);
   if (missing.length) { $("msg").textContent = "Upload the mandatory documents, SL " + missing.join(", ") + ", or write a remark (e.g. Not applicable) for them."; scrollTo(0, 0); return; }
   const box = $("review-box");
   box.textContent = "";
   box.hidden = false;
   el(box, "h2", "Review your application");
-  [["Service", SERVICES[$("serviceType").value]], ["Organization", $("orgName").value + " (" + $("orgType").value + ")"], ["Vessel", $("vesselId").selectedOptions[0].textContent],
+  [["Service", SERVICES[$("serviceType").value]], ["Organization", $("orgName").value + " (" + $("orgType").value + ")"],
+   ["Contact person", ($("contactName").value || "-") + " · " + ($("phone").value || "-") + " · " + ($("email").value || "-")], ["Vessel", $("vesselId").selectedOptions[0].textContent],
+   ["Station type", $("stationType-label").hidden ? "-" : ($("stationType").value || "-")], ["Call sign / IMO", ($("callSign").value || "-") + " / " + ($("imo").value || "-")],
+   ["Purpose of use", Array.from(document.querySelectorAll('input[name="purpose"]:checked')).map(function (c) { return c.value; }).join(", ") || "-"],
    ["MMSI / IMN / terminal", $("terminalInfo").value || "-"], ["Reason / remarks", $("notes").value || "-"], ["Documents uploaded", Object.keys(files).length + " of " + list().length]]
     .forEach(function (r) { el(box, "p", r[0] + ": " + r[1]); });
   button(box, "Confirm and Submit", async function () {
@@ -316,6 +333,8 @@ try {
   } else {
     if (orgRec) $("orgName").value = orgRec.name || "";
     else if (profileData && profileData.organisationName) $("orgName").value = profileData.organisationName;
+    prefillOrg(profileData);
+    $("declDate").value = todayStr();
     drawService();
     drawDocs();
   }
@@ -391,4 +410,37 @@ async function fillAuto() {
   // Prefill the terminal/IMN number with the vessel's Inmarsat-C serials when it is empty
   if (!$("terminalInfo").value && (v.mesIds || []).length && !$("terminalInfo").disabled) $("terminalInfo").value = v.mesIds.join(", ");
   if (orgRec && !$("orgName").value) $("orgName").value = o.name || "";
+  prefillOrg(null);
+  if (!$("callSign").value && v.callSign && !$("callSign").disabled) $("callSign").value = v.callSign;
+  if (!$("imo").value && v.imo && !$("imo").disabled) $("imo").value = v.imo;
+  const mcount = (v.mesIds || []).length;
+  if (mcount && !$("imnCount").value && mcount <= 4) $("imnCount").value = String(mcount);
+  if (!$("declName").value && $("contactName").value) $("declName").value = $("contactName").value;
+  if (!$("declDesig").value && $("designation").value) $("declDesig").value = $("designation").value;
+}
+
+function todayStr() { const d = new Date(); const p = function (n) { return String(n).padStart(2, "0"); }; return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear(); }
+
+// Prefill Part A from the verified organization profile (or the legacy applicant profile)
+function prefillOrg(profileData) {
+  function put(id, v) { const n = $(id); if (v && n && !n.value && !n.disabled) n.value = v; }
+  if (orgRec) {
+    put("addr", orgRec.address); put("contactName", orgRec.contactName); put("designation", orgRec.contactDesignation);
+    put("phone", orgRec.phone); put("mobile", orgRec.phone); put("email", orgRec.contactEmail || orgRec.email);
+  } else if (profileData) {
+    put("contactName", profileData.contactName); put("addr", profileData.address); put("phone", profileData.phone);
+    put("mobile", profileData.phone); put("email", profileData.email);
+  }
+  const pt = String((profileData && profileData.applicantType) || "").toLowerCase();
+  const sel = $("orgType");
+  if (!sel.value && pt) {
+    if (pt.includes("gov")) sel.value = "Government";
+    else if (pt.includes("semi") || pt.includes("autonom")) sel.value = "Semi-Government / Autonomous";
+    else if (pt.includes("mil")) sel.value = "Military";
+    else if (pt.includes("priv")) sel.value = "Private";
+    else if (pt.includes("other")) sel.value = "Others";
+  }
+  if (!$("declDate").value) $("declDate").value = todayStr();
+  if (!$("declName").value && $("contactName").value) $("declName").value = $("contactName").value;
+  if (!$("declDesig").value && $("designation").value) $("declDesig").value = $("designation").value;
 }

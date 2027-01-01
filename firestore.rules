@@ -236,19 +236,24 @@ service cloud.firestore {
         && (!(request.resource.data.status in ['Information Required', 'Rejected']) || request.resource.data.reviewNote.size() > 0);
       allow create: if isOwner(request.resource.data.ownerUid)
         && orgVerified()
-        && request.resource.data.keys().hasOnly(['ownerUid', 'referenceNo', 'serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'terminalInfo', 'status', 'createdAt', 'updatedAt', 'submittedAt', 'docRemarks', 'orgId', 'auto'])
+        && request.resource.data.keys().hasOnly(['ownerUid', 'referenceNo', 'serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'terminalInfo', 'status', 'createdAt', 'updatedAt', 'submittedAt', 'docRemarks', 'orgId', 'auto', 'addr', 'contactName', 'designation', 'phone', 'mobile', 'email', 'stationType', 'subclass', 'callSign', 'imo', 'grt', 'psa', 'imnCount', 'purpose', 'decl', 'declName', 'declDesig', 'declDate'])
         && request.resource.data.get('auto', {}) is map
         && request.resource.data.get('orgId', '') is string
         && vesselOk(request.resource.data.get('vesselId', ''))
         && request.resource.data.get('docRemarks', {}) is map
+        && request.resource.data.get('purpose', []) is list && request.resource.data.get('purpose', []).size() <= 8
+        && request.resource.data.get('decl', false) is bool
+        && request.resource.data.get('callSign', '') is string && request.resource.data.get('imo', '') is string
         && serviceAllowed(request.resource.data.serviceType)
         && request.resource.data.status in ['Draft', 'Submitted']
         && request.resource.data.createdAt == request.time
         && ownsVessel(request.resource.data.vesselId) && canSubmit()
         && applicationQuota();
       allow update: if isOwner(resource.data.ownerUid) && resource.data.status in ['Draft', 'Information Required']
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'terminalInfo', 'status', 'updatedAt', 'submittedAt', 'docRemarks'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['serviceType', 'vesselId', 'vesselName', 'orgName', 'orgType', 'notes', 'terminalInfo', 'status', 'updatedAt', 'submittedAt', 'docRemarks', 'orgId', 'auto', 'addr', 'contactName', 'designation', 'phone', 'mobile', 'email', 'stationType', 'subclass', 'callSign', 'imo', 'grt', 'psa', 'imnCount', 'purpose', 'decl', 'declName', 'declDesig', 'declDate'])
         && request.resource.data.get('docRemarks', {}) is map
+        && request.resource.data.get('purpose', []) is list && request.resource.data.get('purpose', []).size() <= 8
+        && request.resource.data.get('decl', false) is bool
         && serviceAllowed(request.resource.data.serviceType)
         && (resource.data.status == 'Draft' ? request.resource.data.status in ['Draft', 'Submitted', 'Cancelled']
           : request.resource.data.status in ['Information Required', 'Resubmitted'])

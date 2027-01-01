@@ -12,6 +12,12 @@
   <title>Application Form | MMSI Service</title>
 <link rel="stylesheet" href="css/base.css">
   <link rel="modulepreload" href="/js/vendor/firebase.js?v=3">
+  <style>
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 16px; }
+    .grid2 label { margin: 0; }
+    .chkline { display: inline-flex; align-items: center; gap: 6px; margin: 0 14px 6px 0; font-weight: 400; }
+    .chkline input { width: auto; margin: 0; }
+  </style>
 </head>
 <body>
   <div id="site-header"></div>
@@ -23,11 +29,50 @@
         <p class="msg" id="msg" role="status">Loading…</p>
         <div id="panel" hidden>
 <p id="state"></p><div class="doc-card"><div class="scroll" id="fees"></div></div>
-<form id="form" class="box"><label>Service<select id="serviceType"></select></label>
-<h2>Applicant information</h2><label>Organization Name<input id="orgName" required maxlength="200"></label><label>Organization Type<select id="orgType" required><option value="">Select</option><option>Government</option><option>Private</option><option>Military</option><option>Others</option></select></label>
-<h2>Vessel / MS / MES information</h2><label>Vessel<select id="vesselId" required></select></label><p><a href="applicant/vessels.html">Add a new vessel</a></p>
-<div class="box" id="auto-box" hidden><h2>Auto-filled from your verified profiles</h2><div id="auto-info" class="small"></div><p class="small">Organization details come from your verified organization profile and vessel details from your vessel profile. They are saved with this application. Permanent changes must be made in your profile (BTCL verification required); editing the Organization Name here affects this application only.</p></div>
-<label id="terminal-label">MMSI / IMN / terminal number<input id="terminalInfo" maxlength="100"></label><label><span id="notes-label">Remarks</span><input id="notes" maxlength="500"></label></form>
+<form id="form" class="box">
+  <label>Service *<select id="serviceType" required></select></label>
+  <h2>অংশ-ক: প্রতিষ্ঠানের তথ্য (Organization information)</h2>
+  <div class="grid2">
+    <label>Organization Name *<input id="orgName" required maxlength="200"></label>
+    <label>Organization Type *<select id="orgType" required><option value="">Select</option><option>Government</option><option>Semi-Government / Autonomous</option><option>Private</option><option>Military</option><option>Others</option></select></label>
+    <label>Organization Address *<input id="addr" required maxlength="200"></label>
+    <label>Contact Person Name *<input id="contactName" required maxlength="100"></label>
+    <label>Designation *<input id="designation" required maxlength="80"></label>
+    <label>Phone *<input id="phone" required maxlength="40"></label>
+    <label>Mobile *<input id="mobile" required maxlength="40"></label>
+    <label>E-mail *<input id="email" type="email" required maxlength="120"></label>
+  </div>
+  <h2>অংশ-খ: নৌযান/স্টেশনের তথ্য (Vessel / station information)</h2>
+  <p><label>Vessel *<select id="vesselId" required></select></label> — <a href="applicant/vessels.html">Add a new vessel</a></p>
+  <div class="box" id="auto-box" hidden><h2>Auto-filled from your verified profiles</h2><div id="auto-info" class="small"></div><p class="small">Organization details come from your verified organization profile and vessel details from your vessel profile. They are saved with this application. Permanent changes must be made in your profile (BTCL verification required); editing fields here affects this application only.</p></div>
+  <div class="grid2">
+    <label id="stationType-label">Station type *<select id="stationType" required><option value="">Select</option><option>Ship Station</option><option>Coast Station</option><option>Maritime Aircraft</option><option>AtoN</option><option>Associated Craft</option><option>Handheld VHF</option><option>MoB</option><option>EPIRB-AIS</option><option>AIS-SART</option></select></label>
+    <label id="subclass-label">Vessel sub-class<input id="subclass" maxlength="120" placeholder="e.g. Bulk carrier / Cargo / Commercial"></label>
+    <label>Call Sign<input id="callSign" maxlength="30"></label>
+    <label>IMO Number<input id="imo" maxlength="20"></label>
+    <label id="grt-label">GRT<input id="grt" maxlength="20"></label>
+    <label id="psa-label">PSA terminal activation required? *<select id="psa" required><option value="">Select</option><option>Yes</option><option>No</option></select></label>
+    <label id="imnCount-label">Requested Inmarsat Number (IMN) count *<select id="imnCount" required><option value="">Select</option><option value="0">00 (zero)</option><option value="1">01 (one)</option><option value="2">02 (two)</option><option value="3">03 (three)</option><option value="4">04 (four)</option><option value="other">Other — write in Remarks</option></select></label>
+    <label>Communication type<input id="contactType" readonly></label>
+  </div>
+  <div id="purpose-wrap" style="margin:8px 0">
+    <b>Purpose of use *</b><br>
+    <label class="chkline"><input type="checkbox" name="purpose" value="Commercial"> Commercial</label>
+    <label class="chkline"><input type="checkbox" name="purpose" value="Government"> Government</label>
+    <label class="chkline"><input type="checkbox" name="purpose" value="Safety / Rescue"> Safety / Rescue</label>
+    <label class="chkline"><input type="checkbox" name="purpose" value="Fishing"> Fishing</label>
+    <label class="chkline"><input type="checkbox" name="purpose" value="Other"> Other</label>
+  </div>
+  <label id="terminal-label">MMSI / IMN / terminal number (MES serial numbers)<input id="terminalInfo" maxlength="100"></label>
+  <label><span id="notes-label">Remarks</span><input id="notes" maxlength="500"></label>
+  <h2>অংশ-ঙ: ঘোষণাপত্র (Declaration)</h2>
+  <label class="chkline"><input type="checkbox" id="decl" required> I declare that the information and statements given in this application are, to the best of my knowledge, true and complete; and I/we shall abide by all rules, policies and conditions prescribed by BTCL for MMSI allocation and use. *</label>
+  <div class="grid2">
+    <label>Applicant name<input id="declName" maxlength="80"></label>
+    <label>Designation<input id="declDesig" maxlength="60"></label>
+    <label>Date<input id="declDate" maxlength="20" readonly></label>
+  </div>
+</form>
 <h2>Required Documents</h2><p>PDF, JPG or PNG, up to 300 KB each. All documents must be clear, up-to-date and duly attested wherever applicable. Use test files only.</p>
 <div class="doc-card"><div class="scroll"><table class="tariff doc-table"><colgroup><col class="col-sl"><col class="col-req"><col class="col-sub"><col class="col-rem"></colgroup><thead><tr><th>SL</th><th>Required Documents</th><th>Submitted Documents</th><th>Remarks</th></tr></thead><tbody id="doc-rows"></tbody></table></div></div>
 <div class="actions"><button type="button" id="save">Save Draft</button><button type="button" id="cancel">Cancel</button><button type="button" id="review" class="primary">Review and Submit</button></div>
