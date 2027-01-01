@@ -75,7 +75,7 @@ const wrap = el("div", null, "scroll");
 const t = el("table", null, "tariff");
 const thead = el("thead");
 const hr = el("tr");
-["Description", "International Communication", "Local Communication-1", "Local Communication-2"].forEach(function (h) { hr.appendChild(el("th", h)); });
+["Description", "International Communication", "Local Communication-1 (MMSI)", "Local Communication-2 (MMSI)"].forEach(function (h) { hr.appendChild(el("th", h)); });
 thead.appendChild(hr); t.appendChild(thead);
 const tb = el("tbody");
 const rowsDef = [
