@@ -32,3 +32,15 @@ The service-account key gives full Firestore access — keep it out of the websi
 - Real payment gateway (bKash/Nagad/SSLCommerz/ekPay) and webhook verification → needs a merchant account + Cloud Functions (Blaze).
 - Cloud Functions for guaranteed e-mail/SMS delivery and true multi-factor login (Identity Platform).
 - App Check enforcement without Fraud Defense billing.
+
+## Checked on the free Spark plan (results)
+- **Firestore backup** — works (see above, 18 collections / 196 docs exported).
+- **TOTP MFA** — NOT possible on Spark: the Admin API answers
+  `400 BILLING_NOT_ENABLED : Identity Platform feature requires billing to be enabled.`
+  `scripts/mfa-config.mjs` already has the TOTP provider configured; after a billing account is attached and the
+  project upgraded to Identity Platform (Firebase console → Authentication → Upgrade), run
+  `node scripts/mfa-config.mjs --enable` to switch `mfa.state` to ENABLED. The frontend enrolment/sign-in challenge
+  is not built yet because it cannot be tested without the upgrade.
+- **GA4** — free, but the property must be created in analytics.google.com with your Google account; then paste the
+  `G-XXXXXXX` id into `public/js/firebase/firebase-config.js` → `gaMeasurementId`.
+- **E-mail notifications** — free through the Apps Script webhook above (deploy with your Gmail).
