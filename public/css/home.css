@@ -115,3 +115,12 @@ body.home #how-it-works .flow li:nth-child(2) { border-top-color: #15a37a; }
 body.home #how-it-works .flow li:nth-child(3) { border-top-color: #d98a16; }
 body.home #how-it-works .flow li:nth-child(4) { border-top-color: #6b52c4; }
 body.home #how-it-works .flow b { font-size: 18px; }
+
+/* Wide wordmark logos (MJL Bangladesh PLC) inside the customer cards */
+body.home #customers .cust-logo.wide { flex: 0 0 118px; width: 118px; height: 46px; border-radius: 10px; padding: 4px 6px; }
+body.home #customers .cust-logo.wide img { width: 100%; height: auto; max-height: 100%; object-fit: contain; }
+
+/* MJL card: wide wordmark stacked above the name so it is readable */
+body.home #customers .cust.stack { flex-direction: column; align-items: flex-start; gap: 8px; }
+body.home #customers .cust.stack .cust-logo.wide { flex: 0 0 auto; width: 100%; height: 36px; border-radius: 8px; padding: 3px 6px; justify-content: flex-start; }
+body.home #customers .cust.stack .cust-logo.wide img { width: auto; height: 100%; max-width: 100%; object-fit: contain; object-position: left center; }
