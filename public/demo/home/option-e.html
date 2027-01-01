@@ -20,7 +20,7 @@ body{font-family:Inter,'Noto Sans Bengali',system-ui,sans-serif;color:var(--ink)
 /* compact hero — no photo, gradient + wave + glass card */
 .hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(110% 130% at 88% 8%,#16b3a6 0%,transparent 44%),linear-gradient(135deg,#073b44 0%,#0a4650 48%,#0f6a70 100%)}
 .hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(180deg,rgba(0,0,0,.55),transparent 75%)}
-.hero-in{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center;padding:44px 22px 74px;max-width:1180px;margin:0 auto}
+.hero-in{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center;padding:44px 22px 46px;max-width:1180px;margin:0 auto}
 .tag{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.14em;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#c9f3ec}
 h1{font-size:clamp(30px,4vw,52px);line-height:1.04;font-weight:900;letter-spacing:-.025em;margin:14px 0 10px;max-width:15ch}
 .sub{font-size:16px;color:#c4e6e3;max-width:52ch;margin:0 0 20px;line-height:1.55}
@@ -62,20 +62,20 @@ h2{font-size:clamp(21px,2.4vw,29px);font-weight:900;letter-spacing:-.02em;margin
 .cust i{font-style:normal;width:32px;height:32px;border-radius:9px;background:var(--mint);color:var(--teal);font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .cust b{font-size:12px;display:block;line-height:1.2}
 .foot{margin-top:36px;background:var(--deep);color:#bfe0dd;padding:22px;font-size:12.5px;text-align:center}
-@media(max-width:900px){.hero-in{grid-template-columns:1fr;padding:34px 18px 64px}.hero-card{max-width:460px}.grid,.steps,.help,.cust{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.hero-in{grid-template-columns:1fr;padding:34px 18px 44px}.hero-card{max-width:460px}.grid,.steps,.help,.cust{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.grid,.steps,.help,.cust{grid-template-columns:1fr}.nav span:not(.on):not(.cta){display:none}h1{font-size:31px}.chips{grid-template-columns:1fr 1fr}}
 
 /* Option B — photo split */
 .hero{background:linear-gradient(120deg,#06343c 0%,#0a4650 55%,#0d5a62 100%)}
 .hero::before{display:none}
-.hero-in{grid-template-columns:1.08fr .92fr;padding:46px 22px 76px;gap:38px}
+.hero-in{grid-template-columns:1.08fr .92fr;padding:46px 22px 48px;gap:38px}
 .hero-card{padding:10px;border-radius:24px;background:rgba(255,255,255,.1);box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
 .hero-card .photo{aspect-ratio:16/10.5;border-radius:18px;background:url('cand/c00.jpg') center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .hero-card .chips{grid-template-columns:repeat(4,1fr);margin-top:10px}
 .hero-card .chip{font-size:11px;padding:7px 8px;text-align:center}
 .hero-card .chip small{display:none}
 h1{font-size:clamp(32px,4.3vw,56px);max-width:14ch}
-@media(max-width:900px){.hero-in{grid-template-columns:1fr;padding:34px 18px 68px}.hero-card .chips{grid-template-columns:1fr 1fr}.hero-card .chip small{display:block}}
+@media(max-width:900px){.hero-in{grid-template-columns:1fr;padding:34px 18px 40px}.hero-card .chips{grid-template-columns:1fr 1fr}.hero-card .chip small{display:block}}
 
 
 /* Recommended combo: B hero + Chittagong Port photo, A compact sections */
@@ -106,7 +106,6 @@ h2{margin-bottom:4px}
     </div>
     </div>
   </div>
-  <svg class="wave" viewBox="0 0 1440 42" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 C240 44 480 -6 720 14 C960 34 1200 2 1440 22 V42 H0 Z"/></svg>
 </section>
 
 <section class="wrap">
