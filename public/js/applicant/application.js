@@ -60,8 +60,9 @@ function drawService() {
         ["Security Deposit (Per Terminal)", money(f.deposit)]
       ].concat([["Total payable in Demand Note", money(totalOf(f))]])
     : [["Fee", "To be confirmed by BTCL"]];
+  const tbody = el(table, "tbody");
   rows.forEach(function (r) {
-    const tr = el(table, "tr");
+    const tr = el(tbody, "tr");
     el(tr, "th", r[0]);
     el(tr, "td", r[1]);
   });
