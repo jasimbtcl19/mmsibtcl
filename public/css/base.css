@@ -767,3 +767,7 @@ footer a.footer-logo:focus-visible { outline: 3px solid #ffd27a; outline-offset:
 .top .lang-switch button[aria-pressed="true"], body.home .top .lang-switch button[aria-pressed="true"], header .lang-switch button[aria-pressed="true"] { background: #0a4650; color: #fff; font-weight: 800; box-shadow: 0 2px 6px -2px rgba(10, 70, 80, .55); }
 .top .lang-switch button:hover:not([aria-pressed="true"]), body.home .top .lang-switch button:hover:not([aria-pressed="true"]) { background: #d9ebee; color: #1565a0; }
 .top .lang-switch button:focus-visible { outline: 2px solid #e08a00; outline-offset: 1px; }
+
+/* Footer company name links to the BTCL official website */
+footer a.footer-org { display: inline; padding: 0; color: #cfe8e4; text-decoration: none; border-bottom: 1px dotted rgba(207, 232, 228, .55); }
+footer a.footer-org:hover { color: #fff; border-bottom-color: #fff; text-decoration: none; }
