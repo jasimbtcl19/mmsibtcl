@@ -111,7 +111,7 @@ document.getElementById("site-footer").innerHTML =
   '<div><h3>Services</h3><a href="services.html">MMSI Services</a><a href="other-services.html">Other Vessel Services</a><a href="deactivation.html">Deactivation Services</a><a href="track.html">Track Application</a></div>' +
   '<div><h3>Help</h3><a href="about.html">About</a><a href="faq.html">FAQ</a><a href="forms.html">Forms &amp; Documents</a><a href="fee-calculator.html">Fee Calculator</a><a href="service-charter.html">Service Charter</a><a href="search.html">Search</a><a href="contact.html">Contact</a></div>' +
   '<div><h3>Legal</h3><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a><a href="refund.html">Refund &amp; Cancellation</a><a href="accessibility.html">Accessibility</a></div>' +
-  '<div><h3>Get in touch</h3><p>37/E, Telejogajog Bhaban, Eskaton Garden, Dhaka-1000</p><a href="tel:02226669998">02226669998</a><a href="https://wa.me/8801550151862" target="_blank" rel="noopener">WhatsApp: 01550151862</a><a href="mailto:mngr.its2@btcl.gov.bd">mngr.its2@btcl.gov.bd</a><a href="https://btcl.gov.bd">btcl.gov.bd</a></div></div></footer>';
+  '<div><h3>Get in touch</h3><p>Room No-333, 2nd Floor, International Wing, Telecommunications Building, 37/E, Eskaton Garden, Dhaka-1000</p><a href="tel:02226669998">02226669998</a><a href="https://wa.me/Jasim65" target="_blank" rel="noopener">WhatsApp: @Jasim65</a><a href="mailto:gm.intl@btcl.gov.bd">gm.intl@btcl.gov.bd</a><a href="mailto:mngr.its2@btcl.gov.bd">mngr.its2@btcl.gov.bd</a><a href="mailto:dgmfr.otr@btcl.gov.bd">Billing: dgmfr.otr@btcl.gov.bd</a><a href="tel:02222227039">Billing desk: 02222227039</a><a href="https://btcl.gov.bd">btcl.gov.bd</a></div></div></footer>';
 
 // Search box on the FAQ page
 const search = document.getElementById("faq-search");
@@ -420,7 +420,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:" && !/localhos
   if (!document.getElementById("help-fab")) {
     const wrap = document.createElement("div"); wrap.id = "help-fab"; wrap.className = "help-fab";
     const panel = document.createElement("div"); panel.className = "help-panel"; panel.hidden = true;
-    panel.innerHTML = '<a href="faq.html">' + T("FAQ") + '</a><a href="contact.html">' + T("Contact us") + '</a><a href="service-charter.html">' + T("Service Charter") + '</a><a href="track.html">' + T("Track an application") + '</a><a href="applicant/complaints.html">' + T("Complaint / feedback") + '</a><a href="https://wa.me/8801550151862" target="_blank" rel="noopener">WhatsApp 01550151862</a>';
+    panel.innerHTML = '<a href="faq.html">' + T("FAQ") + '</a><a href="contact.html">' + T("Contact us") + '</a><a href="service-charter.html">' + T("Service Charter") + '</a><a href="track.html">' + T("Track an application") + '</a><a href="applicant/complaints.html">' + T("Complaint / feedback") + '</a><a href="https://wa.me/Jasim65" target="_blank" rel="noopener">WhatsApp @Jasim65</a>';
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "help-btn"; btn.setAttribute("aria-expanded", "false");
     btn.innerHTML = '<span aria-hidden="true">\uD83D\uDCAC</span> ' + T("Need help?");
     btn.onclick = function () { panel.hidden = !panel.hidden; btn.setAttribute("aria-expanded", String(!panel.hidden)); };
