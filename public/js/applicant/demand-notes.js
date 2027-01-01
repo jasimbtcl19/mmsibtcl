@@ -60,15 +60,26 @@ async function open(note) {
   // Fee breakdown. 15% VAT is charged on the application and allocation fees only (not the security deposit).
   const f = FEES[note.serviceType];
   // Old notes issued before the VAT fix keep their stored amount (no breakdown)
-  if (f && note.amount === totalOf(f)) {
+  {
     const money = function (n) { return n.toLocaleString("en-US") + " Taka"; };
-    [["Application Processing Fee", money(f.application)],
-     ["MMSI Number Allocation Fee (MMSIAF)", money(f.allocation)],
-     ["VAT (Application & MMSIAF)", money(vatOf(f))],
-     ["Security Deposit", money(f.deposit)]]
-      .forEach(function (r) { add("p", r[0] + ": " + r[1]); });
+    const rows = [];
+    if (f && note.amount === totalOf(f)) {
+      rows.push(["Application Processing Fee", money(f.application)],
+                ["MMSI Number Allocation Fee (MMSIAF)", money(f.allocation)],
+                ["VAT (Application & MMSIAF)", money(vatOf(f))],
+                ["Security Deposit", money(f.deposit)]);
+    }
+    rows.push(["Total Payable", money(note.amount)]);
+    const tbl = document.createElement("table"); tbl.className = "tariff";
+    const tb = document.createElement("tbody");
+    rows.forEach(function (r) {
+      const tr = document.createElement("tr");
+      const th = document.createElement("th"); th.textContent = r[0]; tr.appendChild(th);
+      const td = document.createElement("td"); td.textContent = r[1]; tr.appendChild(td);
+      tb.appendChild(tr);
+    });
+    tbl.appendChild(tb); $("sheet").appendChild(tbl);
   }
-  add("p", "Total Payable: " + note.amount.toLocaleString("en-US") + " Taka").className = "total";
   add("p", "Status: " + note.status);
   if (note.status === "Paid") {
     const snap = await getDoc(doc(db, "payments", note.id));

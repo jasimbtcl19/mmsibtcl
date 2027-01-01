@@ -1,0 +1,59 @@
+/* Shaded fee tables (Option A: Zebra Stripe) — MMSI Services cards, comparison table, applicant fee table and demand note */
+#svc-cards .tariff,
+#tariff-box .tariff,
+#fees .tariff,
+#sheet table.tariff {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+#svc-cards .tariff th, #svc-cards .tariff td,
+#tariff-box .tariff th, #tariff-box .tariff td,
+#fees .tariff th, #fees .tariff td,
+#sheet table.tariff th, #sheet table.tariff td {
+  padding: 11px 14px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  vertical-align: top;
+}
+#svc-cards .tariff td, #tariff-box .tariff td, #fees .tariff td, #sheet table.tariff td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#tariff-box .tariff thead th, #fees .tariff thead th, #sheet table.tariff thead th,
+#svc-cards .tariff thead th, #svc-cards .tariff thead td {
+  background: var(--mint);
+  color: var(--deep);
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+#svc-cards .tariff tbody tr:nth-child(odd),
+#tariff-box .tariff tbody tr:nth-child(odd),
+#fees .tariff tbody tr:nth-child(odd),
+#sheet table.tariff tbody tr:nth-child(odd) { background: #f6fbfb; }
+#svc-cards .tariff tbody tr:nth-child(even),
+#tariff-box .tariff tbody tr:nth-child(even),
+#fees .tariff tbody tr:nth-child(even),
+#sheet table.tariff tbody tr:nth-child(even) { background: #fff; }
+#svc-cards .tariff tbody tr:last-child th, #svc-cards .tariff tbody tr:last-child td,
+#tariff-box .tariff tbody tr:last-child th, #tariff-box .tariff tbody tr:last-child td,
+#fees .tariff tbody tr:last-child th, #fees .tariff tbody tr:last-child td,
+#sheet table.tariff tbody tr:last-child th, #sheet table.tariff tbody tr:last-child td {
+  background: var(--deep);
+  color: #fff;
+  font-weight: 700;
+  padding: 13px 14px;
+}
+@media (max-width: 520px) {
+  #svc-cards .tariff th, #svc-cards .tariff td,
+  #tariff-box .tariff th, #tariff-box .tariff td,
+  #fees .tariff th, #fees .tariff td,
+  #sheet table.tariff th, #sheet table.tariff td { padding: 9px 10px; font-size: .9rem; }
+  #tariff-box .scroll { overflow-x: auto; }
+}
