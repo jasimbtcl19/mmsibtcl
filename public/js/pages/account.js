@@ -42,54 +42,8 @@ if (!user) {
     } catch (error) { orgOk = true; }
     if (!orgOk) { location.replace("/pending.html"); await new Promise(function () {}); }
   }
-  box.textContent = "";
-  box.appendChild(el("h2", "Welcome, " + (profile && profile.name ? profile.name : (user.displayName || user.email))));
-  box.appendChild(el("p", "Email: " + user.email));
-  box.appendChild(el("p", "Role: " + role));
-  if (user.emailVerified) box.appendChild(el("p", "Email verified"));
-  else {
-    box.appendChild(el("p", "Email not verified. Open the link we sent, then log in again."));
-    const resend = el("button", "Send verification email again");
-    resend.onclick = async function () {
-      resend.disabled = true;
-      try { await sendEmailVerification(user); resend.textContent = "Sent. Check your inbox."; }
-      catch (error) { resend.textContent = "Could not send. Try again later."; }
-    };
-    box.appendChild(resend);
-  }
-  const staff = ["officer", "admin", "revenue", "superadmin"].includes(role);
-  if (staff) {
-    const p = el("p"); box.appendChild(p);
-    if (["officer", "admin", "superadmin"].includes(role)) link(p, "admin/officer.html", "Officer Dashboard");
-    p.appendChild(document.createTextNode(" · "));
-    if (["officer", "admin", "superadmin"].includes(role)) link(p, "admin/applications.html", "Review Applications");
-    p.appendChild(document.createTextNode(" · "));
-    link(p, "admin/mis.html", "MIS & Reports");
-    if (["admin", "superadmin"].includes(role)) { p.appendChild(document.createTextNode(" · ")); link(p, "admin/services.html", "Service Management"); }
-    if (["officer", "admin", "superadmin"].includes(role)) { p.appendChild(document.createTextNode(" · ")); link(p, "admin/organizations.html", "Organizations"); }
-    if (["officer", "admin", "superadmin"].includes(role)) { p.appendChild(document.createTextNode(" · ")); link(p, "admin/vessels.html", "Vessels"); }
-    p.appendChild(document.createTextNode(" · ")); link(p, "admin/search.html", "Global Search");
-    p.appendChild(document.createTextNode(" · "));
-    if (["revenue", "superadmin"].includes(role)) link(p, "admin/invoicing.html", "Billing & Invoicing");
-    p.appendChild(document.createTextNode(" · "));
-    link(p, "admin/billing.html", "Payment Records");
-    if (role === "superadmin") {
-      p.appendChild(document.createTextNode(" · "));
-      link(p, "superadmin/users.html", "User Management");
-      p.appendChild(document.createTextNode(" · "));
-      link(p, "superadmin/audit-logs.html", "Audit Logs");
-    }
-  }
-  if (!staff) {
-    const p = el("p"); box.appendChild(p);
-    link(p, "services.html", "Apply for a service");
-    p.appendChild(document.createTextNode(" · "));
-    link(p, "applicant/demand-notes.html", "My Bills & Payment (Demand Notes)");
-    p.appendChild(document.createTextNode(" · "));
-    link(p, "applicant/vessels.html", "My Vessels");
-    p.appendChild(document.createTextNode(" · "));
-    link(p, "applicant/organization.html", "Organization Profile");
-  }
+  // Legacy white welcome card removed — the colored dashboard hero carries the greeting and links.
+  box.textContent = ""; box.hidden = true;
 
   try {
     await loadRegistry(db);
@@ -125,16 +79,40 @@ if (!user) {
     const hero = el("div", null, "dash-hero");
     const hleft = el("div", null, "dash-hero-left");
     hleft.appendChild(el("span", "My Dashboard", "dash-hero-tag"));
-    hleft.appendChild(el("h2", "Welcome back, " + ((profile && profile.name) || user.displayName || user.email || "")));
-    hleft.appendChild(el("p", "A quick summary of your MMSI applications, vessels and payments.", "dash-hero-sub"));
+    const pName = (orgRec && orgRec.contactName) || (profile && profile.name) || user.displayName || "User";
+    const pDesig = (orgRec && (orgRec.contactDesignation || orgRec.designation)) || (profile && profile.designation) || "";
+    const pOrg = (orgRec && orgRec.name) || (profile && (profile.orgName || profile.organization)) || "";
+    const pLine = [pDesig, pOrg].filter(Boolean).join(" \u00B7 ");
+    hleft.appendChild(el("h2", "Welcome back, " + pName));
+    hleft.appendChild(el("p", pLine || "A quick summary of your MMSI applications, vessels and payments.", "dash-hero-sub"));
     hero.appendChild(hleft);
     const badges = el("div", null, "dash-badges");
     badges.appendChild(el("span", "Role: " + (role === "applicant" ? "Applicant" : role), "dash-badge"));
     if (orgRec) badges.appendChild(el("span", (orgRec.status === "Verified - Account Active" ? "\u2713 " : "\u25CF ") + orgRec.status, "dash-badge " + (orgRec.status === "Verified - Account Active" ? "ok" : "warn")));
     badges.appendChild(el("span", (user.emailVerified ? "\u2713 " : "\u25CF ") + (user.emailVerified ? "Email verified" : "Email not verified"), "dash-badge " + (user.emailVerified ? "ok" : "warn")));
+    if (!user.emailVerified) {
+      const resend = el("button", "Resend verification email", "dash-badge dash-hero-resend");
+      resend.type = "button";
+      resend.onclick = async function () {
+        resend.disabled = true;
+        try { await sendEmailVerification(user); resend.textContent = "Sent \u2713 check your inbox"; }
+        catch (error) { resend.disabled = false; resend.textContent = "Could not send \u2014 try later"; }
+      };
+      badges.appendChild(resend);
+    }
     hero.appendChild(badges);
     const hl = el("div", null, "dash-hero-stats");
-    [["Apply for a service \u2192", "services.html"], ["My Bills & Payment \u2192", "applicant/demand-notes.html"], ["Track an application \u2192", "track.html"], ["My vessels \u2192", "applicant/vessels.html"]].forEach(function (x) {
+    const staffRoles = ["officer", "admin", "revenue", "superadmin"].includes(role);
+    const heroChips = staffRoles ? [
+      ["Officer Dashboard \u2192", "admin/officer.html"], ["Review Applications \u2192", "admin/applications.html"],
+      ["Organizations \u2192", "admin/organizations.html"], ["Vessels \u2192", "admin/vessels.html"],
+      ["MIS & Reports \u2192", "admin/mis.html"], ["Payment Records \u2192", "admin/billing.html"],
+      ["Global Search \u2192", "admin/search.html"]
+    ].concat(["admin", "superadmin"].includes(role) ? [["Service Management \u2192", "admin/services.html"]] : [])
+     .concat(role === "superadmin" ? [["Users \u2192", "superadmin/users.html"], ["Audit Logs \u2192", "superadmin/audit-logs.html"]] : [])
+     .concat(["revenue", "superadmin"].includes(role) ? [["Billing & Invoicing \u2192", "admin/invoicing.html"]] : [])
+    : [["Apply for a service \u2192", "services.html"], ["My Bills & Payment \u2192", "applicant/demand-notes.html"], ["Track an application \u2192", "track.html"], ["My vessels \u2192", "applicant/vessels.html"]];
+    heroChips.forEach(function (x) {
       const a3 = el("a", x[0], "dash-hero-stat dash-hero-link"); a3.href = x[1]; a3.target = "_blank"; a3.rel = "noopener"; hl.appendChild(a3);
     });
     hero.appendChild(hl);

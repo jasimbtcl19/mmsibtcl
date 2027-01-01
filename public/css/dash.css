@@ -174,3 +174,8 @@ a.stat-card:active { transform: translateY(-1px); }
 @media (min-width: 900px) {
   .stat-grid > .stat-card:last-child:nth-child(4n+3) { grid-column: span 2; }
 }
+
+/* Resend verification action inside the hero */
+.dash-hero .dash-badge.dash-hero-resend { cursor: pointer; font-family: inherit; font-size: .72rem; background: rgba(255, 255, 255, .2); border: 1px solid rgba(255, 255, 255, .5); color: #fff; }
+.dash-hero .dash-badge.dash-hero-resend:hover { background: rgba(255, 255, 255, .34); }
+.dash-hero .dash-badge.dash-hero-resend:disabled { opacity: .7; cursor: default; }
