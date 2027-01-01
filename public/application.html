@@ -28,7 +28,7 @@
         <h1>Application Form</h1>
         <p class="msg" id="msg" role="status">Loading…</p>
         <div id="panel" hidden>
-<p id="state"></p><div class="doc-card"><div class="scroll" id="fees"></div></div>
+<p id="state"></p><div class="box prog-card"><h2>Application progress</h2><div id="history"></div></div><div class="doc-card"><div class="scroll" id="fees"></div></div>
 <form id="form" class="box">
   <label>Service *<select id="serviceType" required></select></label>
   <h2>অংশ-ক: প্রতিষ্ঠানের তথ্য (Organization information)</h2>
@@ -76,10 +76,8 @@
 <h2>Required Documents</h2><p>PDF, JPG or PNG, up to 300 KB each. All documents must be clear, up-to-date and duly attested wherever applicable. Use test files only.</p>
 <div class="doc-card"><div class="scroll"><table class="tariff doc-table"><colgroup><col class="col-sl"><col class="col-req"><col class="col-sub"><col class="col-rem"></colgroup><thead><tr><th>SL</th><th>Required Documents</th><th>Submitted Documents</th><th>Remarks</th></tr></thead><tbody id="doc-rows"></tbody></table></div></div>
 <div class="actions"><button type="button" id="save">Save Draft</button><button type="button" id="cancel">Cancel</button><button type="button" id="review" class="primary">Review and Submit</button></div>
-<p class="actions"><a id="applink" href="appform.html" target="_blank" rel="noopener">Download Application Form (Appendix-1) — PDF / Print</a></p>
 <div class="box" id="review-box" hidden></div>
 <dialog id="preview"><button type="button" id="close-preview">Close</button><div id="preview-body"></div></dialog>
-<div class="box"><h2>Application progress</h2><div id="history"></div></div>
         </div>
       </section>
     </div>

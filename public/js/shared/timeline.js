@@ -64,33 +64,49 @@ export function buildTimeline(app, dn, alloc, history) {
 
 export function renderTimeline(box, data) {
   box.textContent = "";
-  if (data.note) {
-    const p = document.createElement("p");
-    p.className = "tl-note";
-    p.textContent = data.note;
-    box.appendChild(p);
-  }
-  const ol = document.createElement("ol");
-  ol.className = "tl";
-  data.steps.forEach(function (s) {
+  const steps = data.steps || [];
+  const total = steps.length;
+  const doneCount = steps.filter(function (s) { return s.state === "done"; }).length;
+  const pct = total ? Math.round(doneCount * 100 / total) : 0;
+  const curIdx = steps.findIndex(function (s) { return s.state === "current"; });
+  const curLabel = curIdx >= 0 ? steps[curIdx].label : "";
+
+  const wrap = document.createElement("div");
+  wrap.className = "tl-wrap";
+  if (data.note) { const p = document.createElement("p"); p.className = "tl-note"; p.textContent = data.note; wrap.appendChild(p); }
+
+  const top = document.createElement("div"); top.className = "tl-top";
+  const chips = document.createElement("div"); chips.className = "tl-chips";
+  const c1 = document.createElement("span"); c1.className = "tl-chip ok"; c1.textContent = "✓ " + doneCount + " of " + total + " steps done";
+  chips.appendChild(c1);
+  if (curLabel) { const c2 = document.createElement("span"); c2.className = "tl-chip cur"; c2.textContent = "● Now: " + curLabel; chips.appendChild(c2); }
+  top.appendChild(chips);
+  const pctEl = document.createElement("span"); pctEl.className = "tl-pct"; pctEl.textContent = pct + "%";
+  top.appendChild(pctEl);
+  wrap.appendChild(top);
+
+  const bar = document.createElement("div"); bar.className = "tl-bar";
+  const fill = document.createElement("i"); fill.style.width = pct + "%"; bar.appendChild(fill);
+  wrap.appendChild(bar);
+
+  const ol = document.createElement("ol"); ol.className = "tl";
+  steps.forEach(function (s, i) {
     const li = document.createElement("li");
     li.className = "tl-step " + s.state;
-    const dot = document.createElement("span");
-    dot.className = "tl-dot";
-    dot.textContent = s.state === "done" ? "✓" : "";
+    const dot = document.createElement("span"); dot.className = "tl-dot";
+    dot.textContent = s.state === "done" ? "✓" : String(i + 1);
     dot.setAttribute("aria-hidden", "true");
     li.appendChild(dot);
-    const body = document.createElement("div");
-    body.className = "tl-body";
-    const title = document.createElement("b");
-    title.textContent = s.label;
-    body.appendChild(title);
-    const meta = document.createElement("div");
-    meta.className = "small";
-    meta.textContent = (s.at ? s.at.toLocaleString("en-GB") : "") + (s.by ? (s.at ? " · " : "") + s.by : "");
-    body.appendChild(meta);
+    const body = document.createElement("div"); body.className = "tl-body";
+    const title = document.createElement("b"); title.textContent = s.label; body.appendChild(title);
+    if (s.at || s.by) {
+      const meta = document.createElement("div"); meta.className = "small tl-metaline";
+      meta.textContent = (s.at ? s.at.toLocaleDateString("en-GB") : "") + (s.by ? (s.at ? " · " : "") + s.by : "");
+      body.appendChild(meta);
+    }
     li.appendChild(body);
     ol.appendChild(li);
   });
-  box.appendChild(ol);
+  wrap.appendChild(ol);
+  box.appendChild(wrap);
 }

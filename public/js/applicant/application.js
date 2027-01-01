@@ -223,7 +223,6 @@ async function refresh() {
   drawService();
   await loadFiles();
   fillAuto();
-  if ($("applink")) $("applink").href = "appform.html?id=" + ref.id;
   const snap = await getDocs(collection(ref, "history"));
   const history = snap.docs.map(function (d) { return d.data(); });
   const dnSnap = await getDoc(doc(db, "demandNotes", ref.id)).catch(function () { return null; });
