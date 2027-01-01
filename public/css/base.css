@@ -844,3 +844,22 @@ body.home .top .nav-contact { background: #ffffff26; border-color: #ffffff88; co
 .box.prog-card .tl-metaline, .box.prog-card .small { color: rgba(255, 255, 255, .82); }
 .box.prog-card .tl-note { background: rgba(255, 255, 255, .14); color: #ffe8c2; border: 1px solid rgba(255, 255, 255, .2); }
 @media (max-width: 640px) { .box.prog-card { border-radius: 14px; } .box.prog-card > h2 { padding: 14px 18px 4px; } .box.prog-card > #history { padding: 2px 14px 14px; } }
+
+/* ===== Header — Option 2: Light Mint Header (chosen) ===== */
+#site-header, body.home #site-header { background: linear-gradient(180deg, #ffffff 0%, #eef8f9 100%); border-bottom: 1px solid #cfe3e6; box-shadow: 0 2px 12px rgba(10, 70, 80, .08); }
+.top, body.home .top { background: transparent; color: #12444d; }
+.top nav.main-nav a, .top nav.main-nav .drop > button, body.home .top nav.main-nav a, body.home .top nav.main-nav .drop > button { color: #12444d; }
+.top nav.main-nav a:hover, body.home .top nav.main-nav a:hover, .top nav.main-nav .drop:hover > button, .top nav.main-nav .drop.open > button { background: #e3f2f4; border-color: #bfdfe3; color: #0b7a76; }
+.top nav.main-nav a[aria-current], body.home .top nav.main-nav a[aria-current] { background: transparent; border-color: transparent; color: #0b7a76; font-weight: 700; box-shadow: inset 0 -3px 0 #0e7480; }
+.top .nav-login, body.home .top .nav-login { background: #0e7480; border-color: #0e7480; color: #fff; }
+.top .nav-register, body.home .top .nav-register { background: #e6f4f6; border-color: #bfdfe3; color: #0a4650; }
+.top .nav-contact, body.home .top .nav-contact { background: #fff; border-color: #0e7480; color: #0e7480; }
+.top .nav-contact[aria-current="page"] { font-weight: 700; box-shadow: inset 0 -2px 0 #0e7480; }
+.top .nav-bell { background: #e3f2f4; border-color: #bfdfe3; color: #0a4650; }
+.top .nav-search, body.home .nav-search { background: #e3f2f4; color: #0e7480; border-radius: 50%; }
+.top .nav-search:hover { background: #d4ebef; }
+.top .lang-switch, body.home .top .lang-switch { background: #fff; border-color: #cfe3e6; }
+.top .lang-switch button, body.home .top .lang-switch button { color: #0a4650; }
+.top .lang-switch button[aria-pressed="true"], body.home .top .lang-switch button[aria-pressed="true"] { background: #0e7480; color: #fff; }
+.top .menu-btn, body.home .top .menu-btn { background: #fff; border-color: #cfe3e6; color: #0e7480; }
+@media (max-width: 900px) { .top.open nav.main-nav { border-top: 1px solid #cfe3e6; } .top.open .nav-actions { border-top: 1px dashed #d5e6e9; } }
