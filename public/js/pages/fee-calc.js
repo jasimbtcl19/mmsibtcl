@@ -24,9 +24,9 @@ function calc() {
   if (!base) { add("Fee", "To be confirmed by BTCL"); $("apply").href = "services.html"; return; }
   const f = Object.assign({}, base, { deposit: (base.deposit || 0) * terms });
   add("Application Processing Fee", money(f.application));
-  add("MMSI Number Allocation Fee (MMSIAF)", money(f.allocation));
+  add("MMSI Allocation Fee (MMSIAF)", money(f.allocation));
   add("VAT 15% (Application & MMSIAF)", money(vatOf(f)));
-  add("Security Deposit — " + terms + " terminal(s) × " + money(base.deposit || 0) + " (no VAT)", money(f.deposit));
+  add("Security Deposit (Per Terminal) — " + terms + " terminal(s) × " + money(base.deposit || 0) + " (no VAT)", money(f.deposit));
   add("Total payable in Demand Note", money(totalOf(f)), "total");
   if (totalOf(f) === 0) $("fee-title").textContent = "Fee breakdown — " + (SERVICES[key] || key) + " (FREE service)";
   $("apply").href = "services.html#" + key;
