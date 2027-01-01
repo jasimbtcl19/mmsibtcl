@@ -148,3 +148,22 @@ body.home #customers .cust-name small { font-size: 11px; color: #5a7277; }
 @media (max-width: 1000px) { body.home #customers .cust-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { body.home #help-info .grid { grid-template-columns: 1fr; } body.home #customers .cust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
 @media (max-width: 480px) { body.home #customers .cust { padding: 10px; gap: 9px; } body.home #customers .cust-logo { flex-basis: 40px; width: 40px; height: 40px; } }
+
+/* ---------- How it works: infographic step cards (no arrows) ---------- */
+body.home #how-it-works { padding: 30px 20px 6px; }
+body.home #how-it-works .flow { counter-reset: fs; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; }
+body.home #how-it-works .flow li { counter-increment: fs; position: relative; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--line); border-top: 3px solid var(--teal); border-radius: 16px; padding: 18px 16px 16px; background: linear-gradient(180deg, #ffffff 0%, #f5fbfa 100%); box-shadow: 0 12px 26px -22px rgba(10, 70, 80, .45); overflow: hidden; }
+body.home #how-it-works .flow li::after { content: none !important; display: none !important; }
+body.home #how-it-works .flow li::before { content: counter(fs); position: absolute; top: 12px; right: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--mint); color: var(--teal); font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; border: 1px solid #cfe3e5; }
+body.home #how-it-works .flow b::before { content: none !important; }
+body.home #how-it-works .fl-ico { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 14px; font-size: 21px; line-height: 1; margin-bottom: 10px; background: linear-gradient(145deg, #0f8aa8, #0a4650); color: #fff; box-shadow: 0 10px 18px -10px rgba(10, 70, 80, .55); }
+body.home #how-it-works .flow li:nth-child(2) .fl-ico { background: linear-gradient(145deg, #15a37a, #0a5c49); }
+body.home #how-it-works .flow li:nth-child(3) .fl-ico { background: linear-gradient(145deg, #d98a16, #93540a); }
+body.home #how-it-works .flow li:nth-child(4) .fl-ico { background: linear-gradient(145deg, #6b52c4, #3d2f86); }
+body.home #how-it-works .flow b { display: block; font-size: 16.5px; font-weight: 800; color: #0b2f35; letter-spacing: -.01em; margin: 0 0 2px; }
+body.home #how-it-works .fl-txt { display: block; font-size: 12.8px; line-height: 1.45; color: #54696d; }
+@media (max-width: 900px) {
+  body.home #how-it-works .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  body.home #how-it-works .fl-ico { width: 40px; height: 40px; font-size: 18px; border-radius: 12px; }
+}
+@media (max-width: 420px) { body.home #how-it-works .flow { gap: 10px; } body.home #how-it-works .flow li { padding: 14px 12px 12px; } body.home #how-it-works .flow b { font-size: 15px; } }
