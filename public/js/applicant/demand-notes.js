@@ -1,6 +1,7 @@
 import { db } from "../firebase/app.js";
 import { $, requireUser, button, SERVICES, FEES, vatOf, totalOf } from "./common.js";
 import { notify } from "../shared/notify.js";
+import { qrBox, trackUrl } from "../shared/qr.js";
 import { collection, doc, getDoc, getDocs, query, where, writeBatch, setDoc, serverTimestamp } from "../vendor/firebase.js?v=3";
 
 const user = await requireUser();
@@ -48,6 +49,13 @@ async function open(note) {
   [["Number", note.dnNo], ["Date", date(note.issuedAt)], ["Due date", date(note.dueAt)], ["Organisation", note.orgName],
    ["Vessel", note.vesselName], ["Service", SERVICES[note.serviceType]]]
     .forEach(function (f) { add("p", f[0] + ": " + f[1]); });
+  // QR code: scan to open the tracking page for this application (login required)
+  let refNo = "";
+  if (note.applicationId) {
+    const aSnap = await getDoc(doc(db, "applications", note.applicationId)).catch(function () { return null; });
+    if (aSnap && aSnap.exists()) refNo = aSnap.data().referenceNo || "";
+  }
+  await qrBox($("sheet"), trackUrl(refNo), "Scan to track " + (refNo || note.dnNo || "this application"), 104);
   // Fee breakdown. 15% VAT is charged on the application and allocation fees only (not the security deposit).
   const f = FEES[note.serviceType];
   // Old notes issued before the VAT fix keep their stored amount (no breakdown)

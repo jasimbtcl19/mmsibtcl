@@ -19,6 +19,8 @@ if (!app) {
     total += fee[1] || 0;
   });
   add(box, "p", app.paid ? "Status: Paid (simulated)" : "Status: Awaiting payment");
+  const q = document.createElement("div"); q.style.margin = "10px 0"; box.appendChild(q);
+  import("../shared/qr.js").then(function (m) { return m.qrBox(q, "https://mmsibtcl.web.app/track.html", "Scan to open Track Application", 96); }).catch(function () {});
   const actions = add(box, "div");
   actions.className = "actions";
   const pdf = add(actions, "button", "Download PDF");

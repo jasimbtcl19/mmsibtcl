@@ -66,3 +66,13 @@ $("track-form").onsubmit = async function (event) {
     msg.textContent = "Could not search (" + (error.code || error.message) + ").";
   }
 };
+
+// Prefill and auto-search when the page is opened from a QR code (?ref=APP-2027-XXXX)
+const qref = new URLSearchParams(location.search).get("ref");
+if (qref) {
+  const input = $("ref");
+  if (input) {
+    input.value = qref;
+    if (auth.currentUser && $("track-form")) $("track-form").dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+  }
+}

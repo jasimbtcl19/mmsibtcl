@@ -2,6 +2,7 @@
 import { auth, db } from "../firebase/app.js";
 import { $, SERVICES } from "../applicant/common.js";
 import { doc, getDoc, getDocs, collection, query, where } from "../vendor/firebase.js?v=3";
+import { qrBox, trackUrl } from "../shared/qr.js";
 
 const params = new URLSearchParams(location.search);
 const id = params.get("id");
@@ -40,6 +41,7 @@ async function boot() {
   $("meta").textContent = "Application ID: " + (app.referenceNo || app.id) + "   ·   Service: " + (SERVICES[app.serviceType] || app.serviceType || "-") +
     "   ·   Status: " + (app.status || "-") + (app.submittedAt ? "   ·   Submitted: " + dstr(app.submittedAt) : "") + (app.mmsiNumber ? "   ·   MMSI: " + app.mmsiNumber : "");
 
+  await qrBox($("qr-slot"), trackUrl(app.referenceNo || app.id), "Scan to track application " + (app.referenceNo || ""), 82);
   // Part A — organisation
   set("a1", app.orgName); set("a3", app.addr); set("a4", app.contactName); set("a5", app.designation);
   set("a6", app.phone); set("a7", app.mobile || app.phone); set("a8", app.email);

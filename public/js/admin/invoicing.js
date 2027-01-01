@@ -184,6 +184,9 @@ function sheet(target, inv) {
   el(box, "h3", "Total payable: BDT " + money(inv.totalBdt));
   el(box, "p", "Payment instructions: " + (inv.instructions || "To be provided by BTCL"));
   el(box, "p", "Authorized signature: ______________________");
+  const q = el(box, "div"); q.style.margin = "8px 0";
+  const payload = "BTCL MMSI invoice " + (inv.number || "(preview)") + " | Total BDT " + money(inv.totalBdt) + " | https://mmsibtcl.web.app/";
+  import("../shared/qr.js").then(function (m) { return m.qrBox(q, payload, "Scan for invoice summary", 88); }).catch(function () {});
   return box;
 }
 

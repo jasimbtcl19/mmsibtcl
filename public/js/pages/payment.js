@@ -7,6 +7,8 @@ function receipt() {
   add(box, "p", "Transaction: " + app.paid.ref);
   add(box, "p", "Method: " + app.paid.method);
   add(box, "p", "Amount: " + app.paid.amount + " Taka (no real money)");
+  const q = document.createElement("div"); q.style.margin = "10px 0"; box.appendChild(q);
+  import("../shared/qr.js").then(function (m) { return m.qrBox(q, "https://mmsibtcl.web.app/track.html", "Scan to open Track Application", 96); }).catch(function () {});
   const btn = add(box, "button", "Print receipt");
   btn.onclick = function () { window.print(); };
 }
