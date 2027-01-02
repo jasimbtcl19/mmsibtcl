@@ -874,3 +874,6 @@ body.home .top .nav-contact { background: #ffffff26; border-color: #ffffff88; co
   .top.open .nav-actions > * { display: inline-flex !important; }
   .top.open .nav-actions summary.nav-register { display: inline-flex !important; }
 }
+
+/* FREE service note (VAS / Termination — no zero-BDT tables) */
+.free-note { font-size: .84rem; color: var(--muted); margin: 8px 0 0; line-height: 1.45; }

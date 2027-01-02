@@ -62,14 +62,15 @@ async function open(note) {
   // Old notes issued before the VAT fix keep their stored amount (no breakdown)
   {
     const money = function (n) { return n.toLocaleString("en-US") + " Taka"; };
+    const isFree = !!f && note.amount === totalOf(f) && totalOf(f) === 0;
     const rows = [];
-    if (f && note.amount === totalOf(f)) {
+    if (f && note.amount === totalOf(f) && !isFree) {
       rows.push(["Application Processing Fee", money(f.application)],
                 ["MMSI Number Allocation Fee (MMSIAF)", money(f.allocation)],
                 ["VAT (Application & MMSIAF)", money(vatOf(f))],
                 ["Security Deposit", money(f.deposit)]);
     }
-    rows.push(["Total Payable", money(note.amount)]);
+    rows.push(["Total Payable", isFree ? "FREE" : money(note.amount)]);
     const tbl = document.createElement("table"); tbl.className = "tariff";
     const tb = document.createElement("tbody");
     rows.forEach(function (r) {
@@ -79,6 +80,7 @@ async function open(note) {
       tb.appendChild(tr);
     });
     tbl.appendChild(tb); $("sheet").appendChild(tbl);
+    if (isFree) add("p", "No application, allocation, VAT or security deposit fee.").className = "free-note";
   }
   add("p", "Status: " + note.status);
   if (note.status === "Paid") {

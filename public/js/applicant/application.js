@@ -52,20 +52,22 @@ function drawService() {
   table.className = "tariff";
   const f = FEES[type];
   const money = function (n) { return n.toLocaleString("en-US") + " BDT"; };
-  const rows = f
+  const isFree = !!f && totalOf(f) === 0;
+  const rows = f && !isFree
     ? [
         ["Application Processing Fee", money(f.application)],
         ["MMSI Number Allocation Fee (MMSIAF)", money(f.allocation)],
         ["VAT (Application & MMSIAF)", money(vatOf(f))],
         ["Security Deposit (Per Terminal)", money(f.deposit)]
       ].concat([["Total payable in Demand Note", money(totalOf(f))]])
-    : [["Fee", "To be confirmed by BTCL"]];
+    : f ? [["Total payable in Demand Note", "FREE"]] : [["Fee", "To be confirmed by BTCL"]];
   const tbody = el(table, "tbody");
   rows.forEach(function (r) {
     const tr = el(tbody, "tr");
     el(tr, "th", r[0]);
     el(tr, "td", r[1]);
   });
+  if (isFree) { const p = el($("fees"), "p", "No application, allocation, VAT or security deposit fee."); p.className = "free-note"; }
 }
 
 async function preview(item) {

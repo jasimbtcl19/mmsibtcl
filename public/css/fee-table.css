@@ -62,3 +62,9 @@
    (a white strip under the deep-teal total row). The table fits, so let the wrapper show it fully. */
 #fees { overflow-x: visible; }
 #fees .tariff, #sheet table.tariff { margin-bottom: 0; }
+
+/* Single-row FREE tables inside any .svc card (Termination page, VAS cards) */
+.svc .tariff { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 0; background: #fff; }
+.svc .tariff th, .svc .tariff td { padding: 11px 14px; background: transparent; border: 0; text-align: left; font-size: .93rem; }
+.svc .tariff td { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.svc .tariff tbody tr:last-child th, .svc .tariff tbody tr:last-child td { background: var(--deep); color: #fff; font-weight: 700; padding: 13px 14px; }
