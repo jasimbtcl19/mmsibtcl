@@ -65,10 +65,12 @@ async function open(note) {
     const isFree = !!f && note.amount === totalOf(f) && totalOf(f) === 0;
     const rows = [];
     if (f && note.amount === totalOf(f) && !isFree) {
-      rows.push(["Application Processing Fee", money(f.application)],
-                ["MMSI Number Allocation Fee (MMSIAF)", money(f.allocation)],
-                ["VAT (Application & MMSIAF)", money(vatOf(f))],
-                ["Security Deposit", money(f.deposit)]);
+      [["Application Processing Fee", f.application],
+       ["MMSI Number Allocation Fee (MMSIAF)", f.allocation],
+       ["VAT (Application & MMSIAF)", vatOf(f)],
+       ["Security Deposit", f.deposit]].forEach(function (r) {
+        if (r[1] !== 0) rows.push([r[0], money(r[1])]);
+      });
     }
     rows.push(["Total Payable", isFree ? "FREE" : money(note.amount)]);
     const tbl = document.createElement("table"); tbl.className = "tariff";

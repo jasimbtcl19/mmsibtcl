@@ -24,7 +24,7 @@ export const FEES = {
   ownership: { application: 0, allocation: 0, deposit: 0 },
   namechange: { application: 0, allocation: 0, deposit: 0 },
   otherinfo: { application: 0, allocation: 0, deposit: 0 },
-  imn: { application: 0, allocation: 0, deposit: 0 }
+  imn: { application: 0, allocation: 0, deposit: 100000 }
 };
 
 export const CATEGORY = {

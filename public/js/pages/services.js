@@ -53,9 +53,16 @@ VAS.forEach(function (key) {
   card.appendChild(el("p", "Category: Value Added Service (VAS) · Application Fee: FREE", "small"));
   const table = el("table", null, "tariff");
   const tb = el("tbody");
-  const vasRows = totalOf(f) === 0
-    ? [["Total payable in Demand Note", "FREE"]]
-    : [["Application Fee", "FREE"], ["Processing Fee", money(f.application)], ["Allocation Fee", money(f.allocation)], ["Security Deposit", money(f.deposit)], ["VAT 15%", money(vatOf(f))], ["Total Payable", money(totalOf(f))]];
+  let vasRows;
+  if (totalOf(f) === 0) vasRows = [["Total payable in Demand Note", "FREE"]];
+  else {
+    vasRows = [["Application Fee", "FREE"]];
+    if (f.application) vasRows.push(["Processing Fee", money(f.application)]);
+    if (f.allocation) vasRows.push(["Allocation Fee", money(f.allocation)]);
+    if (f.deposit) vasRows.push(["Security Deposit (Per Terminal)", money(f.deposit)]);
+    if (vatOf(f)) vasRows.push(["VAT 15%", money(vatOf(f))]);
+    vasRows.push(["Total Payable", money(totalOf(f))]);
+  }
   vasRows.forEach(function (r) { const tr = el("tr"); tr.appendChild(el("th", r[0])); tr.appendChild(el("td", r[1])); tb.appendChild(tr); });
   table.appendChild(tb); card.appendChild(table);
   const det = el("details");

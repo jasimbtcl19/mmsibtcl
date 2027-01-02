@@ -37,10 +37,11 @@ function calc() {
     return;
   }
   breakdown.hidden = false; totalBar.hidden = false; freeStrip.hidden = true; termWrap.hidden = false;
-  txt("f-app", money(f.application));
-  txt("f-alloc", money(f.allocation));
-  txt("f-vat", money(vatOf(f)));
-  txt("f-dep", money(f.deposit));
+  [[ "f-app", f.application ], [ "f-alloc", f.allocation ], [ "f-vat", vatOf(f) ], [ "f-dep", f.deposit ]].forEach(function (x) {
+    const e = $(x[0]); if (!e) return;
+    e.textContent = money(x[1]);
+    if (e.parentElement) e.parentElement.hidden = x[1] === 0;
+  });
   txt("f-depnote", "× " + terms + " " + T(terms > 1 ? "terminals" : "terminal") + ((base.deposit || 0) > 0 ? " @ " + money(base.deposit) : ""));
   txt("f-total", money(total));
 }

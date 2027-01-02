@@ -55,11 +55,13 @@ function drawService() {
   const isFree = !!f && totalOf(f) === 0;
   const rows = f && !isFree
     ? [
-        ["Application Processing Fee", money(f.application)],
-        ["MMSI Number Allocation Fee (MMSIAF)", money(f.allocation)],
-        ["VAT (Application & MMSIAF)", money(vatOf(f))],
-        ["Security Deposit (Per Terminal)", money(f.deposit)]
-      ].concat([["Total payable in Demand Note", money(totalOf(f))]])
+        ["Application Processing Fee", money(f.application), f.application],
+        ["MMSI Number Allocation Fee (MMSIAF)", money(f.allocation), f.allocation],
+        ["VAT (Application & MMSIAF)", money(vatOf(f)), vatOf(f)],
+        ["Security Deposit (Per Terminal)", money(f.deposit), f.deposit]
+      ].filter(function (r) { return r[2] !== 0; })
+      .map(function (r) { return [r[0], r[1]]; })
+      .concat([["Total payable in Demand Note", money(totalOf(f))]])
     : f ? [["Total payable in Demand Note", "FREE"]] : [["Fee", "To be confirmed by BTCL"]];
   const tbody = el(table, "tbody");
   rows.forEach(function (r) {
