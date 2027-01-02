@@ -25,7 +25,6 @@ function calc() {
   const f = Object.assign({}, base, { deposit: (base.deposit || 0) * terms });
   if (totalOf(f) === 0) {
     add("Total payable in Demand Note", "FREE", "total");
-    const note = document.createElement("p"); note.className = "small free-note"; note.textContent = "No application, allocation, VAT or security deposit fee."; rows.appendChild(note);
     $("fee-title").textContent = "Fee breakdown — " + (SERVICES[key] || key) + " (FREE service)";
     $("apply").href = "services.html#" + key;
     return;

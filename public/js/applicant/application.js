@@ -67,7 +67,6 @@ function drawService() {
     el(tr, "th", r[0]);
     el(tr, "td", r[1]);
   });
-  if (isFree) { const p = el($("fees"), "p", "No application, allocation, VAT or security deposit fee."); p.className = "free-note"; }
 }
 
 async function preview(item) {

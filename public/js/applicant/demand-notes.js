@@ -80,7 +80,6 @@ async function open(note) {
       tb.appendChild(tr);
     });
     tbl.appendChild(tb); $("sheet").appendChild(tbl);
-    if (isFree) add("p", "No application, allocation, VAT or security deposit fee.").className = "free-note";
   }
   add("p", "Status: " + note.status);
   if (note.status === "Paid") {
