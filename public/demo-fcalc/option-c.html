@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Option C — Mint Hero Bento</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head>
+<body class="c">
+<div class="wrap calc">
+  <div class="hero"><h1>Fee Calculator</h1><p class="lead">Choose a service and the number of terminals to see exactly what your Demand Note will contain.</p></div>
+  <div class="calc-card">
+    <div class="tiles">
+      <div class="tile"><span class="eyebrow">Service</span><select class="svc" aria-label="Service"></select></div>
+      <div class="tile" data-el="termWrap"><span class="eyebrow">Number of terminals (security deposit units)</span>
+        <div class="stepper"><button type="button" data-act="minus" aria-label="Fewer terminals">−</button><input class="term" type="number" min="1" max="10" value="1" aria-label="Number of terminals"><button type="button" data-act="plus" aria-label="More terminals">+</button></div>
+      </div>
+    </div>
+    <div class="fee-tiles" data-el="breakdown">
+      <div class="ft"><span>Application Processing Fee</span><b class="money" data-out="app"></b></div>
+      <div class="ft"><span>MMSI Allocation Fee (MMSIAF)</span><b class="money" data-out="alloc"></b></div>
+      <div class="ft"><span>VAT 15%</span><b class="money" data-out="vat"></b><small>On application + allocation only</small></div>
+      <div class="ft"><span>Security Deposit</span><b class="money" data-out="dep"></b><small data-out="depNote"></small></div>
+    </div>
+    <div class="free-strip" style="margin:0 0 14px"><b>FREE</b><span>Total payable in Demand Note</span></div>
+    <div class="totalbar" data-el="totalbar"><span>Total payable in Demand Note<small style="display:block;font-size:.76rem;margin-top:2px" data-out="svcName"></small></span><b class="money" data-out="total"></b></div>
+    <div class="actions-row"><a class="btn-apply" href="#">Apply for this service →</a><a class="back" href="#">← Back to Services &amp; Fees</a></div>
+  </div>
+  <div style="max-width:820px;margin:16px auto 0"><div class="note"><span class="i">i</span><span><b>VAT</b> is 15% on the Application Processing Fee and the MMSI Allocation Fee (MMSIAF) only — the Security Deposit has no VAT. Amounts are taken from the live service catalogue.</span></div></div>
+</div>
+<script src="calc.js"></script></body></html>
