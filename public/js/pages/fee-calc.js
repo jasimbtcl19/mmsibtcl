@@ -7,38 +7,53 @@ await loadRegistry(db).catch(function () {});
 const svc = $("svc");
 Object.keys(SERVICES).forEach(function (k) { svc.add(new Option(SERVICES[k], k)); });
 const money = function (n) { return (Number(n) || 0).toLocaleString("en-US") + " BDT"; };
+const txt = function (id, value) { const e = $(id); if (e) e.textContent = value; };
+const T = function (x) { return (window.mmsiLang && window.mmsiLang.T) ? window.mmsiLang.T(x) : x; };
 
 function calc() {
   const key = svc.value;
   const terms = Math.max(1, Math.min(10, parseInt($("term").value, 10) || 1));
+  $("term").value = terms;
   const base = FEES[key];
-  const rows = $("rows");
-  rows.textContent = "";
-  $("fee-title").textContent = "Fee breakdown — " + (SERVICES[key] || key);
-  const add = function (label, amount, cls) {
-    const r = document.createElement("div"); r.className = "fee-row" + (cls ? " " + cls : "");
-    const l = document.createElement("span"); l.textContent = label;
-    const v = document.createElement("span"); v.textContent = amount;
-    r.appendChild(l); r.appendChild(v); rows.appendChild(r);
-  };
-  if (!base) { add("Fee", "To be confirmed by BTCL"); $("apply").href = "services.html"; return; }
-  const f = Object.assign({}, base, { deposit: (base.deposit || 0) * terms });
-  if (totalOf(f) === 0) {
-    add("Total payable in Demand Note", "FREE", "total");
-    $("fee-title").textContent = "Fee breakdown — " + (SERVICES[key] || key) + " (FREE service)";
-    $("apply").href = "services.html#" + key;
+  const name = SERVICES[key] || key;
+  const breakdown = $("breakdown"), totalBar = $("totalBar"), freeStrip = $("freeStrip"), termWrap = $("termWrap");
+  txt("svc-name", name);
+  $("apply").href = "services.html#" + key;
+
+  if (!base) {
+    // Fee not set by BTCL yet
+    breakdown.hidden = true; totalBar.hidden = true; freeStrip.hidden = false; termWrap.hidden = true;
+    txt("freeLab", T("Fee to be confirmed by BTCL")); txt("freeVal", "—");
     return;
   }
-  add("Application Processing Fee", money(f.application));
-  add("MMSI Allocation Fee (MMSIAF)", money(f.allocation));
-  add("VAT 15% (Application & MMSIAF)", money(vatOf(f)));
-  add("Security Deposit (Per Terminal) — " + terms + " terminal(s) × " + money(base.deposit || 0) + " (no VAT)", money(f.deposit));
-  add("Total payable in Demand Note", money(totalOf(f)), "total");
-  if (totalOf(f) === 0) $("fee-title").textContent = "Fee breakdown — " + (SERVICES[key] || key) + " (FREE service)";
-  $("apply").href = "services.html#" + key;
+  const f = Object.assign({}, base, { deposit: (base.deposit || 0) * terms });
+  const total = totalOf(f);
+
+  if (total === 0) {
+    // FREE service (VAS / Termination) — single FREE band, no breakdown rows
+    breakdown.hidden = true; totalBar.hidden = true; freeStrip.hidden = false; termWrap.hidden = true;
+    txt("freeLab", T("Total payable in Demand Note")); txt("freeVal", T("FREE"));
+    txt("svc-name", name + " · " + T("FREE service"));
+    return;
+  }
+  breakdown.hidden = false; totalBar.hidden = false; freeStrip.hidden = true; termWrap.hidden = false;
+  txt("f-app", money(f.application));
+  txt("f-alloc", money(f.allocation));
+  txt("f-vat", money(vatOf(f)));
+  txt("f-dep", money(f.deposit));
+  txt("f-depnote", "× " + terms + " " + T(terms > 1 ? "terminals" : "terminal") + ((base.deposit || 0) > 0 ? " @ " + money(base.deposit) : ""));
+  txt("f-total", money(total));
 }
 
 svc.onchange = calc;
 $("term").oninput = calc;
+["term-minus", "term-plus"].forEach(function (id) {
+  const b = $(id);
+  if (b) b.onclick = function () {
+    const v = Math.max(1, Math.min(10, (parseInt($("term").value, 10) || 1) + (id === "term-plus" ? 1 : -1)));
+    $("term").value = v;
+    calc();
+  };
+});
 if (location.hash && SERVICES[location.hash.slice(1)]) svc.value = location.hash.slice(1);
 calc();
